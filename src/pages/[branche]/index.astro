@@ -1,0 +1,9 @@
+---
+import BranchPage from '../../components/BranchPage.astro';
+import { getContent, findBranch } from '../../lib/content';
+
+const content = await getContent();
+const branch = findBranch(content, Astro.params.branche);
+if (!branch) return Astro.redirect('/', 302);
+---
+<BranchPage content={content} branch={branch} />

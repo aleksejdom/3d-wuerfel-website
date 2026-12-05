@@ -1,0 +1,24 @@
+---
+import '../styles/global.css';
+import type { Branch } from '../lib/content';
+
+interface Props { title: string; description?: string; branch?: Branch }
+const { title, description = '3D-Visualisierung, Konfiguratoren, Animationen und 3D-Websites für Ihre Branche.', branch } = Astro.props;
+const t = branch?.theme;
+const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink:${t.accentInk}` : undefined;
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body style={style} data-branch={branch?.slug}>
+    <slot />
+  </body>
+</html>

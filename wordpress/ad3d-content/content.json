@@ -1,0 +1,174 @@
+{
+  "site": {
+    "name": "AD · 3D",
+    "claim": "Jeder Würfel ist eine Leistung.",
+    "sub": "Treffen Sie einen Würfel und entdecken Sie, was 3D für Ihre Branche leistet.",
+    "email": "hallo@ad-d.info"
+  },
+  "services": [
+    { "key": "konfigurator", "slug": "3d-konfigurator", "cube": "3D-Konfigurator", "kurz": "Jede Ausführung zeigen, ohne sie zu bauen." },
+    { "key": "visualisierung", "slug": "3d-visualisierungen", "cube": "3D-Visualisierungen", "kurz": "Aus CAD-Daten werden Verkaufsbilder." },
+    { "key": "fotomontage", "slug": "3d-fotomontagen", "cube": "3D-Fotomontagen", "kurz": "Ihr Produkt im echten Raum Ihres Kunden." },
+    { "key": "explosion", "slug": "explosionsdarstellungen", "cube": "Explosions­darstellungen", "kurz": "Aufbau und Technik in Sekunden verständlich." },
+    { "key": "ar", "slug": "augmented-reality", "cube": "Augmented Reality", "kurz": "Drehen, prüfen und ins eigene Zimmer stellen." },
+    { "key": "websites", "slug": "3d-websites", "cube": "3D-Websites", "kurz": "Websites und Content, die Anfragen bringen." },
+    { "key": "extra", "slug": "extra", "cube": "Extra", "kurz": "Die Spezialität für Ihre Branche." },
+    { "key": "konzept", "slug": "konzeptvisualisierung", "cube": "Konzept­visualisierung", "kurz": "Skizze schicken, Bild bekommen." }
+  ],
+  "branches": [
+    {
+      "slug": "schreiner",
+      "name": "Schreiner & Holzbau",
+      "short": "Holz",
+      "material": "eiche",
+      "materialLabel": "Eiche geölt",
+      "demo": "sideboard",
+      "theme": { "bg": "#F3EFE7", "ink": "#1B1A17", "accent": "#1F3A2E", "accentInk": "#F3EFE7" },
+      "extra": { "slug": "3d-animationen", "cube": "3D-Animationen", "kurz": "Kamerafahrten und Produktfilme für Social Media." },
+      "sections": {
+        "konfigurator": {
+          "headline": "Ihr Kunde wählt. Sofort.",
+          "text": "Eiche, Nussbaum oder weißer Lack: Ihr Kunde sieht jede Ausführung live am Möbel. Das beschleunigt die Entscheidung und spart Änderungsschleifen.",
+          "options": ["Eiche", "Nussbaum", "Esche", "Lack weiß"]
+        },
+        "visualisierung": {
+          "headline": "Aus CAD wird Verkauf.",
+          "text": "Schicken Sie den Export aus Ihrer CAD-Software. Sie bekommen fotorealistische Bilder für Angebot, Website und Katalog.",
+          "formats": ["SketchUp", "imos", "Palette CAD", "DWG", "Skizze"]
+        },
+        "fotomontage": {
+          "headline": "Ihr Möbel. Im Zuhause Ihres Kunden.",
+          "text": "Ein Foto vom Raum reicht. Wir setzen den Einbauschrank millimetergenau in die Nische, mit echtem Licht und Schatten."
+        },
+        "explosion": {
+          "headline": "Handwerk, das man sieht.",
+          "text": "Zinkung, Beschläge, Oberflächen: Die Explosionsdarstellung zeigt, was in Ihrer Arbeit steckt.",
+          "labels": ["Massivholz-Zinkung", "Blum Tip-On", "Geölte Oberfläche"]
+        },
+        "ar": {
+          "headline": "Drehen. Zoomen. Hinstellen.",
+          "text": "Ihr Kunde dreht das Möbel im Browser und stellt es per Smartphone in sein Wohnzimmer. Ohne App."
+        },
+        "websites": {
+          "headline": "Gesehen werden.",
+          "text": "Websites mit 3D-Erlebnis, dazu Bilder und Reels für Instagram und Google. Damit Ihre Arbeit gefunden wird.",
+          "points": ["Website mit 3D-Effekten", "Bilder für Google-Profil", "Reels aus Renderings"]
+        },
+        "extra": {
+          "headline": "Kamerafahrten, die verkaufen.",
+          "text": "Eine Fahrt durch die neue Küche oder die Treppe von unten nach oben: 3D-Animationen für Website, Social Media und Kundentermin."
+        },
+        "konzept": {
+          "headline": "Von der Skizze zum Bild.",
+          "text": "Eine Handskizze oder ein Foto mit Maßen genügt. Wir machen daraus eine Visualisierung, mit der Sie den Auftrag holen."
+        }
+      },
+      "cta": { "headline": "Ihr erstes Rendering. Zum Kennenlernpreis.", "chips": ["Antwort in 24 h", "Festpreis", "Ohne Risiko"] }
+    },
+    {
+      "slug": "metall",
+      "name": "Metall & Maschinenbau",
+      "short": "Metall",
+      "material": "stahl",
+      "materialLabel": "Gebürsteter Stahl",
+      "demo": "produkt",
+      "theme": { "bg": "#15171A", "ink": "#ECEEF0", "accent": "#FF7A1A", "accentInk": "#15171A" },
+      "extra": { "slug": "funktionsanimationen", "cube": "Funktions­animationen", "kurz": "Schnitt und Funktion verständlich animiert." },
+      "sections": {
+        "konfigurator": { "headline": "Jede Oberfläche. Ohne Muster.", "text": "Edelstahl, pulverbeschichtet, eloxiert oder verzinkt: alle Varianten ohne Musterteil.", "options": ["Edelstahl", "Pulverbeschichtet", "Eloxiert", "Verzinkt"] },
+        "visualisierung": { "headline": "Aus STEP wird Katalog.", "text": "Produktbilder schon vor der Serienfertigung, direkt aus Ihren CAD-Daten.", "formats": ["STEP", "SolidWorks", "Inventor", "IGES"] },
+        "fotomontage": { "headline": "Ihre Maschine. In der Halle Ihres Kunden.", "text": "Die Anlage steht im echten Hallenfoto, bevor sie gebaut ist." },
+        "explosion": { "headline": "Technik verstehen. In Sekunden.", "text": "Gehäuse, Dichtungen, Welle: Bauteile anschaulich zerlegt.", "labels": ["Gehäuse", "Dichtung", "Spindel"] },
+        "ar": { "headline": "Drehen. Zerlegen. Platzieren.", "text": "Maschinen im Browser drehen und per AR auf die Messe oder in die Halle stellen." },
+        "websites": { "headline": "Gefunden werden.", "text": "Produktkatalog-Websites mit 3D-Viewer und Content für LinkedIn.", "points": ["3D-Produktkatalog", "LinkedIn-Videos", "Messe-Content"] },
+        "extra": { "headline": "Funktion zeigen. Messe gewinnen.", "text": "Schnittansichten und Durchfluss-Animationen erklären, was Text nicht schafft." },
+        "konzept": { "headline": "Prototyp vor dem Bau.", "text": "Aus Skizze oder Lastenheft wird ein Bild für Kunden und Investoren." }
+      },
+      "cta": { "headline": "Ihr Bauteil. Fotorealistisch. In 48 Stunden.", "chips": ["NDA auf Wunsch", "Festpreis", "Antwort in 24 h"] }
+    },
+    {
+      "slug": "medizin",
+      "name": "Medizin & Dental",
+      "short": "Medizin",
+      "material": "keramik",
+      "materialLabel": "Weiße Keramik",
+      "demo": "produkt",
+      "theme": { "bg": "#F7FAF9", "ink": "#17201D", "accent": "#2F7D6B", "accentInk": "#F7FAF9" },
+      "extra": { "slug": "virtuelle-rundgaenge", "cube": "Virtuelle Rundgänge", "kurz": "Die neue Praxis begehen, bevor umgebaut wird." },
+      "sections": {
+        "konfigurator": { "headline": "Jede Variante. Ohne Prototyp.", "text": "Polster, Farben und Ausführungen live wechseln.", "options": ["Mint", "Anthrazit", "Sand", "Weiß"] },
+        "visualisierung": { "headline": "Aus CAD wird Vertrauen.", "text": "Medizinprodukte klar und hochwertig präsentiert.", "formats": ["STEP", "SolidWorks", "Fusion", "Skizze"] },
+        "fotomontage": { "headline": "Die neue Praxis. Vor dem Umbau.", "text": "Der leere Raum wird im Foto eingerichtet." },
+        "explosion": { "headline": "Aufbau verständlich zeigen.", "text": "Gehäuse, Sensorik und Akku übersichtlich zerlegt.", "labels": ["Gehäuse", "Sensor", "Akku"] },
+        "ar": { "headline": "Drehen. Prüfen. Platzieren.", "text": "Geräte im Browser ansehen und per AR in die eigene Praxis stellen." },
+        "websites": { "headline": "Seriös sichtbar.", "text": "Ruhige, klare Websites für Hersteller und Praxen.", "points": ["Hersteller-Websites", "Praxis-Websites", "Produktvideos"] },
+        "extra": { "headline": "Praxis planen. Messe bespielen.", "text": "Virtuelle Rundgänge durch Praxis und Messestand." },
+        "konzept": { "headline": "Ihre Praxisidee als Bild.", "text": "Aus Grundriss und Wünschen wird eine Visualisierung." }
+      },
+      "cta": { "headline": "Ihr Produkt. Klar und hochwertig gezeigt.", "chips": ["Diskret", "Festpreis", "Antwort in 24 h"] }
+    },
+    {
+      "slug": "architektur",
+      "name": "Architektur & Immobilien",
+      "short": "Architektur",
+      "material": "beton",
+      "materialLabel": "Sichtbeton",
+      "demo": "produkt",
+      "theme": { "bg": "#E9E7E3", "ink": "#151515", "accent": "#151515", "accentInk": "#E9E7E3" },
+      "extra": { "slug": "virtuelle-rundgaenge", "cube": "Virtuelle Rundgänge", "kurz": "Durch die Wohnung gehen, bevor sie steht." },
+      "sections": {
+        "konfigurator": { "headline": "Fassade wählen. Live.", "text": "Putz, Holz, Klinker oder Beton direkt am Gebäude vergleichen.", "options": ["Putz", "Holz", "Klinker", "Sichtbeton"] },
+        "visualisierung": { "headline": "Vom Plan zum Verkauf.", "text": "Aus Plänen und Massenmodellen werden Bilder für Exposé und Vermarktung.", "formats": ["DWG", "Revit", "ArchiCAD", "PDF-Plan"] },
+        "fotomontage": { "headline": "Der Neubau. Im echten Foto.", "text": "Das Gebäude steht schon auf dem Grundstück." },
+        "explosion": { "headline": "Jedes Geschoss. Auf einen Blick.", "text": "Geschosse auseinandergezogen, Grundrisse sofort lesbar.", "labels": ["Dach", "Obergeschoss", "Erdgeschoss"] },
+        "ar": { "headline": "Durch die Wohnung. Vor dem Bau.", "text": "Interaktive Wohnungen und AR-Modelle auf dem Tisch." },
+        "websites": { "headline": "Projekte, die sich verkaufen.", "text": "Projektwebsites und digitale Exposés.", "points": ["Projektwebsite", "Digitales Exposé", "Flythrough-Video"] },
+        "extra": { "headline": "Licht planen. Räume erleben.", "text": "Virtuelle Rundgänge mit Sonnenstand im Tagesverlauf." },
+        "konzept": { "headline": "Entwurf zum Leben erwecken.", "text": "Aus Skizzen werden Bilder für Bauherren und Wettbewerbe." }
+      },
+      "cta": { "headline": "Ihr Projekt. Verkauft, bevor es steht.", "chips": ["Festpreis", "Innen & außen", "Antwort in 24 h"] }
+    },
+    {
+      "slug": "sanitaer",
+      "name": "Sanitär & Bad",
+      "short": "Sanitär",
+      "material": "chrom",
+      "materialLabel": "Chrom & Fliese",
+      "demo": "produkt",
+      "theme": { "bg": "#F5F7F9", "ink": "#121A26", "accent": "#1C2E4A", "accentInk": "#F5F7F9" },
+      "extra": { "slug": "3d-badplanung", "cube": "3D-Badplanung", "kurz": "Das Traumbad Schritt für Schritt geplant." },
+      "sections": {
+        "konfigurator": { "headline": "Chrom, Schwarz oder Messing?", "text": "Armaturen und Fliesen live am Bad wechseln.", "options": ["Chrom", "Schwarz matt", "Messing", "Edelstahl"] },
+        "visualisierung": { "headline": "Altes Bad. Neues Bad.", "text": "Aus dem Foto des alten Bads wird das fertige neue Bad.", "formats": ["Foto", "Grundriss", "Skizze", "PDF"] },
+        "fotomontage": { "headline": "Der neue Waschtisch. Schon montiert.", "text": "Waschtisch und Dusche im echten Kundenbad." },
+        "explosion": { "headline": "Was hinter der Wand steckt.", "text": "Unterputz-Technik verständlich zerlegt.", "labels": ["Blende", "Kartusche", "Unterputz-Körper"] },
+        "ar": { "headline": "Bad konfigurieren. Live ansehen.", "text": "Armatur per AR am eigenen Waschbecken ansehen." },
+        "websites": { "headline": "Mehr Bäder. Mehr Aufträge.", "text": "Handwerker-Websites mit Vorher-nachher-Galerien.", "points": ["Handwerker-Website", "Vorher-nachher-Reels", "Google-Profil"] },
+        "extra": { "headline": "Badplanung in 4 Schritten.", "text": "Vom Grundriss bis zum fertigen Bad in 3D." },
+        "konzept": { "headline": "Traumbad visualisieren.", "text": "Wünsche und Maße genügen für das erste Bild." }
+      },
+      "cta": { "headline": "Das Traumbad Ihres Kunden. In 48 Stunden.", "chips": ["Festpreis", "Ohne Risiko", "Antwort in 24 h"] }
+    },
+    {
+      "slug": "agenturen",
+      "name": "Agenturen",
+      "short": "Agentur",
+      "material": "lack",
+      "materialLabel": "Farblack glänzend",
+      "demo": "produkt",
+      "theme": { "bg": "#0D0D0D", "ink": "#F2F2F2", "accent": "#E8402F", "accentInk": "#0D0D0D" },
+      "extra": { "slug": "3d-packshots", "cube": "3D-Packshots", "kurz": "Packshots ohne Fotostudio, unter Ihrem Namen." },
+      "sections": {
+        "konfigurator": { "headline": "Zehn Farben. Kein Shooting.", "text": "Alle Verpackungsvarianten aus einem Modell.", "options": ["Rot", "Navy", "Creme", "Schwarz"] },
+        "visualisierung": { "headline": "Vom Graumodell zum Packshot.", "text": "Aus Dieline oder CAD wird der fertige Packshot.", "formats": ["Dieline", "CAD", "Foto", "Skizze"] },
+        "fotomontage": { "headline": "Ihr Produkt. In jeder Welt.", "text": "Ein Produkt, beliebig viele Lifestyle-Szenen." },
+        "explosion": { "headline": "Jedes Feature. Ein Moment.", "text": "Produkt-Features zerlegt und inszeniert.", "labels": ["Treiber", "Akku", "Chip"] },
+        "ar": { "headline": "Kampagnen zum Anfassen.", "text": "AR-Kampagnen und 3D-Viewer für Shops." },
+        "websites": { "headline": "Seiten, über die man spricht.", "text": "WebGL-Kampagnenseiten im White Label.", "points": ["WebGL-Kampagnen", "3D-Ads", "Out-of-Home"] },
+        "extra": { "headline": "Ihr 3D-Team. Unter Ihrem Namen.", "text": "Packshots und Pitch-Visuals über Nacht." },
+        "konzept": { "headline": "Pitch gewinnen mit 3D.", "text": "Ideen visualisiert, bevor das Budget steht." }
+      },
+      "cta": { "headline": "Ihr nächster Pitch. Mit 3D gewonnen.", "chips": ["White Label", "NDA", "Antwort in 24 h"] }
+    }
+  ]
+}

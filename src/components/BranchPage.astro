@@ -1,0 +1,451 @@
+---
+import Base from '../layouts/Base.astro';
+import { servicesFor, type Branch, type Content } from '../lib/content';
+import { OPTION_MATERIALS, SWATCH } from '../scripts/three/materials';
+
+interface Props { content: Content; branch: Branch; target?: string }
+const { content, branch, target } = Astro.props;
+const services = servicesFor(content, branch);
+const sec = branch.sections;
+const opts = OPTION_MATERIALS[branch.slug] ?? OPTION_MATERIALS.schreiner;
+const optSwatch: Record<string, string> = {
+  eiche: '#cfa676', nussbaum: '#6b4630', esche: '#e6d8c2', lackweiss: '#f4f2ee', stahl: '#c9cdd1', pulver: '#2f4b5e',
+  eloxal: '#7d8fa3', zink: '#a9b0b3', mint: '#8fc9b8', anthrazit: '#3a3d40', sand: '#d9c7a7', keramik: '#fbfbf8',
+  putz: '#ebe6dc', holz: '#b88a5a', klinker: '#8f4a33', beton: '#a9a6a0', chrom: '#e9ecef', schwarzmatt: '#1c1c1e',
+  messing: '#c9a45c', edelstahl: '#c9cdd1', lack: '#d8352a', navy: '#1c2e4a', creme: '#efe6d2', schwarz: '#111111',
+};
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const title = target ? `${services.find((s) => s.slug === target)?.cube.replace(/­/g, '') ?? '3D'} für ${branch.name}` : `3D für ${branch.name}`;
+const mat = branch.material;
+---
+<Base title={`${title} – ${content.site.name}`} branch={branch} description={sec.konfigurator.text}>
+  <header class="nav glass">
+    <a class="nav__logo" href="/">{content.site.name}</a>
+    <p class="crumb label" aria-live="polite"><a href="/">{branch.short}</a> / <span data-crumb>{services[0].cube}</span></p>
+    <nav class="nav__links" aria-label="Hauptnavigation">
+      <a href="/">Zu den Würfeln</a>
+      <a class="btn btn--solid" href="#kontakt">Projekt anfragen</a>
+    </nav>
+  </header>
+
+  <main data-target={target}>
+    <section class="intro wrap">
+      <p class="label">3D für {branch.name}</p>
+      <h1 class="display">Acht Würfel. Acht Wege, mehr zu verkaufen.</h1>
+      <p class="lead">Scrollen Sie durch alle Leistungen – oder springen Sie über die Würfel-Leiste direkt dorthin.</p>
+    </section>
+
+    <!-- 01 Konfigurator -->
+    <section class="block wrap" id={services[0].slug} data-service={0}>
+      <div class="block__copy">
+        <p class="label">{num(0)} — {services[0].cube}</p>
+        <h2 class="h2">{sec.konfigurator.headline}</h2>
+        <p class="lead">{sec.konfigurator.text}</p>
+        <div class="swatches" role="group" aria-label="Ausführung wählen">
+          {(sec.konfigurator.options ?? []).map((o, i) => (
+            <button type="button" class="chip" data-mat={opts[i]} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="swatch" style={`background:${optSwatch[opts[i]] ?? '#ddd'}`}></span>{o}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="viewer card" data-viewer data-mode="konfig" data-kind={branch.demo} data-material={opts[0]} id="konfig-viewer">
+        <span class="viewer__hint chip">Ziehen zum Drehen</span>
+      </div>
+    </section>
+
+    <!-- 02 Visualisierung: CAD vs Rendering -->
+    <section class="block block--flip wrap" id={services[1].slug} data-service={1}>
+      <div class="block__copy">
+        <p class="label">{num(1)} — {services[1].cube}</p>
+        <h2 class="h2">{sec.visualisierung.headline}</h2>
+        <p class="lead">{sec.visualisierung.text}</p>
+        <div class="chips">{(sec.visualisierung.formats ?? []).map((f) => <span class="chip">{f}</span>)}</div>
+      </div>
+      {sec.visualisierung.imageBefore && sec.visualisierung.imageAfter ? (
+        <div class="compare card" data-compare-img>
+          <img src={sec.visualisierung.imageAfter} alt="Fertiges Rendering" loading="lazy" />
+          <img class="compare__before" src={sec.visualisierung.imageBefore} alt="CAD-Ansicht" loading="lazy" />
+          <input type="range" min="0" max="100" value="50" aria-label="Vorher-nachher-Regler" />
+        </div>
+      ) : (
+        <div class="viewer card compare" data-viewer data-mode="compare" data-style="cad" data-kind={branch.demo} data-material={mat}>
+          <span class="compare__tag compare__tag--l chip">CAD-Export</span>
+          <span class="compare__tag compare__tag--r chip">Rendering</span>
+          <input type="range" min="0" max="100" value="50" aria-label="Vorher-nachher-Regler" />
+        </div>
+      )}
+    </section>
+
+    <!-- 03 Fotomontage -->
+    <section class="block wrap" id={services[2].slug} data-service={2}>
+      <div class="block__copy">
+        <p class="label">{num(2)} — {services[2].cube}</p>
+        <h2 class="h2">{sec.fotomontage.headline}</h2>
+        <p class="lead">{sec.fotomontage.text}</p>
+        <button type="button" class="btn btn--solid" data-room-toggle>Möbel einsetzen</button>
+      </div>
+      {sec.fotomontage.imageBefore && sec.fotomontage.imageAfter ? (
+        <div class="compare card" data-compare-img>
+          <img src={sec.fotomontage.imageAfter} alt="Raum mit Produkt" loading="lazy" />
+          <img class="compare__before" src={sec.fotomontage.imageBefore} alt="Kundenfoto" loading="lazy" />
+          <input type="range" min="0" max="100" value="50" aria-label="Vorher-nachher-Regler" />
+        </div>
+      ) : (
+        <div class="viewer card" data-viewer data-mode="room" data-kind={branch.demo} data-material={mat} id="room-viewer">
+          <span class="viewer__hint chip">Platzhalter – Kundenfoto im CMS hinterlegen</span>
+        </div>
+      )}
+    </section>
+
+    <!-- 04 Explosion -->
+    <section class="block block--tall wrap" id={services[3].slug} data-service={3}>
+      <div class="sticky">
+        <div class="block__copy">
+          <p class="label">{num(3)} — {services[3].cube}</p>
+          <h2 class="h2">{sec.explosion.headline}</h2>
+          <p class="lead">{sec.explosion.text}</p>
+          <p class="label">Scrollen zum Zerlegen</p>
+        </div>
+        <div class="viewer card viewer--explode" data-viewer data-mode="explode" data-kind={branch.demo} data-material={mat}>
+          {(sec.explosion.labels ?? []).map((l, i) => <span class="part-label chip" data-label={i}>{l}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 AR -->
+    <section class="block block--flip wrap" id={services[4].slug} data-service={4}>
+      <div class="block__copy">
+        <p class="label">{num(4)} — {services[4].cube}</p>
+        <h2 class="h2">{sec.ar.headline}</h2>
+        <p class="lead">{sec.ar.text}</p>
+        {sec.ar.model ? (
+          <a class="btn btn--solid" rel="ar" href={sec.ar.model}>Im eigenen Raum ansehen</a>
+        ) : (
+          <p class="chip">AR-Modell (USDZ/GLB) im CMS hinterlegen</p>
+        )}
+      </div>
+      <div class="viewer card" data-viewer data-mode="orbit" data-kind={branch.demo} data-material={mat}>
+        <span class="viewer__hint chip">Drehen · Zoomen</span>
+      </div>
+    </section>
+
+    <!-- 06 Websites -->
+    <section class="block wrap" id={services[5].slug} data-service={5}>
+      <div class="block__copy">
+        <p class="label">{num(5)} — {services[5].cube}</p>
+        <h2 class="h2">{sec.websites.headline}</h2>
+        <p class="lead">{sec.websites.text}</p>
+      </div>
+      <div class="bento">
+        {(sec.websites.points ?? []).map((p, i) => (
+          <article class={`bento__card card ${i === 0 ? 'bento__card--big' : ''}`}>
+            <span class="label">{num(i)}</span>
+            <h3>{p}</h3>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 07 Extra -->
+    <section class="block block--flip wrap" id={services[6].slug} data-service={6}>
+      <div class="block__copy">
+        <p class="label">{num(6)} — {services[6].cube}</p>
+        <h2 class="h2">{sec.extra.headline}</h2>
+        <p class="lead">{sec.extra.text}</p>
+        <button type="button" class="btn" data-play>Pause</button>
+      </div>
+      {sec.extra.video ? (
+        <video class="card" src={sec.extra.video} autoplay muted loop playsinline></video>
+      ) : (
+        <div class="viewer card" data-viewer data-mode="fly" data-kind={branch.demo} data-material={mat} id="fly-viewer"></div>
+      )}
+    </section>
+
+    <!-- 08 Konzept + CTA -->
+    <section class="block wrap" id={services[7].slug} data-service={7}>
+      <div class="block__copy">
+        <p class="label">{num(7)} — {services[7].cube}</p>
+        <h2 class="h2">{sec.konzept.headline}</h2>
+        <p class="lead">{sec.konzept.text}</p>
+      </div>
+      <div class="viewer card compare" data-viewer data-mode="compare" data-style="sketch" data-kind={branch.demo} data-material={mat}>
+        <span class="compare__tag compare__tag--l chip">Skizze</span>
+        <span class="compare__tag compare__tag--r chip">Visualisierung</span>
+        <input type="range" min="0" max="100" value="55" aria-label="Skizze-Bild-Regler" />
+      </div>
+    </section>
+
+    <section class="cta" id="kontakt">
+      <div class="wrap cta__inner">
+        <div class="cta__copy">
+          <p class="label cta__label" data-discovered>Leistungen entdeckt: 0 von 8</p>
+          <h2 class="display">{branch.cta.headline}</h2>
+          <div class="chips">{branch.cta.chips.map((c) => <span class="chip chip--dark">{c}</span>)}</div>
+        </div>
+        <form class="cta__form" method="post" action="/api/anfrage" enctype="multipart/form-data" data-form>
+          <input type="hidden" name="branche" value={branch.slug} />
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+          <label class="drop" data-drop>
+            <input type="file" name="datei" accept=".jpg,.jpeg,.png,.pdf,.skp,.dwg,.step,.stp,.zip" />
+            <span class="drop__title">Skizze oder Datei hier ablegen</span>
+            <span class="drop__sub" data-file>JPG, PNG, PDF, SKP, DWG, STEP oder ZIP</span>
+          </label>
+          <div class="fields">
+            <label>Name<input name="name" required autocomplete="name" /></label>
+            <label>E-Mail<input name="email" type="email" required autocomplete="email" /></label>
+          </div>
+          <label>Ihr Projekt<textarea name="nachricht" rows="3" placeholder="Was soll visualisiert werden?"></textarea></label>
+          <div class="cta__actions">
+            <button type="submit" class="btn btn--light">Testrendering anfragen</button>
+            <a class="btn btn--ghost" href={`mailto:${content.site.email}?subject=Erstgespräch ${branch.name}`}>Erstgespräch buchen</a>
+          </div>
+          <p class="form-msg" data-msg role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <nav class="cubenav glass" aria-label="Leistungen">
+    {services.map((s, i) => (
+      <a href={`#${s.slug}`} class="cubenav__item" data-nav={i} title={s.cube.replace(/­/g, '')}>
+        <span class="cubenav__cube" aria-hidden="true"></span>
+        <span class="cubenav__text">{s.cube}</span>
+      </a>
+    ))}
+    <span class="cubenav__count label" data-count>0/8</span>
+  </nav>
+
+  <div class="landing" data-landing aria-hidden="true"><span class="landing__cube"></span></div>
+
+  <footer class="footer wrap">
+    <p class="label">Andere Branche</p>
+    <div class="chips">
+      {content.branches.filter((b) => b.slug !== branch.slug).map((b) => (
+        <a class="chip" href={`/${b.slug}${target ? '/' + (servicesFor(content, b).find((s, i) => services[i]?.slug === target)?.slug ?? '') : ''}`}>
+          <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>{b.short}
+        </a>
+      ))}
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .crumb { margin: 0; }
+  .crumb a { text-decoration: none; }
+  @media (max-width: 760px) { .crumb { display: none; } }
+  .intro { padding: 180px 0 60px; display: flex; flex-direction: column; gap: 22px; max-width: 980px; }
+  .block { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: 90px 0; scroll-margin-top: 80px; }
+  .block--flip .block__copy { order: 2; }
+  .block__copy { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .card { border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+  .viewer { position: relative; aspect-ratio: 4 / 3; cursor: grab; }
+  .viewer :global(canvas) { width: 100% !important; height: 100% !important; }
+  .viewer__hint { position: absolute; left: 16px; bottom: 16px; font-size: 13px; color: var(--muted); pointer-events: none; }
+  .swatches, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatches .chip { cursor: pointer; min-height: 44px; }
+  .swatches .chip[aria-pressed='true'] { border-color: var(--ink); background: var(--bg); }
+  .compare { position: relative; aspect-ratio: 4 / 3; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .compare__before { clip-path: inset(0 50% 0 0); }
+  .compare input[type='range'] {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 3;
+  }
+  .compare::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px; translate: -1px 0;
+    background: var(--accent); box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 18%, transparent); z-index: 2; pointer-events: none;
+  }
+  .compare__tag { position: absolute; top: 16px; z-index: 2; font-size: 13px; }
+  .compare__tag--l { left: 16px; } .compare__tag--r { right: 16px; }
+  .block--tall { display: block; height: 220vh; padding: 0; }
+  .sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .viewer--explode { background: transparent; border: 0; aspect-ratio: 1 / 1; max-height: 80vh; cursor: default; }
+  .part-label { position: absolute; left: 0; top: 0; opacity: 0; font-size: 13px; pointer-events: none; white-space: nowrap; }
+  .bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .bento__card { min-height: 190px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  .bento__card--big { grid-row: span 2; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .bento__card--big .label { color: inherit; opacity: .7; }
+  .bento__card h3 { font-size: clamp(24px, 2.4vw, 34px); }
+  video.card { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+  .cta { background: var(--accent); color: var(--accent-ink); padding: 120px 0; margin-top: 60px; }
+  .cta__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+  .cta__copy { display: flex; flex-direction: column; gap: 26px; }
+  .cta__copy .display { font-size: clamp(40px, 5vw, 76px); }
+  a.chip { text-decoration: none; }
+  .cta__label { color: inherit; opacity: .7; }
+  .chip--dark { background: color-mix(in oklab, var(--accent-ink) 10%, transparent); border-color: color-mix(in oklab, var(--accent-ink) 30%, transparent); }
+  .cta__form { display: flex; flex-direction: column; gap: 16px; }
+  .cta__form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .cta__form input:not([type='file']):not(.hp), .cta__form textarea {
+    font: inherit; color: inherit; padding: 12px 14px; border-radius: 14px; min-height: 48px;
+    border: 1px solid color-mix(in oklab, var(--accent-ink) 35%, transparent); background: color-mix(in oklab, var(--accent-ink) 8%, transparent);
+  }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .drop {
+    position: relative; align-items: center; justify-content: center; text-align: center; min-height: 150px; padding: 24px;
+    border: 1.5px dashed color-mix(in oklab, var(--accent-ink) 50%, transparent); border-radius: 22px; cursor: pointer;
+    background: color-mix(in oklab, var(--accent-ink) 6%, transparent); transition: background .3s;
+  }
+  .drop:hover, .drop.is-over { background: color-mix(in oklab, var(--accent-ink) 14%, transparent); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop__title { font: 400 24px/1.2 var(--serif); }
+  .drop__sub { opacity: .75; }
+  .hp { position: absolute; left: -9999px; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn--light { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
+  .btn--ghost { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .form-msg { min-height: 1.6em; margin: 0; }
+
+  .cubenav {
+    position: fixed; right: 18px; top: 50%; translate: 0 -50%; z-index: 40; padding: 10px; border-radius: 22px;
+    display: flex; flex-direction: column; gap: 6px; align-items: center;
+  }
+  .cubenav__item { position: relative; display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; }
+  .cubenav__cube {
+    width: 20px; height: 20px; border-radius: 5px; rotate: 45deg; background: var(--line);
+    transition: background .3s, box-shadow .3s, scale .3s var(--ease);
+  }
+  .cubenav__item.is-seen .cubenav__cube { background: color-mix(in oklab, var(--accent) 45%, var(--bg)); }
+  .cubenav__item.is-active .cubenav__cube { background: var(--accent); scale: 1.25; box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent); }
+  .cubenav__text {
+    position: absolute; right: 54px; white-space: nowrap; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+    background: var(--ink); color: var(--bg); opacity: 0; translate: 6px 0; pointer-events: none; transition: all .25s var(--ease);
+  }
+  .cubenav__item:hover .cubenav__text, .cubenav__item:focus-visible .cubenav__text { opacity: 1; translate: 0 0; }
+  .cubenav__count { margin-top: 4px; }
+
+  .landing { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: none; place-items: center; pointer-events: none; }
+  .landing.is-on { display: grid; }
+  .landing__cube { width: 120px; height: 120px; border-radius: 14px; background: var(--accent); }
+
+  .footer { display: flex; flex-direction: column; gap: 16px; padding: 48px 0 140px; }
+
+  @media (max-width: 900px) {
+    .block, .sticky, .cta__inner { grid-template-columns: 1fr; }
+    .block--flip .block__copy { order: 0; }
+    .block--tall { height: 200vh; }
+    .sticky { align-content: center; gap: 16px; }
+    .viewer--explode { max-height: 52vh; }
+    .fields { grid-template-columns: 1fr; }
+    .cubenav { top: auto; bottom: 12px; right: 50%; translate: 50% 0; flex-direction: row; border-radius: 999px; padding: 4px 10px; }
+    .cubenav__item { width: 34px; }
+    .cubenav__text { display: none; }
+    .intro { padding-top: 130px; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { initViewers } from '../scripts/three/viewer';
+
+  const main = document.querySelector<HTMLElement>('main')!;
+  const target = main.dataset.target;
+  const branch = document.body.dataset.branch!;
+
+  // landing from the cube scene: open the "cube" and scroll to the hit service
+  const landing = document.querySelector<HTMLElement>('[data-landing]')!;
+  if (target) {
+    const el = document.getElementById(target);
+    if (el) {
+      document.documentElement.style.scrollBehavior = 'auto';
+      el.scrollIntoView({ block: 'start' });
+      document.documentElement.style.scrollBehavior = '';
+    }
+    if (new URLSearchParams(location.search).has('via')) {
+      landing.classList.add('is-on');
+      gsap.timeline({ onComplete: () => landing.classList.remove('is-on') })
+        .fromTo('.landing__cube', { scale: 0.2, rotate: 45 }, { scale: 1, rotate: 0, duration: 0.45, ease: 'back.out(2)' })
+        .to('.landing__cube', { scale: 30, opacity: 0, duration: 0.6, ease: 'power3.in' })
+        .to(landing, { opacity: 0, duration: 0.3 }, '-=0.25');
+      history.replaceState(null, '', location.pathname);
+    }
+  }
+
+  initViewers();
+
+  // konfigurator swatches
+  const konfig = document.getElementById('konfig-viewer');
+  document.querySelectorAll<HTMLButtonElement>('[data-mat]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mat]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      konfig?.dispatchEvent(new CustomEvent('ad3d:material', { detail: btn.dataset.mat }));
+    }),
+  );
+
+  // compare sliders (3D and image)
+  document.querySelectorAll<HTMLElement>('.compare').forEach((box) => {
+    const range = box.querySelector<HTMLInputElement>('input[type=range]')!;
+    const before = box.querySelector<HTMLElement>('.compare__before');
+    const set = () => {
+      const v = Number(range.value);
+      box.style.setProperty('--split', `${v}%`);
+      if (before) before.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+      box.dispatchEvent(new CustomEvent('ad3d:split', { detail: v / 100 }));
+    };
+    range.addEventListener('input', set);
+    set();
+  });
+
+  // room toggle & fly play
+  const roomBtn = document.querySelector<HTMLButtonElement>('[data-room-toggle]');
+  roomBtn?.addEventListener('click', () => {
+    document.getElementById('room-viewer')?.dispatchEvent(new CustomEvent('ad3d:toggle'));
+    roomBtn.textContent = roomBtn.textContent === 'Möbel einsetzen' ? 'Leeren Raum zeigen' : 'Möbel einsetzen';
+  });
+  if (!document.getElementById('room-viewer')) roomBtn?.remove();
+  const playBtn = document.querySelector<HTMLButtonElement>('[data-play]');
+  playBtn?.addEventListener('click', () => {
+    document.getElementById('fly-viewer')?.dispatchEvent(new CustomEvent('ad3d:play'));
+    playBtn.textContent = playBtn.textContent === 'Pause' ? 'Abspielen' : 'Pause';
+  });
+  if (!document.getElementById('fly-viewer')) playBtn?.remove();
+
+  // cube navigation, breadcrumb and "discovered" counter
+  const key = `ad3d-seen-${branch}`;
+  const seen = new Set<number>(JSON.parse(localStorage.getItem(key) || '[]'));
+  const items = [...document.querySelectorAll<HTMLElement>('[data-nav]')];
+  const crumb = document.querySelector('[data-crumb]')!;
+  const render = (active?: number) => {
+    items.forEach((it, i) => { it.classList.toggle('is-seen', seen.has(i)); it.classList.toggle('is-active', i === active); });
+    document.querySelector('[data-count]')!.textContent = `${seen.size}/8`;
+    document.querySelector('[data-discovered]')!.textContent = seen.size === 8
+      ? 'Alle 8 Leistungen entdeckt – Ihr Testrendering zum Kennenlernpreis'
+      : `Leistungen entdeckt: ${seen.size} von 8`;
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const i = Number((e.target as HTMLElement).dataset.service);
+      seen.add(i);
+      localStorage.setItem(key, JSON.stringify([...seen]));
+      crumb.textContent = items[i].getAttribute('title') ?? '';
+      render(i);
+      const slug = e.target.id;
+      history.replaceState(null, '', `/${branch}/${slug}`);
+    });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('[data-service]').forEach((s) => io.observe(s));
+  render();
+
+  // contact form
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const msg = form.querySelector('[data-msg]')!;
+  const drop = form.querySelector<HTMLElement>('[data-drop]')!;
+  const file = drop.querySelector<HTMLInputElement>('input')!;
+  file.addEventListener('change', () => { if (file.files?.[0]) drop.querySelector('[data-file]')!.textContent = file.files[0].name; });
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, () => drop.classList.add('is-over')));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('is-over')));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = 'Wird gesendet …';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const json = await res.json();
+      msg.textContent = json.message;
+      if (res.ok) form.reset();
+    } catch {
+      msg.textContent = 'Senden hat nicht geklappt. Bitte schreiben Sie uns eine E-Mail.';
+    }
+  });
+</script>

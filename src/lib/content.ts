@@ -1,0 +1,83 @@
+import fallback from '../data/content.json';
+
+export type ServiceKey =
+  | 'konfigurator' | 'visualisierung' | 'fotomontage' | 'explosion'
+  | 'ar' | 'websites' | 'extra' | 'konzept';
+
+export interface Service { key: ServiceKey; slug: string; cube: string; kurz: string }
+
+export interface Section {
+  headline: string;
+  text: string;
+  options?: string[];
+  formats?: string[];
+  labels?: string[];
+  points?: string[];
+  imageBefore?: string;
+  imageAfter?: string;
+  video?: string;
+  model?: string;
+}
+
+export interface Branch {
+  slug: string;
+  name: string;
+  short: string;
+  material: string;
+  materialLabel: string;
+  demo: string;
+  theme: { bg: string; ink: string; accent: string; accentInk: string };
+  extra: { slug: string; cube: string; kurz: string };
+  sections: Record<ServiceKey, Section>;
+  cta: { headline: string; chips: string[] };
+}
+
+export interface Content {
+  site: { name: string; claim: string; sub: string; email: string };
+  services: Service[];
+  branches: Branch[];
+}
+
+const TTL = 60_000;
+let cache: { at: number; data: Content } | null = null;
+
+/** Loads content from WordPress (ad3d-content plugin) and falls back to the bundled JSON. */
+export async function getContent(): Promise<Content> {
+  const base = (import.meta.env.WP_URL || process.env.WP_URL || '').replace(/\/$/, '');
+  if (!base) return fallback as Content;
+  if (cache && Date.now() - cache.at < TTL) return cache.data;
+  try {
+    const res = await fetch(`${base}/wp-json/ad3d/v1/content`, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) throw new Error(`WP ${res.status}`);
+    const wp = (await res.json()) as Partial<Content>;
+    const data = merge(fallback as Content, wp);
+    cache = { at: Date.now(), data };
+    return data;
+  } catch (err) {
+    console.warn('[content] WordPress nicht erreichbar, nutze Fallback:', (err as Error).message);
+    return cache?.data ?? (fallback as Content);
+  }
+}
+
+function merge(base: Content, wp: Partial<Content>): Content {
+  const branches = wp.branches?.length ? wp.branches : base.branches;
+  return {
+    site: { ...base.site, ...(wp.site ?? {}) },
+    services: wp.services?.length ? wp.services : base.services,
+    branches: branches.map((b) => {
+      const fb = base.branches.find((x) => x.slug === b.slug);
+      return fb ? { ...fb, ...b, theme: { ...fb.theme, ...(b.theme ?? {}) }, sections: { ...fb.sections, ...(b.sections ?? {}) } } : b;
+    }),
+  };
+}
+
+/** The 8 services as seen in a branch: the "extra" slot takes the branch's own name. */
+export function servicesFor(content: Content, branch: Branch): Service[] {
+  return content.services.map((s) =>
+    s.key === 'extra' ? { ...s, slug: branch.extra.slug, cube: branch.extra.cube, kurz: branch.extra.kurz } : s,
+  );
+}
+
+export function findBranch(content: Content, slug?: string) {
+  return content.branches.find((b) => b.slug === slug);
+}

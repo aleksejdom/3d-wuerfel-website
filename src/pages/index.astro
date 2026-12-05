@@ -1,0 +1,217 @@
+---
+import Base from '../layouts/Base.astro';
+import { getContent, servicesFor } from '../lib/content';
+import { SWATCH } from '../scripts/three/materials';
+
+const content = await getContent();
+const first = content.branches[0];
+const data = {
+  services: content.services,
+  branches: content.branches.map((b) => ({
+    slug: b.slug, name: b.name, short: b.short, material: b.material, theme: b.theme, extra: b.extra,
+  })),
+};
+---
+<Base title={`${content.site.name} – 3D für Ihre Branche`} branch={first}>
+  <header class="nav glass">
+    <a class="nav__logo" href="/">{content.site.name}</a>
+    <nav class="nav__links" aria-label="Hauptnavigation">
+      <a href="#leistungen">Leistungen</a>
+      <a href="#branchen">Branchen</a>
+      <a class="btn btn--solid" href={`/${first.slug}#kontakt`} data-branch-link="kontakt">Projekt anfragen</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Interaktive Würfelszene">
+      <div class="stage" data-stage>
+        <div class="stage__fallback">
+          <p class="label">3D-Szene wird geladen …</p>
+        </div>
+      </div>
+      <div class="hero__copy">
+        <h1 class="display">{content.site.claim}</h1>
+        <p class="lead">{content.site.sub}</p>
+        <p class="chip hero__hint" data-hint>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.5 1.5 0 0 1 2.5-1.6L9 14"/></svg>
+          <span data-hint-text>Leuchtende Würfel greifen und ins Loch werfen</span>
+        </p>
+      </div>
+
+      <div class="cube-label glass" data-label aria-hidden="true">
+        <strong data-title></strong>
+        <span data-sub></span>
+      </div>
+      <div class="toast glass" data-toast role="status" aria-live="polite">
+        <span data-text></span>
+        <button type="button" class="btn" hidden></button>
+      </div>
+
+      <div class="branchbar glass" id="branchen" role="group" aria-label="Branche wählen">
+        {content.branches.map((b, i) => (
+          <button type="button" class="branchbar__btn" data-branch={b.slug} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>
+            <span>{b.short}</span>
+          </button>
+        ))}
+      </div>
+      <div class="hero__fade" aria-hidden="true"></div>
+    </section>
+
+    <section class="services wrap" id="leistungen">
+      <div class="services__head">
+        <p class="label">Alle Leistungen – <span data-branch-name>{first.name}</span></p>
+        <h2 class="h2">Lieber klicken als werfen?</h2>
+      </div>
+      <ol class="services__grid">
+        {servicesFor(content, first).map((s, i) => (
+          <li>
+            <a class="service-card" href={`/${first.slug}/${s.slug}`} data-service-key={s.key}>
+              <span class="label">{String(i + 1).padStart(2, '0')}</span>
+              <span class="service-card__title" data-service-title>{s.cube}</span>
+              <span class="service-card__text" data-service-text>{s.kurz}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>© {new Date().getFullYear()} {content.site.name}</span>
+    <a href={`mailto:${content.site.email}`}>{content.site.email}</a>
+  </footer>
+
+  <script type="application/json" id="ad3d-data" set:html={JSON.stringify(data)} />
+</Base>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
+  .stage { position: absolute; inset: 0; --fade: 0; }
+  .stage :global(canvas) { width: 100% !important; height: 100% !important; }
+  .stage__fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+  .hero__fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+  .hero__copy {
+    position: absolute; left: max(24px, calc((100vw - 1320px) / 2)); top: 120px; max-width: 620px;
+    display: flex; flex-direction: column; gap: 18px; pointer-events: none;
+  }
+  .hero__hint { width: fit-content; pointer-events: auto; color: var(--muted); }
+  .cube-label {
+    position: absolute; left: 0; top: 0; z-index: 5; padding: 12px 16px; max-width: 260px;
+    display: flex; flex-direction: column; gap: 4px; pointer-events: none;
+    opacity: 0; transition: opacity .25s var(--ease);
+  }
+  .cube-label :global(strong) { font: 400 22px/1.1 var(--serif); }
+  .cube-label :global(span) { font-size: 13px; color: var(--muted); }
+  .cube-label:global(.is-on) { opacity: 1; }
+  .toast {
+    position: absolute; left: 50%; bottom: 112px; translate: -50% 20px; z-index: 6; padding: 10px 10px 10px 18px;
+    display: flex; gap: 14px; align-items: center; opacity: 0; pointer-events: none; transition: all .35s var(--ease);
+  }
+  .toast:global(.is-on) { opacity: 1; translate: -50% 0; pointer-events: auto; }
+  .toast :global(.btn) { min-height: 40px; padding: 0 16px; }
+  .branchbar {
+    position: absolute; left: 50%; bottom: 28px; translate: -50% 0; z-index: 4;
+    display: flex; gap: 4px; padding: 6px; border-radius: 999px; max-width: calc(100% - 24px); overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .branchbar__btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 10px; white-space: nowrap;
+    border-radius: 999px; border: 1px solid transparent; background: transparent; cursor: pointer; font-size: 15px;
+    transition: background .3s var(--ease), border-color .3s;
+  }
+  .branchbar__btn[aria-pressed='true'] { background: var(--bg); border-color: var(--ink); }
+  .services { padding: 120px 0 80px; display: flex; flex-direction: column; gap: 40px; }
+  .services__head { display: flex; flex-direction: column; gap: 16px; }
+  .services__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .service-card {
+    display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 26px; border-radius: var(--radius);
+    background: var(--card); border: 1px solid var(--line); text-decoration: none; transition: transform .35s var(--ease), border-color .3s;
+  }
+  .service-card:hover { transform: translateY(-4px); border-color: var(--ink); }
+  .service-card__title { font: 400 26px/1.1 var(--serif); hyphens: manual; }
+  .service-card__text { color: var(--muted); font-size: 15px; }
+  .footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 40px 0 56px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  @media (max-width: 760px) {
+    .hero__copy { top: 92px; left: 20px; right: 20px; }
+    .hero__copy :global(.lead) { display: none; }
+    .display { font-size: 40px; }
+    .branchbar { bottom: 16px; justify-content: flex-start; }
+    .toast { bottom: 88px; width: calc(100% - 32px); }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  type Data = {
+    services: { key: string; slug: string; cube: string; kurz: string }[];
+    branches: { slug: string; name: string; short: string; material: string; theme: Record<string, string>; extra: { slug: string; cube: string; kurz: string } }[];
+  };
+  const data: Data = JSON.parse(document.getElementById('ad3d-data')!.textContent!);
+  const stage = document.querySelector<HTMLElement>('[data-stage]')!;
+  const fade = document.querySelector<HTMLElement>('.hero__fade')!;
+  let current = data.branches.find((b) => b.slug === localStorage.getItem('ad3d-branch')) ?? data.branches[0];
+
+  const servicesOf = (b: Data['branches'][number]) =>
+    data.services.map((s) => (s.key === 'extra' ? { ...s, slug: b.extra.slug, cube: b.extra.cube, kurz: b.extra.kurz } : s));
+
+  const applyTheme = (b: Data['branches'][number]) => {
+    const st = document.body.style;
+    st.setProperty('--bg', b.theme.bg); st.setProperty('--ink', b.theme.ink);
+    st.setProperty('--accent', b.theme.accent); st.setProperty('--accent-ink', b.theme.accentInk);
+    document.querySelectorAll('[data-branch-name]').forEach((n) => (n.textContent = b.name));
+    const list = servicesOf(b);
+    document.querySelectorAll<HTMLAnchorElement>('[data-service-key]').forEach((a, i) => {
+      a.href = `/${b.slug}/${list[i].slug}`;
+      a.querySelector('[data-service-title]')!.textContent = list[i].cube;
+      a.querySelector('[data-service-text]')!.textContent = list[i].kurz;
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-branch-link]').forEach((a) => (a.href = `/${b.slug}#${a.dataset.branchLink}`));
+    document.querySelectorAll<HTMLButtonElement>('[data-branch]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.branch === b.slug)));
+  };
+  applyTheme(current);
+
+  const go = (slug: string) => {
+    gsap.to(fade, { opacity: 1, duration: 0.35, onComplete: () => location.assign(`/${current.slug}/${slug}?via=wuerfel`) });
+  };
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let scene: Awaited<ReturnType<typeof import('../scripts/three/cube-scene').createCubeScene>> | null = null;
+
+  const sceneServices = servicesOf(current);
+
+  if (!reduce) {
+    const { createCubeScene } = await import('../scripts/three/cube-scene');
+    stage.querySelector('.stage__fallback')?.remove();
+    scene = await createCubeScene({
+      container: stage,
+      label: document.querySelector('[data-label]')!,
+      toast: document.querySelector('[data-toast]')!,
+      services: sceneServices,
+      material: current.material,
+      accent: current.theme.accent,
+      floor: current.theme.bg,
+      onHit: go,
+      onModeChange: (mode) => {
+        document.querySelector('[data-hint-text]')!.textContent =
+          mode === 'mobile' ? 'Würfel antippen, zurückziehen und ins Loch schießen' : 'Leuchtende Würfel greifen und ins Loch werfen';
+      },
+    });
+  } else {
+    stage.querySelector('.stage__fallback p')!.textContent = 'Animationen sind reduziert – alle Leistungen finden Sie unten.';
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-branch]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const b = data.branches.find((x) => x.slug === btn.dataset.branch)!;
+      if (b.slug === current.slug) return;
+      current = b;
+      localStorage.setItem('ad3d-branch', b.slug);
+      applyTheme(b);
+      servicesOf(b).forEach((s, i) => Object.assign(sceneServices[i], s));
+      scene?.setMaterial(b.material, b.theme.accent);
+      scene?.setFloor(b.theme.bg);
+    }),
+  );
+</script>

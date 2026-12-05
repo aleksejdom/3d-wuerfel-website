@@ -1,0 +1,83 @@
+import * as THREE from 'three';
+import { makeMaterial } from './materials';
+
+export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
+export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void }
+
+const metal = () => new THREE.MeshStandardMaterial({ color: '#2b2b2b', metalness: 0.9, roughness: 0.35 });
+
+/** Procedural sideboard (Schreiner) – every board is its own part so it can explode. */
+function sideboard(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const W = 2.4, H = 0.86, D = 0.5, T = 0.04, legH = 0.22;
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], off: [number, number, number], skin = true, label?: number) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.position.set(...pos);
+    g.add(m);
+    parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(...off), skin, label });
+  };
+  const y0 = legH;
+  add(new THREE.BoxGeometry(W, T, D), material, [0, y0 + H - T / 2, 0], [0, 0.9, 0], true, 2);         // top
+  add(new THREE.BoxGeometry(W, T, D), material, [0, y0 + T / 2, 0], [0, -0.35, 0]);                  // bottom
+  add(new THREE.BoxGeometry(T, H, D), material, [-W / 2 + T / 2, y0 + H / 2, 0], [-0.9, 0, 0], true, 0); // left side
+  add(new THREE.BoxGeometry(T, H, D), material, [W / 2 - T / 2, y0 + H / 2, 0], [0.9, 0, 0]);         // right side
+  add(new THREE.BoxGeometry(W - 2 * T, H - 2 * T, 0.012), material, [0, y0 + H / 2, -D / 2 + 0.006], [0, 0, -0.8]); // back
+  add(new THREE.BoxGeometry(T, H - 2 * T, D - 0.02), material, [0, y0 + H / 2, 0], [0, 0, -0.35]);   // divider
+  const fw = W / 2 - T * 1.5;
+  add(new THREE.BoxGeometry(fw, H - 2 * T - 0.01, 0.02), material, [-W / 4, y0 + H / 2, D / 2 - 0.01], [-0.25, 0, 0.9], true, 1); // door
+  const dh = (H - 2 * T - 0.02) / 2;
+  add(new THREE.BoxGeometry(fw, dh, 0.02), material, [W / 4, y0 + T + dh / 2 + 0.005, D / 2 - 0.01], [0.25, -0.1, 0.9]);
+  add(new THREE.BoxGeometry(fw, dh, 0.02), material, [W / 4, y0 + T + dh * 1.5 + 0.01, D / 2 - 0.01], [0.25, 0.1, 1.2]);
+  const m = metal();
+  const legGeo = new THREE.CylinderGeometry(0.018, 0.012, legH, 10);
+  for (const [x, z] of [[-W / 2 + 0.12, D / 2 - 0.08], [W / 2 - 0.12, D / 2 - 0.08], [-W / 2 + 0.12, -D / 2 + 0.08], [W / 2 - 0.12, -D / 2 + 0.08]])
+    add(legGeo, m, [x, legH / 2, z], [x * 0.25, -0.6, z * 0.6], false);
+  const handle = new THREE.BoxGeometry(0.24, 0.012, 0.02);
+  add(handle, m, [-W / 4, y0 + H - 0.1, D / 2 + 0.012], [-0.25, 0, 1.25], false);
+  add(handle, m, [W / 4, y0 + T + dh - 0.06, D / 2 + 0.012], [0.25, -0.1, 1.25], false);
+  add(handle, m, [W / 4, y0 + T + dh * 2 - 0.06, D / 2 + 0.012], [0.25, 0.1, 1.55], false);
+  return finish(g, parts);
+}
+
+/** Abstract technical product (other branches): housing, ring, cap, valve wheel. */
+function produkt(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], off: [number, number, number], skin = true, label?: number, rot?: [number, number, number]) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.position.set(...pos);
+    if (rot) m.rotation.set(...rot);
+    g.add(m);
+    parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(...off), skin, label });
+  };
+  const dark = metal();
+  add(new THREE.CylinderGeometry(0.55, 0.6, 0.18, 48), material, [0, 0.09, 0], [0, -0.55, 0]);
+  add(new THREE.BoxGeometry(0.9, 0.7, 0.9), material, [0, 0.53, 0], [0, 0, 0], true, 0);
+  add(new THREE.TorusGeometry(0.42, 0.04, 16, 48), dark, [0, 0.92, 0], [0, 0.45, 0], false, 1, [Math.PI / 2, 0, 0]);
+  add(new THREE.CylinderGeometry(0.36, 0.42, 0.22, 48), material, [0, 1.03, 0], [0, 0.9, 0]);
+  add(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 16), dark, [0, 1.34, 0], [0, 1.3, 0], false);
+  add(new THREE.TorusGeometry(0.26, 0.035, 12, 40), dark, [0, 1.52, 0], [0, 1.75, 0], false, 2, [Math.PI / 2, 0, 0]);
+  add(new THREE.CylinderGeometry(0.16, 0.16, 0.5, 32), material, [0.62, 0.5, 0], [0.8, 0, 0], true, undefined, [0, 0, Math.PI / 2]);
+  add(new THREE.CylinderGeometry(0.16, 0.16, 0.5, 32), material, [-0.62, 0.5, 0], [-0.8, 0, 0], true, undefined, [0, 0, Math.PI / 2]);
+  return finish(g, parts);
+}
+
+function finish(g: THREE.Group, parts: Part[]): DemoModel {
+  const box = new THREE.Box3().setFromObject(g);
+  const size = box.getSize(new THREE.Vector3());
+  return {
+    group: g, parts, size,
+    setMaterial(key) {
+      const mat = makeMaterial(key);
+      parts.forEach((p) => p.skin && (p.mesh.material = mat));
+    },
+  };
+}
+
+export function buildDemoModel(kind: string, materialKey: string): DemoModel {
+  const mat = makeMaterial(materialKey);
+  return kind === 'sideboard' ? sideboard(mat) : produkt(mat);
+}
