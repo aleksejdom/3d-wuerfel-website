@@ -127,7 +127,7 @@ export async function createCubeScene(opts: SceneOptions) {
   composer.addPass(new OutputPass());
 
   // ---------- physics ----------
-  const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  const world = new RAPIER.World({ x: 0, y: -14, z: 0 }); // a bit stronger than real gravity feels more solid on screen
   world.integrationParameters.numSolverIterations = 8;
   const fixed = (x: number, y: number, z: number, hx: number, hy: number, hz: number) => {
     const rb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z));
@@ -251,9 +251,9 @@ export async function createCubeScene(opts: SceneOptions) {
     const rb = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z)
         .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3)))
-        .setLinearDamping(0.2).setAngularDamping(0.6).setCcdEnabled(true),
+        .setLinearDamping(0.45).setAngularDamping(1.4).setCcdEnabled(true),
     );
-    world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(0.95).setRestitution(0.02).setDensity(1.4), rb);
+    world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(1).setRestitution(0.01).setDensity(3.5), rb);
     const b: Body = { mesh, rb, service, blob: addBlob(S * 2.1) };
     if (service) {
       const glow = new THREE.MeshBasicMaterial({ color: GLOW.clone().multiplyScalar(3.2), toneMapped: false });
@@ -431,6 +431,11 @@ export async function createCubeScene(opts: SceneOptions) {
       if (performance.now() - lastMove > 90) {
         grabbed.rb.setLinvel({ x: 0, y: -0.5, z: 0 }, true);
         grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      } else {
+        // a throw: keep the direction but cap the speed, heavy cubes don't fly far
+        const v = grabbed.rb.linvel();
+        const sp = Math.hypot(v.x, v.y, v.z), max = 6;
+        if (sp > max) grabbed.rb.setLinvel({ x: (v.x / sp) * max, y: (v.y / sp) * max, z: (v.z / sp) * max }, true);
       }
       grabbed = null;
       el.style.cursor = 'grab';
@@ -448,7 +453,7 @@ export async function createCubeScene(opts: SceneOptions) {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 28), new THREE.MeshPhysicalMaterial({ color: opts.accent, roughness: 0.22, clearcoat: 1 }));
     mesh.castShadow = true;
     const rb = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, -1.2, 0).setCcdEnabled(true).setLinearDamping(0.05));
-    world.createCollider(RAPIER.ColliderDesc.ball(0.42).setDensity(5).setRestitution(0.45).setFriction(0.6), rb);
+    world.createCollider(RAPIER.ColliderDesc.ball(0.42).setDensity(7).setRestitution(0.35).setFriction(0.6), rb);
     rb.setLinvel({ x: -1.2, y: 9.5, z: 1.4 }, true);
     ball = { mesh, rb, ball: true, blob: addBlob(1.4) };
     mesh.userData.body = ball;
@@ -536,7 +541,7 @@ export async function createCubeScene(opts: SceneOptions) {
       m.position.set(c.x + x * S / 3, c.y + y * S / 3, c.z + z * S / 3);
       m.quaternion.copy(b.mesh.quaternion);
       scene.add(m);
-      const v = new THREE.Vector3(x, y + 1.2, z).normalize().multiplyScalar(3 + Math.random() * 4);
+      const v = new THREE.Vector3(x, y + 1.2, z).normalize().multiplyScalar(2.2 + Math.random() * 2.5);
       debris.push({ m, v, r: new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8), life: 1.6 + Math.random() * 0.6 });
     }
     lose(b, false);
@@ -545,7 +550,7 @@ export async function createCubeScene(opts: SceneOptions) {
     for (let i = debris.length - 1; i >= 0; i--) {
       const d = debris[i];
       d.life -= dt;
-      d.v.y -= 9.81 * dt;
+      d.v.y -= 14 * dt;
       d.m.position.addScaledVector(d.v, dt);
       if (d.m.position.y < S / 6) { d.m.position.y = S / 6; d.v.y *= -0.3; d.v.x *= 0.7; d.v.z *= 0.7; d.r.multiplyScalar(0.7); }
       d.m.rotation.x += d.r.x * dt; d.m.rotation.y += d.r.y * dt; d.m.rotation.z += d.r.z * dt;
@@ -579,7 +584,7 @@ export async function createCubeScene(opts: SceneOptions) {
       const top = stackTop(pointer.x, pointer.z, grabbed);
       target.set(pointer.x, Math.max(top + S / 2 + 0.25, 1.1), pointer.z);
       const p = grabbed.rb.translation();
-      grabbed.rb.setLinvel({ x: (target.x - p.x) * 12, y: (target.y - p.y) * 12, z: (target.z - p.z) * 12 }, true);
+      grabbed.rb.setLinvel({ x: (target.x - p.x) * 9, y: (target.y - p.y) * 9, z: (target.z - p.z) * 9 }, true);
       const r = grabbed.rb.rotation();
       tmpQ.set(r.x, r.y, r.z, r.w);
       const yaw = new THREE.Euler().setFromQuaternion(tmpQ, 'YXZ').y;
@@ -680,7 +685,7 @@ export async function createCubeScene(opts: SceneOptions) {
           .add(() => { b.mesh.material = b.service ? nextService : next; })
           .to(b.mesh.scale, { x: 1, y: 1, z: 1, duration: 0.35, ease: 'back.out(3)' });
         b.rb.wakeUp();
-        b.rb.applyImpulse({ x: 0, y: 1.2, z: 0 }, true);
+        b.rb.applyImpulse({ x: 0, y: 1.6, z: 0 }, true);
       });
       material = next; serviceMat = nextService;
       if (accent) opts.accent = accent;
