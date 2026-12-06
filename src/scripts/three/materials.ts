@@ -68,7 +68,7 @@ export type MaterialKey =
 
 export function makeMaterial(key: string): THREE.MeshStandardMaterial {
   switch (key as MaterialKey) {
-    case 'eiche': return new THREE.MeshStandardMaterial({ map: wood('eiche', '#d2ad7e', '#8a5f34', 7), roughness: 0.62 });
+    case 'eiche': return new THREE.MeshStandardMaterial({ map: wood('eiche', '#c99a62', '#7a5230', 7), roughness: 0.58 });
     case 'nussbaum': return new THREE.MeshStandardMaterial({ map: wood('nuss', '#6b4630', '#2e1a10', 11), roughness: 0.55 });
     case 'esche': return new THREE.MeshStandardMaterial({ map: wood('esche', '#e6d8c2', '#a8916f', 23), roughness: 0.6 });
     case 'holz': return new THREE.MeshStandardMaterial({ map: wood('holz', '#b88a5a', '#6e4a2a', 31), roughness: 0.6 });

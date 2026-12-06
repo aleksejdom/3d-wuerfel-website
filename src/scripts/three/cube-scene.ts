@@ -1,39 +1,81 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
-import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
-import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
-import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { makeMaterial } from './materials';
+import { createHand } from './hand';
 
 export interface SceneService { slug: string; cube: string; kurz: string }
 export interface SceneOptions {
   container: HTMLElement;
-  label: HTMLElement;          // floating glass label
-  toast: HTMLElement;          // miss / bonus messages
+  label: HTMLElement;
+  toast: HTMLElement;
   services: SceneService[];
   material: string;
   accent: string;
   floor: string;
   onHit: (slug: string) => void;
   onModeChange?: (mode: 'desktop' | 'mobile') => void;
+  /** number of plain cubes that were thrown into the hole */
+  onLostChange?: (count: number) => void;
 }
 
-const S = 0.8;                 // cube edge
-const HOLE = 1.35;             // floor hole edge (desktop)
-const WALL_Z = -4.2;           // wall position (mobile)
-const WALL_HOLE = 1.15;        // wall hole edge (mobile)
+const S = 0.8;                 // every cube has the same size
+const HOLE = 1.3;              // floor hole (desktop)
+const WALL_Z = -4.2;           // wall (mobile)
+const WALL_HOLE = 1.15;
 const WALL_HOLE_Y = 2.3;
-const PLAIN_CUBES_DESKTOP = 12;
-const PLAIN_CUBES_MOBILE = 5;
+const PLAIN_DESKTOP = 12;
+const PLAIN_MOBILE = 5;
+const GLOW = new THREE.Color('#ffc98a');
 
 interface Body {
   mesh: THREE.Mesh;
   rb: RAPIER.RigidBody;
   service?: SceneService;
-  edges?: LineSegments2;
+  glow?: THREE.MeshBasicMaterial;
+  blob: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   ball?: boolean;
+  lost?: boolean;
+}
+
+/** Radial gradient used as soft contact shadow under every object. */
+function blobTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const grd = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(40,28,15,0.55)');
+  grd.addColorStop(0.5, 'rgba(40,28,15,0.22)');
+  grd.addColorStop(1, 'rgba(40,28,15,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+/** 12 thin bars along the cube edges – the glowing frame of a service cube. */
+function edgeFrameGeometry(size: number, t: number) {
+  const h = size / 2 + t * 0.15;
+  const parts: THREE.BufferGeometry[] = [];
+  for (const axis of [0, 1, 2]) {
+    for (const a of [-h, h]) for (const b of [-h, h]) {
+      const dims = [t, t, t];
+      dims[axis] = size + t * 0.4;
+      const geo = new THREE.BoxGeometry(dims[0], dims[1], dims[2]);
+      const p = [0, 0, 0];
+      const others = [0, 1, 2].filter((x) => x !== axis);
+      p[others[0]] = a; p[others[1]] = b;
+      geo.translate(p[0], p[1], p[2]);
+      parts.push(geo);
+    }
+  }
+  return mergeGeometries(parts);
 }
 
 export async function createCubeScene(opts: SceneOptions) {
@@ -43,45 +85,58 @@ export async function createCubeScene(opts: SceneOptions) {
   opts.onModeChange?.(mobile ? 'mobile' : 'desktop');
 
   // ---------- renderer / scene ----------
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMappingExposure = 1.05;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.75;
+  scene.background = new THREE.Color(opts.floor);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
 
   const camera = new THREE.PerspectiveCamera(mobile ? 42 : 34, 1, 0.1, 100);
   if (mobile) { camera.position.set(0, 5.4, 11.5); camera.lookAt(0, 1.5, -1.4); }
   else { camera.position.set(-3.2, 9.6, 12.2); camera.lookAt(-3.2, 0, -0.4); }
 
-  scene.add(new THREE.HemisphereLight('#ffffff', '#d9d2c5', 0.9));
-  const sun = new THREE.DirectionalLight('#fff6ea', 2.2);
-  sun.position.set(4, 10, 6);
+  // soft, warm studio light like the reference: big soft key from the back left
+  scene.add(new THREE.HemisphereLight('#fffaf2', '#d8cfc2', 0.55));
+  const sun = new THREE.DirectionalLight('#fff1dc', 2.6);
+  sun.position.set(-6, 11, -4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -10; sun.shadow.camera.right = 10;
-  sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
-  sun.shadow.radius = 6;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.radius = 9;
+  sun.shadow.blurSamples = 16;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
   scene.add(sun);
+  const fill = new THREE.DirectionalLight('#ffffff', 0.5);
+  fill.position.set(6, 5, 8);
+  scene.add(fill);
 
-  // ---------- physics world ----------
+  // bloom: only the HDR glow (edges, hole rim) is bright enough to bloom
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.7, 0.35, 1.7);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  // ---------- physics ----------
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  world.integrationParameters.numSolverIterations = 8;
   const fixed = (x: number, y: number, z: number, hx: number, hy: number, hz: number) => {
     const rb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z));
-    world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setFriction(0.8), rb);
+    world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setFriction(1), rb);
   };
 
-  const floorMat = new THREE.MeshStandardMaterial({ color: opts.floor, roughness: 0.95 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: opts.floor, roughness: 0.92 });
   const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(opts.floor).multiplyScalar(0.93), roughness: 0.95 });
-  const rimMat = new THREE.MeshBasicMaterial({ color: opts.accent, transparent: true, opacity: 0.85 });
-  /** Flat square frame used as glowing rim around a hole. */
+  const rimMat = new THREE.MeshBasicMaterial({ color: GLOW.clone().multiplyScalar(3), toneMapped: false });
   const rimFrame = (size: number, width: number) => {
     const sh = new THREE.Shape();
     const o = size / 2 + width, i = size / 2;
@@ -90,11 +145,13 @@ export async function createCubeScene(opts: SceneOptions) {
     sh.holes.push(hp);
     return new THREE.Mesh(new THREE.ShapeGeometry(sh), rimMat);
   };
+  // warm light shining out of the hole
+  const holeLight = new THREE.PointLight('#ffc27a', 0, 4, 1.6);
+  scene.add(holeLight);
   const holeCenter = new THREE.Vector3();
-  const F = 30; // half floor size
+  const F = 30;
 
   if (!mobile) {
-    // floor with a square hole in the middle
     const shape = new THREE.Shape();
     shape.moveTo(-F, -F); shape.lineTo(F, -F); shape.lineTo(F, F); shape.lineTo(-F, F);
     const h = HOLE / 2;
@@ -105,8 +162,7 @@ export async function createCubeScene(opts: SceneOptions) {
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
-    // shaft
-    const shaft = new THREE.Mesh(new THREE.BoxGeometry(HOLE, 4, HOLE), new THREE.MeshStandardMaterial({ color: '#141414', roughness: 1, side: THREE.BackSide }));
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(HOLE, 4, HOLE), new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 1, side: THREE.BackSide }));
     shaft.position.y = -2.001;
     scene.add(shaft);
     const rim = rimFrame(HOLE, 0.05);
@@ -114,13 +170,13 @@ export async function createCubeScene(opts: SceneOptions) {
     rim.position.y = 0.004;
     scene.add(rim);
     holeCenter.set(0, 0, 0);
-    // physics floor: four slabs around the hole
+    holeLight.position.set(0, -0.25, 0);
+    holeLight.intensity = 2.2;
     const w = (F - h) / 2;
     fixed(0, -0.5, h + w, F, 0.5, w);
     fixed(0, -0.5, -(h + w), F, 0.5, w);
     fixed(h + w, -0.5, 0, w, 0.5, h);
     fixed(-(h + w), -0.5, 0, w, 0.5, h);
-    // invisible boundary so cubes stay in view
     fixed(0, 3, -5.5, 14, 3, 0.2); fixed(0, 3, 5, 14, 3, 0.2);
     fixed(-6.5, 3, 0, 0.2, 3, 8); fixed(8.2, 3, 0, 0.2, 3, 8);
   } else {
@@ -129,7 +185,6 @@ export async function createCubeScene(opts: SceneOptions) {
     floor.receiveShadow = true;
     scene.add(floor);
     fixed(0, -0.5, 0, F, 0.5, F);
-    // wall with a square hole
     const shape = new THREE.Shape();
     shape.moveTo(-F, 0); shape.lineTo(F, 0); shape.lineTo(F, 12); shape.lineTo(-F, 12);
     const h = WALL_HOLE / 2;
@@ -140,29 +195,37 @@ export async function createCubeScene(opts: SceneOptions) {
     wall.position.z = WALL_Z;
     wall.receiveShadow = true;
     scene.add(wall);
-    const tunnel = new THREE.Mesh(new THREE.BoxGeometry(WALL_HOLE, WALL_HOLE, 4), new THREE.MeshStandardMaterial({ color: '#141414', roughness: 1, side: THREE.BackSide }));
+    const tunnel = new THREE.Mesh(new THREE.BoxGeometry(WALL_HOLE, WALL_HOLE, 4), new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 1, side: THREE.BackSide }));
     tunnel.position.set(0, WALL_HOLE_Y, WALL_Z - 2.001);
     scene.add(tunnel);
     const rim = rimFrame(WALL_HOLE, 0.05);
     rim.position.set(0, WALL_HOLE_Y, WALL_Z + 0.004);
     scene.add(rim);
     holeCenter.set(0, WALL_HOLE_Y, WALL_Z);
-    // physics wall around the hole
+    holeLight.position.set(0, WALL_HOLE_Y, WALL_Z - 0.3);
+    holeLight.intensity = 1.6;
     const t = 0.15;
-    fixed(0, (WALL_HOLE_Y - h) / 2, WALL_Z - t, F, (WALL_HOLE_Y - h) / 2, t);            // below
-    fixed(0, WALL_HOLE_Y + h + 4, WALL_Z - t, F, 4, t);                                    // above
-    fixed(-(h + F / 2), WALL_HOLE_Y, WALL_Z - t, F / 2, h, t);                              // left
-    fixed(h + F / 2, WALL_HOLE_Y, WALL_Z - t, F / 2, h, t);                                 // right
+    fixed(0, (WALL_HOLE_Y - h) / 2, WALL_Z - t, F, (WALL_HOLE_Y - h) / 2, t);
+    fixed(0, WALL_HOLE_Y + h + 4, WALL_Z - t, F, 4, t);
+    fixed(-(h + F / 2), WALL_HOLE_Y, WALL_Z - t, F / 2, h, t);
+    fixed(h + F / 2, WALL_HOLE_Y, WALL_Z - t, F / 2, h, t);
     fixed(-2.7, 3, 0, 0.2, 6, 8); fixed(2.7, 3, 0, 0.2, 6, 8); fixed(0, 3, 3.2, 6, 6, 0.2);
   }
 
   // ---------- cubes ----------
   const bodies: Body[] = [];
-  const cubeGeo = new THREE.BoxGeometry(S, S, S, 1, 1, 1);
-  const edgeGeo = new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(cubeGeo));
-  const GLOW = '#ffb347';
-  const glowMats: LineMaterial[] = [];
+  const cubeGeo = new RoundedBoxGeometry(S, S, S, 3, 0.035);
+  const frameGeo = edgeFrameGeometry(S, 0.026);
+  const blobGeo = new THREE.PlaneGeometry(1, 1);
+  const blobTex = blobTexture();
   let material = makeMaterial(opts.material);
+  const serviceMaterial = (base: THREE.MeshStandardMaterial) => {
+    const m = base.clone();
+    m.emissive = new THREE.Color('#ffb46a');
+    m.emissiveIntensity = 0.05;
+    return m;
+  };
+  let serviceMat = serviceMaterial(material);
 
   const spawnPos = (i: number) => {
     if (mobile) return new THREE.Vector3((Math.random() - 0.5) * 4, 2 + i * 0.6, -1.4 + Math.random() * 3.6);
@@ -172,24 +235,30 @@ export async function createCubeScene(opts: SceneOptions) {
     return p;
   };
 
+  const addBlob = (size: number) => {
+    const b = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, toneMapped: false }));
+    b.rotation.x = -Math.PI / 2;
+    b.scale.setScalar(size);
+    b.renderOrder = 1;
+    scene.add(b);
+    return b;
+  };
+
   const addCube = (i: number, service?: SceneService) => {
-    const mesh = new THREE.Mesh(cubeGeo, material);
+    const mesh = new THREE.Mesh(cubeGeo, service ? serviceMat : material);
     mesh.castShadow = mesh.receiveShadow = true;
     const p = spawnPos(i);
     const rb = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z)
         .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3)))
-        .setLinearDamping(0.15).setAngularDamping(0.3).setCcdEnabled(true),
+        .setLinearDamping(0.2).setAngularDamping(0.6).setCcdEnabled(true),
     );
-    world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(0.7).setRestitution(0.15).setDensity(1.2), rb);
-    const b: Body = { mesh, rb, service };
+    world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(0.95).setRestitution(0.02).setDensity(1.4), rb);
+    const b: Body = { mesh, rb, service, blob: addBlob(S * 2.1) };
     if (service) {
-      const lm = new LineMaterial({ color: GLOW, linewidth: 3, transparent: true, opacity: 0.95 });
-      glowMats.push(lm);
-      const edges = new LineSegments2(edgeGeo, lm);
-      edges.scale.setScalar(1.006);
-      mesh.add(edges);
-      b.edges = edges;
+      const glow = new THREE.MeshBasicMaterial({ color: GLOW.clone().multiplyScalar(3.2), toneMapped: false });
+      mesh.add(new THREE.Mesh(frameGeo, glow));
+      b.glow = glow;
     }
     mesh.userData.body = b;
     scene.add(mesh);
@@ -197,21 +266,27 @@ export async function createCubeScene(opts: SceneOptions) {
   };
 
   opts.services.forEach((s, i) => addCube(i, s));
-  for (let i = 0; i < (mobile ? PLAIN_CUBES_MOBILE : PLAIN_CUBES_DESKTOP); i++) addCube(i + opts.services.length);
+  for (let i = 0; i < (mobile ? PLAIN_MOBILE : PLAIN_DESKTOP); i++) addCube(i + opts.services.length);
+
+  // ---------- hand (desktop) ----------
+  const hand = mobile ? null : createHand();
+  if (hand) scene.add(hand.object);
 
   // ---------- interaction ----------
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  const grabPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.4);
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const pointer = new THREE.Vector3();
   const target = new THREE.Vector3();
   let grabbed: Body | null = null;
   let hovered: Body | null = null;
-  let selected: Body | null = null;   // mobile: chosen cube
+  let selected: Body | null = null;
   let aimStart: { x: number; y: number } | null = null;
   let aim = { dx: 0, dy: 0, power: 0 };
   let inFlight: { body: Body; at: number } | null = null;
   let misses = 0;
   let locked = false;
+  let lastMove = 0;
 
   const setNdc = (e: PointerEvent) => {
     const r = renderer.domElement.getBoundingClientRect();
@@ -219,8 +294,19 @@ export async function createCubeScene(opts: SceneOptions) {
     raycaster.setFromCamera(ndc, camera);
   };
   const pick = () => {
-    const hit = raycaster.intersectObjects(bodies.map((b) => b.mesh), false)[0];
+    const hit = raycaster.intersectObjects(bodies.filter((b) => !b.lost).map((b) => b.mesh), false)[0];
     return hit ? (hit.object.userData.body as Body) : null;
+  };
+
+  /** Height of the highest object under (x, z) – used to hover a grabbed cube above a stack. */
+  const stackTop = (x: number, z: number, except: Body) => {
+    let top = 0;
+    for (const b of bodies) {
+      if (b === except || b.lost) continue;
+      const p = b.mesh.position;
+      if (Math.abs(p.x - x) < S * 0.85 && Math.abs(p.z - z) < S * 0.85) top = Math.max(top, p.y + S / 2);
+    }
+    return top;
   };
 
   // aim arrow (mobile)
@@ -238,12 +324,10 @@ export async function createCubeScene(opts: SceneOptions) {
     d.visible = false; d.renderOrder = 10;
     guideDots.push(d); scene.add(d);
   }
-
   const launchVelocity = () => {
     const p = aim.power;
     return new THREE.Vector3(THREE.MathUtils.clamp(-aim.dx / 90, -4, 4), 3.4 + p * 3.2, -(4 + p * 10));
   };
-
   const updateArrow = () => {
     if (!selected || !aimStart) { arrow.visible = false; guideDots.forEach((d) => (d.visible = false)); return; }
     const pos = selected.mesh.position;
@@ -256,7 +340,6 @@ export async function createCubeScene(opts: SceneOptions) {
     arrowShaft.scale.y = len; arrowShaft.position.y = len / 2;
     arrowHead.position.y = len + 0.15;
     shaftMat.color.set(opts.accent).lerp(new THREE.Color('#ffffff'), 1 - aim.power);
-    // short billiard-style guide beyond the arrow tip
     guideDots.forEach((d, i) => {
       const t = 0.05 + i * 0.035;
       d.visible = aim.power > 0.1;
@@ -271,7 +354,6 @@ export async function createCubeScene(opts: SceneOptions) {
     opts.label.querySelector('[data-sub]')!.textContent = b.service.kurz;
     opts.label.classList.add('is-on');
   };
-
   const placeLabel = () => {
     const b = selected ?? grabbed ?? hovered;
     if (!b?.service) return;
@@ -282,6 +364,7 @@ export async function createCubeScene(opts: SceneOptions) {
 
   const el = renderer.domElement;
   el.style.touchAction = 'none';
+  if (!mobile) el.style.cursor = 'none';
 
   el.addEventListener('pointerdown', (e) => {
     if (locked) return;
@@ -298,15 +381,16 @@ export async function createCubeScene(opts: SceneOptions) {
       showLabel(b);
     } else {
       grabbed = b;
-      grabbed.rb.wakeUp();
-      grabPlane.constant = -Math.max(1.4, b.mesh.position.y + 0.6);
+      b.rb.wakeUp();
+      raycaster.ray.intersectPlane(floorPlane, pointer);
       showLabel(b);
-      el.style.cursor = 'grabbing';
+      hand?.grab(true);
     }
   });
 
   el.addEventListener('pointermove', (e) => {
     setNdc(e);
+    lastMove = performance.now();
     if (mobile) {
       if (aimStart && selected) {
         aim.dx = e.clientX - aimStart.x;
@@ -315,9 +399,10 @@ export async function createCubeScene(opts: SceneOptions) {
       }
       return;
     }
-    if (grabbed) { raycaster.ray.intersectPlane(grabPlane, target); return; }
+    raycaster.ray.intersectPlane(floorPlane, pointer);
+    if (grabbed) return;
     const b = pick();
-    if (b !== hovered) { hovered = b; showLabel(b); el.style.cursor = b ? 'grab' : 'default'; }
+    if (b !== hovered) { hovered = b; showLabel(b); }
   });
 
   const release = () => {
@@ -334,33 +419,46 @@ export async function createCubeScene(opts: SceneOptions) {
       aimStart = null;
       aim.power = 0;
     }
-    if (grabbed) { grabbed = null; el.style.cursor = 'grab'; if (!hovered) showLabel(null); }
+    if (grabbed) {
+      // a calm release sets the cube down gently, so it can be stacked
+      if (performance.now() - lastMove > 90) {
+        grabbed.rb.setLinvel({ x: 0, y: -0.5, z: 0 }, true);
+        grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      }
+      grabbed = null;
+      hand?.grab(false);
+      if (!hovered) showLabel(null);
+    }
   };
   el.addEventListener('pointerup', release);
   el.addEventListener('pointercancel', release);
-  el.addEventListener('pointerleave', () => { if (!grabbed) { hovered = null; showLabel(null); } });
+  el.addEventListener('pointerleave', () => { if (!grabbed) { hovered = null; showLabel(null); hand?.hide(); } });
 
-  // ---------- bonus: pyramid → ball ----------
+  // ---------- easter egg: 3 cubes stacked → ball ----------
   let ball: Body | null = null;
   let restTimer = 0;
   const spawnBall = () => {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 24), new THREE.MeshPhysicalMaterial({ color: opts.accent, roughness: 0.25, clearcoat: 1 }));
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 28), new THREE.MeshPhysicalMaterial({ color: opts.accent, roughness: 0.22, clearcoat: 1 }));
     mesh.castShadow = true;
-    const rb = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, -1.2, 0).setCcdEnabled(true));
-    world.createCollider(RAPIER.ColliderDesc.ball(0.42).setDensity(4).setRestitution(0.5), rb);
-    rb.setLinvel({ x: 1.5, y: 9, z: 1.5 }, true);
-    ball = { mesh, rb, ball: true };
+    const rb = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, -1.2, 0).setCcdEnabled(true).setLinearDamping(0.05));
+    world.createCollider(RAPIER.ColliderDesc.ball(0.42).setDensity(5).setRestitution(0.45).setFriction(0.6), rb);
+    rb.setLinvel({ x: -1.2, y: 9.5, z: 1.4 }, true);
+    ball = { mesh, rb, ball: true, blob: addBlob(1.4) };
     mesh.userData.body = ball;
     scene.add(mesh);
     bodies.push(ball);
-    toast('Pyramide erkannt! Werfen Sie den Ball.', 3200);
+    gsap.fromTo(holeLight, { intensity: 12 }, { intensity: 2.2, duration: 1.2 });
+    toast('Turm erkannt! Werfen Sie den Ball auf Ihre Würfel.', 3600);
   };
-  const checkPyramid = (dt: number) => {
+  const checkStack = (dt: number) => {
     if (mobile || ball) return;
-    const top = bodies.some((b) => !b.ball && b.mesh.position.y > S * 2.2 && b !== grabbed &&
-      new THREE.Vector3().copy(b.rb.linvel() as THREE.Vector3Like).length() < 0.05);
-    restTimer = top ? restTimer + dt : 0;
-    if (restTimer > 1.2) spawnBall();
+    const tall = bodies.some((b) => {
+      if (b.ball || b === grabbed || b.mesh.position.y < S * 2.25) return false;
+      const v = b.rb.linvel();
+      return Math.hypot(v.x, v.y, v.z) < 0.06;
+    });
+    restTimer = tall ? restTimer + dt : 0;
+    if (restTimer > 1) spawnBall();
   };
 
   // ---------- toast ----------
@@ -383,38 +481,73 @@ export async function createCubeScene(opts: SceneOptions) {
     b.rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
     b.rb.setAngvel({ x: Math.random() * 3, y: Math.random() * 3, z: 0 }, true);
   };
-
   const hit = (b: Body) => {
     if (locked || !b.service) return;
     locked = true;
     showLabel(null);
+    hand?.hide();
     const look = holeCenter.clone();
-    const tl = gsap.timeline({ onComplete: () => opts.onHit(b.service!.slug) });
-    tl.to(camera.position, {
+    gsap.to(holeLight, { intensity: 14, duration: 0.5 });
+    gsap.timeline({ onComplete: () => opts.onHit(b.service!.slug) }).to(camera.position, {
       x: holeCenter.x, y: mobile ? holeCenter.y : 2.2, z: mobile ? holeCenter.z + 1.4 : 0.6,
       duration: 0.9, ease: 'power3.in',
       onUpdate: () => camera.lookAt(mobile ? look.clone().setZ(WALL_Z - 3) : look.clone().setY(-3)),
     });
-    tl.to(container, { '--fade': 1, duration: 0.35 }, '-=0.3');
   };
+  // plain cubes thrown into the hole are gone until "Alle Würfel zurückholen"
+  const lose = (b: Body) => {
+    b.lost = true;
+    b.rb.setEnabled(false);
+    b.mesh.visible = false;
+    b.blob.visible = false;
+    if (hovered === b) hovered = null;
+    gsap.fromTo(holeLight, { intensity: 6 }, { intensity: mobile ? 1.6 : 2.2, duration: 0.6 });
+    opts.onLostChange?.(bodies.filter((x) => x.lost).length);
+  };
+  const recall = () => {
+    bodies.filter((b) => b.lost).forEach((b, i) => {
+      const p = spawnPos(i);
+      b.rb.setTranslation({ x: p.x, y: 6 + i * 0.9, z: p.z }, true);
+      b.rb.setLinvel({ x: 0, y: -2, z: 0 }, true);
+      b.rb.setAngvel({ x: Math.random() * 4, y: Math.random() * 4, z: Math.random() * 2 }, true);
+      b.rb.setEnabled(true);
+      b.mesh.visible = true;
+      b.lost = false;
+    });
+    opts.onLostChange?.(0);
+  };
+  const fellIn = (p: { x: number; y: number; z: number }) => (!mobile && p.y < -0.7) || (mobile && p.z < WALL_Z - 0.7);
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
   let running = true;
-  const tmpQ = new THREE.Quaternion();
   let acc = 0;
+  const tmpQ = new THREE.Quaternion();
+  const yawQ = new THREE.Quaternion();
   const loop = () => {
     if (!running) return;
-    const dt = clock.getDelta();
+    const dt = Math.min(clock.getDelta(), 0.1);
+    const time = clock.elapsedTime;
 
     if (grabbed) {
+      // hover the cube above whatever lies under the pointer and keep it upright
+      const top = stackTop(pointer.x, pointer.z, grabbed);
+      target.set(pointer.x, Math.max(top + S / 2 + 0.25, 1.1), pointer.z);
       const p = grabbed.rb.translation();
-      grabbed.rb.setLinvel({ x: (target.x - p.x) * 14, y: (target.y - p.y) * 14, z: (target.z - p.z) * 14 }, true);
-      const av = grabbed.rb.angvel();
-      grabbed.rb.setAngvel({ x: av.x * 0.85, y: av.y * 0.85, z: av.z * 0.85 }, true);
+      grabbed.rb.setLinvel({ x: (target.x - p.x) * 12, y: (target.y - p.y) * 12, z: (target.z - p.z) * 12 }, true);
+      const r = grabbed.rb.rotation();
+      tmpQ.set(r.x, r.y, r.z, r.w);
+      const yaw = new THREE.Euler().setFromQuaternion(tmpQ, 'YXZ').y;
+      yawQ.setFromEuler(new THREE.Euler(0, Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2), 0));
+      tmpQ.slerp(yawQ, 0.2);
+      grabbed.rb.setRotation(tmpQ, true);
+      grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      hand?.moveTo(grabbed.mesh.position.clone().add(new THREE.Vector3(0, S / 2 - 0.05, 0)));
+    } else if (hand) {
+      const top = hovered ? hovered.mesh.position.y + S / 2 : 0;
+      hand.moveTo(new THREE.Vector3(pointer.x, top + 0.15, pointer.z));
     }
 
-    // magnet + self-alignment close to the wall hole (mobile)
     if (mobile && inFlight) {
       const b = inFlight.body;
       const p = b.rb.translation();
@@ -437,77 +570,85 @@ export async function createCubeScene(opts: SceneOptions) {
       }
     }
 
-    // fixed 60 Hz physics steps, so slow devices don't get slow motion
     acc = Math.min(acc + dt, 0.1);
     world.timestep = 1 / 60;
     while (acc >= 1 / 60) { world.step(); acc -= 1 / 60; }
 
     for (const [i, b] of bodies.entries()) {
+      if (b.lost) continue;
       const p = b.rb.translation();
       const r = b.rb.rotation();
       b.mesh.position.set(p.x, p.y, p.z);
       b.mesh.quaternion.set(r.x, r.y, r.z, r.w);
-      const fellInFloorHole = !mobile && p.y < -0.7;
-      const throughWall = mobile && p.z < WALL_Z - 0.7;
-      if (fellInFloorHole || throughWall) {
+      // contact shadow: darker and tighter close to the floor
+      const hgt = Math.max(0, p.y - (b.ball ? 0.42 : S / 2));
+      const overHole = !mobile && Math.abs(p.x) < HOLE / 2 && Math.abs(p.z) < HOLE / 2;
+      b.blob.visible = p.y > -0.2 && !overHole;
+      b.blob.position.set(p.x + 0.12, 0.003, p.z + 0.1);
+      b.blob.scale.setScalar((b.ball ? 1.3 : S * 2.1) * (1 + hgt * 0.5));
+      b.blob.material.opacity = Math.max(0, 1 - hgt * 0.6);
+      if (fellIn(p)) {
         if (b.service) hit(b);
-        else if (b.ball) { b.rb.setTranslation({ x: 0, y: -1, z: 0 }, true); b.rb.setLinvel({ x: 1, y: 9, z: 1.5 }, true); }
-        else respawn(b, i);
+        else if (b.ball) { b.rb.setTranslation({ x: 0, y: -1, z: 0 }, true); b.rb.setLinvel({ x: -1, y: 9, z: 1.5 }, true); }
+        else lose(b);
         if (inFlight?.body === b) inFlight = null;
       }
       if (p.y < -10) respawn(b, i);
-      if (b.edges) {
+      if (b.glow) {
         const d = b.mesh.position.distanceTo(holeCenter);
-        const lm = b.edges.material as LineMaterial;
-        lm.linewidth = THREE.MathUtils.clamp(5.5 - d * 0.55, 2.5, 5.5);
-        lm.opacity = 0.75 + Math.sin(clock.elapsedTime * 3 + i) * 0.2;
+        const pulse = 0.85 + Math.sin(time * 2.6 + i) * 0.15;
+        b.glow.color.copy(GLOW).multiplyScalar((2.2 + THREE.MathUtils.clamp(3 - d * 0.6, 0, 2.5)) * pulse);
       }
     }
-    rimMat.opacity = 0.55 + Math.sin(clock.elapsedTime * 2.4) * 0.25;
-    checkPyramid(dt);
+    rimMat.color.copy(GLOW).multiplyScalar(2.6 + Math.sin(time * 2.2) * 0.6);
+    checkStack(dt);
     updateArrow();
     placeLabel();
-    renderer.render(scene, camera);
+    hand?.update(dt, time);
+    composer.render();
     requestAnimationFrame(loop);
   };
 
   const resize = () => {
     const w = container.clientWidth, h = container.clientHeight;
     renderer.setSize(w, h);
-    glowMats.forEach((m) => m.resolution.set(w, h));
+    composer.setSize(w, h);
+    bloom.resolution.set(w / 2, h / 2);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(container);
   resize();
 
-  // pause when the scene is off screen
   new IntersectionObserver(([entry]) => {
-    const vis = entry.isIntersecting;
-    if (vis && !running) { running = true; clock.getDelta(); loop(); }
-    else if (!vis) running = false;
+    if (entry.isIntersecting && !running) { running = true; clock.getDelta(); loop(); }
+    else if (!entry.isIntersecting) running = false;
   }).observe(container);
   loop();
 
   return {
     mode: mobile ? 'mobile' as const : 'desktop' as const,
-    /** Swap the material of every cube with a small wave. */
     setMaterial(key: string, accent?: string) {
       const next = makeMaterial(key);
+      const nextService = serviceMaterial(next);
       const sorted = [...bodies].filter((b) => !b.ball).sort((a, b) => a.mesh.position.x - b.mesh.position.x);
       sorted.forEach((b, i) => {
         gsap.timeline({ delay: i * 0.03 })
           .to(b.mesh.scale, { x: 0.86, y: 0.86, z: 0.86, duration: 0.12 })
-          .add(() => { b.mesh.material = next; })
+          .add(() => { b.mesh.material = b.service ? nextService : next; })
           .to(b.mesh.scale, { x: 1, y: 1, z: 1, duration: 0.35, ease: 'back.out(3)' });
         b.rb.wakeUp();
         b.rb.applyImpulse({ x: 0, y: 1.2, z: 0 }, true);
       });
-      material.dispose();
-      material = next;
-      if (accent) { rimMat.color.set(accent); opts.accent = accent; }
+      material = next; serviceMat = nextService;
+      if (accent) opts.accent = accent;
     },
-    setFloor(color: string) { floorMat.color.set(color); wallMat.color.set(color).multiplyScalar(0.93); },
+    setFloor(color: string) {
+      floorMat.color.set(color);
+      wallMat.color.set(color).multiplyScalar(0.93);
+      (scene.background as THREE.Color).set(color);
+    },
     reset() { bodies.forEach((b, i) => (b.ball ? null : respawn(b, i))); },
+    recall,
   };
 }

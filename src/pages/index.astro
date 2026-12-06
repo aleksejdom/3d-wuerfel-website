@@ -42,6 +42,10 @@ const data = {
         <strong data-title></strong>
         <span data-sub></span>
       </div>
+      <button type="button" class="recall chip" data-recall hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Alle Würfel zurückholen <span data-recall-count></span></span>
+      </button>
       <div class="toast glass" data-toast role="status" aria-live="polite">
         <span data-text></span>
         <button type="button" class="btn" hidden></button>
@@ -110,6 +114,12 @@ const data = {
   }
   .toast:global(.is-on) { opacity: 1; translate: -50% 0; pointer-events: auto; }
   .toast :global(.btn) { min-height: 40px; padding: 0 16px; }
+  .recall {
+    position: absolute; right: max(24px, calc((100vw - 1320px) / 2)); bottom: 36px; z-index: 5; cursor: pointer; min-height: 44px;
+    background: var(--bg); border-color: var(--ink); transition: transform .3s var(--ease);
+  }
+  .recall:hover { transform: translateY(-2px); }
+  .recall[hidden] { display: none; }
   .branchbar {
     position: absolute; left: 50%; bottom: 28px; translate: -50% 0; z-index: 4;
     display: flex; gap: 4px; padding: 6px; border-radius: 999px; max-width: calc(100% - 24px); overflow-x: auto;
@@ -138,6 +148,7 @@ const data = {
     .display { font-size: 40px; }
     .branchbar { bottom: 16px; justify-content: flex-start; }
     .toast { bottom: 88px; width: calc(100% - 32px); }
+    .recall { bottom: auto; top: 150px; right: 20px; }
   }
 </style>
 
@@ -180,6 +191,8 @@ const data = {
   let scene: Awaited<ReturnType<typeof import('../scripts/three/cube-scene').createCubeScene>> | null = null;
 
   const sceneServices = servicesOf(current);
+  const recallBtn = document.querySelector<HTMLButtonElement>('[data-recall]')!;
+  recallBtn.addEventListener('click', () => scene?.recall());
 
   if (!reduce) {
     const { createCubeScene } = await import('../scripts/three/cube-scene');
@@ -193,6 +206,10 @@ const data = {
       accent: current.theme.accent,
       floor: current.theme.bg,
       onHit: go,
+      onLostChange: (n) => {
+        recallBtn.hidden = n === 0;
+        recallBtn.querySelector('[data-recall-count]')!.textContent = n ? `(${n})` : '';
+      },
       onModeChange: (mode) => {
         document.querySelector('[data-hint-text]')!.textContent =
           mode === 'mobile' ? 'Würfel antippen, zurückziehen und ins Loch schießen' : 'Leuchtende Würfel greifen und ins Loch werfen';
