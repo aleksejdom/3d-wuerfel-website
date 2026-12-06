@@ -416,26 +416,9 @@ export async function createCubeScene(opts: SceneOptions) {
     if (!mobile) return new THREE.Vector3(aimDir.x * (4 + p * 15), 1.5 + p * 3, aimDir.z * (4 + p * 15));
     return new THREE.Vector3(THREE.MathUtils.clamp(-aim.dx / 90, -4, 4), 3.4 + p * 3.2, -(4 + p * 10));
   };
-  const updateArrow = () => {
-    if (!mobile) { arrow.visible = false; guideDots.forEach((d) => (d.visible = false)); return; }
-    if (!selected || !aimStart) { arrow.visible = false; guideDots.forEach((d) => (d.visible = false)); return; }
-    const pos = selected.mesh.position;
-    const v = launchVelocity();
-    const dir = v.clone().normalize();
-    const len = 0.6 + aim.power * 1.8;
-    arrow.visible = aim.power > 0.03;
-    arrow.position.copy(pos).addScaledVector(dir, S * 0.6);
-    arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-    arrowShaft.scale.y = len; arrowShaft.position.y = len / 2;
-    arrowHead.position.y = len + 0.15;
-    shaftMat.color.set(opts.accent).lerp(new THREE.Color('#ffffff'), 1 - aim.power);
-    guideDots.forEach((d, i) => {
-      const t = 0.05 + i * 0.035;
-      d.visible = aim.power > 0.1;
-      d.position.set(pos.x + v.x * t, pos.y + v.y * t - 4.9 * t * t, pos.z + v.z * t);
-      (d.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - i / guideDots.length);
-    });
-  };
+  // the old 3D arrow is replaced by the flat slingshot arrow (updateSling)
+  const updateArrow = () => { arrow.visible = false; guideDots.forEach((d) => (d.visible = false)); };
+
 
   // ---------- slingshot visuals (desktop ball) ----------
   // flat arrow on the floor in front of the ball, a stretched band behind it to the pull handle
@@ -470,7 +453,7 @@ export async function createCubeScene(opts: SceneOptions) {
   let pullOffset = 0;
 
   const updateSling = (time: number) => {
-    const active = !mobile && selected?.ball && aimStart;
+    const active = (mobile || selected?.ball) && aimStart;
     sling.visible = !!active;
     if (!active || !selected) { pullOffset = 0; return; }
     const pw = aim.power;
@@ -510,8 +493,14 @@ export async function createCubeScene(opts: SceneOptions) {
       d.position.set(start.x + dir.x * dist, y, start.z + dir.z * dist);
       (d.material as THREE.MeshBasicMaterial).opacity = 0.45 * (1 - i / pathDots.length);
     });
-    opts.label.querySelector('[data-title]')!.textContent = `Kraft ${Math.round(pw * 100)} %`;
-    opts.label.querySelector('[data-sub]')!.textContent = pw < 0.08 ? 'Weiter zurückziehen' : 'Loslassen zum Werfen';
+    const kraft = `Kraft ${Math.round(pw * 100)} %`;
+    if (selected.service) {
+      opts.label.querySelector('[data-title]')!.textContent = selected.service.cube.replace(/\u00ad/g, '');
+      opts.label.querySelector('[data-sub]')!.textContent = pw < 0.08 ? 'Zurückziehen zum Zielen' : `${kraft} · Loslassen`;
+    } else {
+      opts.label.querySelector('[data-title]')!.textContent = kraft;
+      opts.label.querySelector('[data-sub]')!.textContent = pw < 0.08 ? 'Weiter zurückziehen' : 'Loslassen zum Werfen';
+    }
     opts.label.classList.add('is-on');
   };
 
@@ -529,9 +518,9 @@ export async function createCubeScene(opts: SceneOptions) {
   };
   const placeLabel = () => {
     const b = selected ?? grabbed ?? hovered;
-    if (!b?.service && !b?.ball) return;
+    if (!b?.service && !b?.ball && !(mobile && b && b === selected)) return;
     const r = renderer.domElement.getBoundingClientRect();
-    if (b.ball) {
+    if (b.ball || !b.service) {
       // below the ball, so it never covers the aiming arrow
       const q = b.mesh.position.clone().project(camera);
       opts.label.style.transform = `translate(${(q.x * 0.5 + 0.5) * r.width}px, ${(-q.y * 0.5 + 0.5) * r.height + 46}px) translate(-50%, 0)`;
@@ -579,7 +568,13 @@ export async function createCubeScene(opts: SceneOptions) {
     if (aimStart && selected) {
       aim.dx = e.clientX - aimStart.x;
       aim.dy = e.clientY - aimStart.y;
-      if (mobile) aim.power = THREE.MathUtils.clamp(aim.dy / 180, 0, 1);
+      if (mobile) {
+        aim.power = THREE.MathUtils.clamp(aim.dy / 180, 0, 1);
+        // same slingshot visuals as the desktop ball: handle under the finger, arrow along the shot
+        raycaster.ray.intersectPlane(floorPlane, pointer);
+        const v = launchVelocity();
+        aimDir.set(v.x, 0, v.z).normalize();
+      }
       else {
         // slingshot: pull back on the floor, the ball flies the opposite way
         raycaster.ray.intersectPlane(floorPlane, pointer);
@@ -810,9 +805,9 @@ export async function createCubeScene(opts: SceneOptions) {
   // a few ready-made fracture patterns, chosen at random per explosion
   const patterns = [fracture(14, 0.35), fracture(18, 0.3), fracture(12, 0.4)];
   const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number; half: number }[] = [];
-  const explode = (b: Body) => {
+  const explode = (b: Body, hitDir?: THREE.Vector3) => {
     const c = b.mesh.position.clone();
-    const impact = ball ? new THREE.Vector3().subVectors(c, ball.mesh.position).setY(0).normalize() : new THREE.Vector3();
+    const impact = hitDir ?? (ball ? new THREE.Vector3().subVectors(c, ball.mesh.position).setY(0).normalize() : new THREE.Vector3());
     const pattern = patterns[Math.floor(Math.random() * patterns.length)];
     for (const cell of pattern) {
       const m = new THREE.Mesh(cell.geo, b.mesh.material as THREE.Material);
@@ -916,6 +911,13 @@ export async function createCubeScene(opts: SceneOptions) {
       grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
     }
 
+    if (mobile && inFlight && !inFlight.body.service) {
+      // plain cubes break when they hit the wall (anywhere but the hole)
+      const b = inFlight.body;
+      const p = b.rb.translation();
+      const inHole = Math.abs(p.x) < WALL_HOLE / 2 && Math.abs(p.y - WALL_HOLE_Y) < WALL_HOLE / 2;
+      if (p.z < WALL_Z + S * 0.62 && !inHole) { explode(b, new THREE.Vector3(0, 0, 1.4)); inFlight = null; }
+    }
     if (mobile && inFlight) {
       const b = inFlight.body;
       const p = b.rb.translation();
@@ -973,7 +975,7 @@ export async function createCubeScene(opts: SceneOptions) {
     tryOpenHole();
     updateArrow();
     updateSling(time);
-    if (!mobile && selected?.ball && aimStart) {
+    if ((mobile || selected?.ball) && selected && aimStart) {
       // hold the ball still while aiming
       selected.rb.setLinvel({ x: 0, y: Math.min(0, selected.rb.linvel().y), z: 0 }, true);
       selected.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
