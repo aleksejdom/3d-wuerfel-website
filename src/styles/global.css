@@ -124,3 +124,12 @@ html[data-theme='dark'] { color-scheme: dark; }
 html[data-theme='dark'] .btn--solid { --fill: var(--ink); --on: #121212; }
 html.theme-anim body, html.theme-anim body * { transition: background-color .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease) !important; }
 .btn[hidden] { display: none; }
+
+/* never scroll sideways */
+html, body { overflow-x: clip; }
+@media (max-width: 760px) {
+  .nav .btn { min-height: 40px; padding: 0 16px; font-size: 12px; letter-spacing: .05em; }
+  .nav .btn::after { display: none; }
+  .nav__links { gap: 10px; }
+  .nav__long { display: none; }
+}

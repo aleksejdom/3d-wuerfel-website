@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { Hand, RotateCcw } from '@lucide/astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
@@ -36,7 +37,8 @@ const data = {
     <nav class="nav__links" aria-label="Hauptnavigation">
       <a href="#leistungen">Leistungen</a>
       <a href="#branchen">Branchen</a>
-      <a class="btn btn--solid" href={`/${first.slug}#kontakt`} data-branch-link="kontakt">Projekt anfragen</a>
+      <ThemeToggle />
+      <a class="btn btn--solid" href={`/${first.slug}#kontakt`} data-branch-link="kontakt"><span class="nav__long">Projekt </span>anfragen</a>
     </nav>
   </header>
 

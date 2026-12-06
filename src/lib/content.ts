@@ -47,7 +47,15 @@ export interface Branch {
 }
 
 export interface Content {
-  site: { name: string; claim: string; sub: string; email: string };
+  site: {
+    name: string; claim: string; sub: string; email: string;
+    trust?: {
+      person: { name: string; initials: string; role: string; quote: string };
+      facts: { value: string; label: string }[];
+      steps: { title: string; text: string }[];
+      pilot?: { title: string; text: string; free: number; total: number };
+    };
+  };
   services: Service[];
   branches: Branch[];
 }

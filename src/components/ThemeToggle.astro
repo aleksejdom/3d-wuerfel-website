@@ -1,0 +1,23 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+---
+<button type="button" class="tt" data-theme-toggle aria-label="Hell / Dunkel umschalten">
+  <span class="tt__sun"><Sun size={18} stroke-width={1.7} /></span>
+  <span class="tt__moon"><Moon size={18} stroke-width={1.7} /></span>
+</button>
+
+<style>
+  .tt { position: relative; width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; overflow: hidden; transition: border-color .3s, background .3s; }
+  .tt:hover { border-color: var(--ink); }
+  .tt span { position: absolute; display: grid; transition: transform .55s cubic-bezier(.7, 0, .2, 1), opacity .4s; }
+  .tt__moon { transform: translateY(140%) rotate(-60deg); opacity: 0; }
+  :global(html[data-theme='dark']) .tt__sun { transform: translateY(-140%) rotate(60deg); opacity: 0; }
+  :global(html[data-theme='dark']) .tt__moon { transform: none; opacity: 1; }
+</style>
+
+<script>
+  import { setTheme } from '../scripts/theme';
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) =>
+    b.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')),
+  );
+</script>
