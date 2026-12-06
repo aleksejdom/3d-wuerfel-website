@@ -23,31 +23,7 @@ const data = {
   </header>
 
   <main>
-    <section class="hero" aria-label="Interaktive Würfelszene" data-hero>
-      <div class="intro" data-intro aria-hidden="true">
-        <p class="intro__title">3D Agency</p>
-        <div class="intro__rows">
-          {[0, 1, 2].map((r) => (
-            <div class={`intro__row ${r % 2 ? 'is-rev' : ''}`}>
-              {[0, 1].map(() => (
-                <span class="intro__track">
-                  {[...content.services.slice(r * 3), ...content.services.slice(0, r * 3)].map((s) => (
-                    <span>{s.cube}<i>✦</i></span>
-                  ))}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div class="intro__ui" data-intro-ui>
-        <button type="button" class="btn btn--solid intro__cta" data-intro-start>
-          Jetzt entdecken
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-        <p class="intro__hint chip" data-intro-hint hidden>Hammer nehmen und auf den Würfel hauen</p>
-        <button type="button" class="intro__skip" data-intro-skip>Intro überspringen</button>
-      </div>
+    <section class="hero" aria-label="Interaktive Würfelszene">
       <div class="stage" data-stage>
         <div class="stage__fallback">
           <p class="label">3D-Szene wird geladen …</p>
@@ -116,39 +92,12 @@ const data = {
 
 <style>
   .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
-  .stage { position: absolute; inset: 0; --fade: 0; z-index: 1; }
-  .intro { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; justify-content: center; gap: 2vh; overflow: hidden; pointer-events: none; transition: opacity .8s var(--ease); }
-  .intro__title {
-    margin: 0; text-align: center; white-space: nowrap; line-height: .85; letter-spacing: -0.04em;
-    font: 900 clamp(84px, 19vw, 340px)/.85 var(--sans); text-transform: uppercase;
-    color: transparent; -webkit-text-stroke: 1.5px var(--ink); opacity: .9;
-  }
-  .intro__rows { display: flex; flex-direction: column; gap: 1.2vh; }
-  .intro__row { display: flex; width: max-content; animation: intro-run 46s linear infinite; }
-  .intro__row.is-rev { animation-direction: reverse; animation-duration: 54s; }
-  .intro__track { display: flex; flex: none; }
-  .intro__track span {
-    display: inline-flex; align-items: center; gap: .5em; padding-right: .5em; white-space: nowrap;
-    font: 800 clamp(30px, 4.6vw, 68px)/1.05 var(--sans); text-transform: uppercase; letter-spacing: -0.01em;
-    color: transparent; -webkit-text-stroke: 1px var(--ink); opacity: .55;
-  }
-  .intro__track i { font-style: normal; font-size: .45em; -webkit-text-stroke: 0; color: var(--accent); opacity: .9; }
-  @keyframes intro-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .intro__ui { position: absolute; left: 0; right: 0; bottom: 40px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; transition: opacity .5s var(--ease); }
-  .intro__ui > * { pointer-events: auto; }
-  .intro__cta { min-height: 54px; padding: 0 28px; font-size: 17px; gap: 10px; }
-  .intro__hint[hidden], .intro__cta[hidden] { display: none; }
-  .intro__skip { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px; }
-  .hero:not(.is-intro) .intro { opacity: 0; }
-  .hero:not(.is-intro) .intro__ui { opacity: 0; pointer-events: none; }
-  .hero:not(.is-intro) .intro__ui > * { pointer-events: none; }
-  .hero.is-intro .hero__copy, .hero.is-intro .branchbar, .hero.is-intro .recall { opacity: 0; pointer-events: none; }
-  .hero__copy, .branchbar { transition: opacity .7s var(--ease); }
+  .stage { position: absolute; inset: 0; --fade: 0; }
   .stage :global(canvas) { width: 100% !important; height: 100% !important; }
   .stage__fallback { position: absolute; inset: 0; display: grid; place-items: center; }
   .hero__fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
   .hero__copy {
-    z-index: 2; position: absolute; left: max(24px, calc((100vw - 1320px) / 2)); top: 120px; max-width: 620px;
+    position: absolute; left: max(24px, calc((100vw - 1320px) / 2)); top: 120px; max-width: 620px;
     display: flex; flex-direction: column; gap: 18px; pointer-events: none;
   }
   .hero__hint { width: fit-content; pointer-events: auto; color: var(--muted); }
@@ -202,9 +151,6 @@ const data = {
     .branchbar { bottom: 16px; justify-content: flex-start; }
     .toast { bottom: 140px; width: calc(100% - 32px); }
     .recall { bottom: 84px; right: 16px; }
-    .intro { justify-content: flex-start; padding-top: 18vh; }
-    .intro__title { font-size: 21vw; white-space: normal; line-height: .88; }
-    .intro__ui { bottom: 28px; }
   }
 </style>
 
@@ -250,17 +196,6 @@ const data = {
   const recallBtn = document.querySelector<HTMLButtonElement>('[data-recall]')!;
   recallBtn.addEventListener('click', () => scene?.recall());
 
-  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
-  const introSeen = (() => { try { return sessionStorage.getItem('ad3d-intro') === '1'; } catch { return false; } })();
-  const playIntro = !reduce && !introSeen && !location.search.includes('nointro');
-  if (playIntro) hero.classList.add('is-intro');
-  const introStart = document.querySelector<HTMLButtonElement>('[data-intro-start]')!;
-  const introHint = document.querySelector<HTMLElement>('[data-intro-hint]')!;
-  const endIntro = () => {
-    hero.classList.remove('is-intro');
-    try { sessionStorage.setItem('ad3d-intro', '1'); } catch { /* private mode */ }
-  };
-
   if (!reduce) {
     const { createCubeScene } = await import('../scripts/three/cube-scene');
     stage.querySelector('.stage__fallback')?.remove();
@@ -273,12 +208,6 @@ const data = {
       accent: current.theme.accent,
       floor: current.theme.bg,
       onHit: go,
-      intro: playIntro,
-      onIntroStage: (st) => {
-        if (st === 'hammer') { introStart.hidden = true; introHint.hidden = false; }
-        if (st === 'breaking') introHint.hidden = true;
-        if (st === 'done') endIntro();
-      },
       onLostChange: (n) => {
         recallBtn.hidden = n === 0;
         recallBtn.querySelector('[data-recall-count]')!.textContent = n ? `(${n})` : '';
@@ -291,9 +220,6 @@ const data = {
   } else {
     stage.querySelector('.stage__fallback p')!.textContent = 'Animationen sind reduziert – alle Leistungen finden Sie unten.';
   }
-
-  introStart.addEventListener('click', () => scene?.beginHammer());
-  document.querySelector('[data-intro-skip]')!.addEventListener('click', () => { scene?.skipIntro(); endIntro(); });
 
   document.querySelectorAll<HTMLButtonElement>('[data-branch]').forEach((btn) =>
     btn.addEventListener('click', () => {
