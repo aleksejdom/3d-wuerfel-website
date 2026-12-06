@@ -10,7 +10,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeMaterial } from './materials';
-import { buildLogo, buildHammer, voxelize } from './intro';
+import { loadLogo, buildHammer, voxelize } from './intro';
 
 export interface SceneService { slug: string; cube: string; kurz: string }
 export interface SceneOptions {
@@ -354,7 +354,7 @@ export async function createCubeScene(opts: SceneOptions) {
   const logoC = mobile ? new THREE.Vector3(0, LOGO / 2 + 0.05, 0.6) : new THREE.Vector3(1.6, LOGO / 2 + 0.05, 1.6);
   const introDir = (mobile ? new THREE.Vector3(2.4, 2.3, 5.4).multiplyScalar(1.3) : new THREE.Vector3(2.7, 2.3, 4.4));
   const logoMat = makeMaterial('eiche');
-  let logo: ReturnType<typeof buildLogo> | null = null;
+  let logo: Awaited<ReturnType<typeof loadLogo>> | null = null;
   const hammer = buildHammer();
   hammer.root.scale.setScalar(0.55);
   scene.add(hammer.root);
@@ -366,12 +366,12 @@ export async function createCubeScene(opts: SceneOptions) {
   let voxelMesh: THREE.InstancedMesh | null = null;
   const hammerTarget = new THREE.Vector3();
   let swinging = false;
-  // orientations that show one letter face-on to the intro camera: D (+z), W (+x), M (+y)
+  // orientations that show one letter of the Blender model face-on: D (+x), M (+z), W (−z)
   const faceQ = (() => {
     const d = introDir.clone().normalize();
     const up = new THREE.Vector3(0, 1, 0).sub(d.clone().multiplyScalar(d.y)).normalize();
     const target = new THREE.Matrix4().makeBasis(d, up, new THREE.Vector3().crossVectors(d, up));
-    return ([[new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)], [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)], [new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1)]] as const)
+    return ([[new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)], [new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)], [new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)]] as const)
       .map(([a, u]) => {
         const src = new THREE.Matrix4().makeBasis(a, u, new THREE.Vector3().crossVectors(a, u));
         return new THREE.Quaternion().setFromRotationMatrix(target.clone().multiply(src.transpose()));
@@ -385,7 +385,7 @@ export async function createCubeScene(opts: SceneOptions) {
   };
   if (opts.intro) {
     hideGame();
-    logo = buildLogo(LOGO, logoMat);
+    logo = await loadLogo(LOGO, logoMat);
     logo.mesh.position.copy(logoC);
     scene.add(logo.mesh, catcher);
     camera.position.copy(logoC).add(introDir);
@@ -1219,7 +1219,7 @@ export async function createCubeScene(opts: SceneOptions) {
   if (location.search.includes('debug')) {
     (window as unknown as { __ad3d: unknown }).__ad3d = {
       spawnBall: () => { if (!ball) spawnBall(); },
-      logoView: (dir: [number, number, number]) => { introStage = 'breaking'; camera.position.copy(logoC).add(new THREE.Vector3(...dir).setLength(6)); camera.lookAt(logoC); },
+      logoView: (dir: [number, number, number]) => { introStage = 'breaking'; logo?.mesh.quaternion.identity(); camera.position.copy(logoC).add(new THREE.Vector3(...dir).setLength(6)); camera.lookAt(logoC); },
       intro: () => {
         const v = logoC.clone().project(camera);
         const r = renderer.domElement.getBoundingClientRect();

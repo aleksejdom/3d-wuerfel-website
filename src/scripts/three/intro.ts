@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { FontLoader, type Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import { Brush, Evaluator, INTERSECTION } from 'three-bvh-csg';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import fontJson from '../../assets/fonts/helvetiker_bold.typeface.json';
 
 /** A letter extruded through a cube of size L, plus a test whether a point lies inside its outline. */
@@ -66,6 +68,43 @@ export function buildLogo(L: number, material: THREE.Material) {
   // a point (logo space) is part of the solid if it lies inside all three letters
   const insideSolid = (p: THREE.Vector3) => D.inside(p.x, p.y) && W.inside(-p.z, p.y) && M.inside(p.x, -p.z);
   return { mesh, insideSolid };
+}
+
+/**
+ * The DMW block modelled in Blender (public/models/dmw-cube.glb), centred and scaled to size L.
+ * Falls back to the generated letter block if the file cannot be loaded.
+ */
+export async function loadLogo(L: number, material: THREE.Material) {
+  try {
+    const draco = new DRACOLoader().setDecoderPath('/draco/');
+    const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync('/models/dmw-cube.glb');
+    draco.dispose();
+    let src: THREE.Mesh | undefined;
+    gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.name !== 'Cut' && !src) src = o as THREE.Mesh; });
+    if (!src) throw new Error('no mesh');
+    src.updateWorldMatrix(true, false);
+    const geo = src.geometry.clone().applyMatrix4(src.matrixWorld);
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox!;
+    const size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    geo.translate(-c.x, -c.y, -c.z);
+    geo.scale(L / Math.max(size.x, size.y, size.z), L / Math.max(size.x, size.y, size.z), L / Math.max(size.x, size.y, size.z));
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    // inside test by ray parity: count crossings along a slightly skewed direction
+    const probe = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    const rc = new THREE.Raycaster();
+    const dir = new THREE.Vector3(1, 0.013, 0.007).normalize();
+    const insideSolid = (p: THREE.Vector3) => {
+      rc.set(p, dir);
+      return rc.intersectObject(probe, false).length % 2 === 1;
+    };
+    return { mesh, insideSolid };
+  } catch (e) {
+    console.warn('DMW model fallback', e);
+    return buildLogo(L, material);
+  }
 }
 
 /** Voxel centres (logo space) that make up the logo – used when it crumbles. */
