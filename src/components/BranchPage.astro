@@ -848,7 +848,7 @@ const hero = branch.hero ?? {
 
   // 06 chart grows when visible
   const chartEl = document.querySelector('[data-chart]');
-  if (chartEl) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { chartEl.classList.add('is-in'); o.disconnect(); } }, { threshold: 0.4 }).observe(chartEl);
+  if (chartEl) new IntersectionObserver(([e]) => chartEl.classList.toggle('is-in', e.isIntersecting), { threshold: 0.35 }).observe(chartEl);
 
   // 07 draggable gallery (drag to explore, momentum, snap – like Swiper)
   document.querySelectorAll<HTMLElement>('[data-drag]').forEach((track) => {
@@ -927,19 +927,22 @@ const hero = branch.hero ?? {
   );
 
   // section reveal
-  // split text reveal: words rise out of a line mask (hero on load, headlines on scroll)
+  // headlines: hero words rise out of a line mask on load;
+  // all other headlines start grey and fill word by word while scrolling (scroll-driven text fill)
   document.fonts.ready.then(() => {
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
       if (!document.documentElement.classList.contains('split-on')) return;
+      const hero = el.dataset.split === 'hero';
       SplitText.create(el, {
-        type: 'lines,words', mask: 'lines', linesClass: 'split-line', autoSplit: true,
+        type: hero ? 'lines,words' : 'words', mask: hero ? 'lines' : undefined, linesClass: 'split-line', autoSplit: true,
         onSplit: (self) => {
           gsap.set(el, { visibility: 'visible' });
-          const hero = el.dataset.split === 'hero';
-          return gsap.from(self.words, {
-            yPercent: 115, rotate: hero ? 4 : 2, duration: hero ? 1.1 : 0.9, ease: 'expo.out',
-            stagger: hero ? 0.07 : 0.035, delay: hero ? 0.15 : 0,
-            scrollTrigger: hero ? undefined : { trigger: el, start: 'top 85%', once: true },
+          if (hero) {
+            return gsap.from(self.words, { yPercent: 115, rotate: 4, duration: 1.1, ease: 'expo.out', stagger: 0.07, delay: 0.15 });
+          }
+          return gsap.fromTo(self.words, { opacity: 0.16 }, {
+            opacity: 1, ease: 'none', stagger: 0.5,
+            scrollTrigger: { trigger: el, start: 'top 88%', end: 'bottom 42%', scrub: 0.4 },
           });
         },
       });
@@ -953,7 +956,8 @@ const hero = branch.hero ?? {
   // ---------- scroll-triggered animations ----------
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const once = (trigger: Element | string, start = 'top 82%') => ({ trigger, start, once: true });
+    // plays when the element enters (scrolling down or back up) and rewinds when it leaves on either side
+    const once = (trigger: Element | string, start = 'top 82%') => ({ trigger, start, end: 'bottom 8%', toggleActions: 'play reverse play reverse' });
     const clipUp = { clipPath: 'inset(100% 0% 0% 0% round 36px)' };
     const clipOpen = { clipPath: 'inset(0% 0% 0% 0% round 36px)', duration: 1.3, ease: 'expo.inOut' };
 
