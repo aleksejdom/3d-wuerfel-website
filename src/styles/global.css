@@ -133,3 +133,7 @@ html, body { overflow-x: clip; }
   .nav__links { gap: 10px; }
   .nav__long { display: none; }
 }
+
+/* hide the page scrollbar (scrolling itself stays fully usable) */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }

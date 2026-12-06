@@ -10,6 +10,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeMaterial } from './materials';
+import { makeCubeMaterial } from './cube-materials';
 
 export interface SceneService { slug: string; cube: string; kurz: string }
 export interface SceneOptions {
@@ -278,7 +279,7 @@ export async function createCubeScene(opts: SceneOptions) {
   const frameGeo = edgeFrameGeometry(S, 0.026);
   const blobGeo = new THREE.PlaneGeometry(1, 1);
   const blobTex = blobTexture();
-  let material = makeMaterial(opts.material);
+  let material = makeCubeMaterial(opts.material);
   const serviceMaterial = (base: THREE.MeshStandardMaterial) => {
     const m = base.clone();
     m.emissive = new THREE.Color('#ffb46a');
@@ -1024,7 +1025,7 @@ export async function createCubeScene(opts: SceneOptions) {
   return {
     mode: mobile ? 'mobile' as const : 'desktop' as const,
     setMaterial(key: string, accent?: string) {
-      const next = makeMaterial(key);
+      const next = makeCubeMaterial(key);
       const nextService = serviceMaterial(next);
       const sorted = [...bodies].filter((b) => !b.ball).sort((a, b) => a.mesh.position.x - b.mesh.position.x);
       sorted.forEach((b, i) => {

@@ -44,10 +44,16 @@ const data = {
 
   <main>
     <section class="hero" aria-label="Interaktive Würfelszene">
-      <div class="stage" data-stage>
-        <div class="stage__fallback">
-          <p class="label">3D-Szene wird geladen …</p>
+      <div class="stage" data-stage></div>
+      <div class="loader" data-loader role="status" aria-live="polite">
+        <div class="loader__scene" aria-hidden="true">
+          <div class="loader__cube">
+            <i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i>
+          </div>
+          <span class="loader__shadow"></span>
         </div>
+        <p class="loader__text" data-loader-text>3D-Szene wird geladen</p>
+        <span class="loader__bar" aria-hidden="true"><i></i></span>
       </div>
       <div class="hero__copy">
         <h1 class="display">{content.site.claim}</h1>
@@ -111,7 +117,33 @@ const data = {
   .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
   .stage { position: absolute; inset: 0; --fade: 0; }
   .stage :global(canvas) { width: 100% !important; height: 100% !important; }
-  .stage__fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+  /* loader for the 3D scene: a cube assembles itself face by face */
+  .loader { position: absolute; z-index: 3; left: 72%; top: 47%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 18px; pointer-events: none; transition: opacity .6s var(--ease), scale .6s var(--ease); }
+  .loader.is-done { opacity: 0; scale: .8; }
+  .loader__scene { position: relative; width: 120px; height: 120px; perspective: 600px; display: grid; place-items: center; }
+  .loader__cube { position: relative; width: 56px; height: 56px; transform-style: preserve-3d; animation: lc-spin 2.4s cubic-bezier(.7, 0, .3, 1) infinite; }
+  .loader__cube i { position: absolute; inset: 0; border-radius: 6px; border: 1.5px solid var(--accent); background: color-mix(in oklab, var(--accent) 14%, var(--bg)); opacity: 0; animation: lc-face 2.4s cubic-bezier(.7, 0, .3, 1) infinite; }
+  .loader__cube .f1 { --t: rotateY(0deg) translateZ(28px); animation-delay: 0s; }
+  .loader__cube .f2 { --t: rotateY(90deg) translateZ(28px); animation-delay: .08s; }
+  .loader__cube .f3 { --t: rotateY(180deg) translateZ(28px); animation-delay: .16s; }
+  .loader__cube .f4 { --t: rotateY(-90deg) translateZ(28px); animation-delay: .24s; }
+  .loader__cube .f5 { --t: rotateX(90deg) translateZ(28px); animation-delay: .32s; background: var(--accent); }
+  .loader__cube .f6 { --t: rotateX(-90deg) translateZ(28px); animation-delay: .4s; }
+  @keyframes lc-face {
+    0% { opacity: 0; transform: var(--t) translateZ(60px) scale(.6); }
+    25%, 70% { opacity: 1; transform: var(--t); }
+    100% { opacity: 0; transform: var(--t) translateZ(60px) scale(.6); }
+  }
+  @keyframes lc-spin { 0% { transform: rotateX(-24deg) rotateY(0deg); } 100% { transform: rotateX(-24deg) rotateY(360deg); } }
+  .loader__shadow { position: absolute; bottom: 6px; width: 64px; height: 10px; border-radius: 50%; background: color-mix(in oklab, var(--ink) 22%, transparent); filter: blur(4px); animation: lc-shadow 2.4s cubic-bezier(.7, 0, .3, 1) infinite; }
+  @keyframes lc-shadow { 0%, 100% { scale: .5; opacity: .3; } 40%, 70% { scale: 1; opacity: 1; } }
+  .loader__text { margin: 0; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .loader__text::after { content: ''; display: inline-block; width: 1.4em; text-align: left; animation: lc-dots 1.2s steps(4) infinite; }
+  @keyframes lc-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+  .loader__bar { position: relative; width: 140px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .loader__bar i { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: inherit; background: var(--accent); animation: lc-bar 1.3s cubic-bezier(.7, 0, .3, 1) infinite; }
+  @keyframes lc-bar { 0% { left: -40%; } 100% { left: 100%; } }
+  @media (max-width: 760px) { .loader { left: 50%; top: 62%; } }
   .hero__fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
   .hero__copy {
     position: absolute; left: max(24px, calc((100vw - 1320px) / 2)); top: 120px; max-width: 620px;
@@ -197,7 +229,7 @@ const data = {
       a.querySelector('[data-service-text]')!.textContent = list[i].kurz;
     });
     document.querySelectorAll<HTMLAnchorElement>('[data-branch-link]').forEach((a) => (a.href = `/${b.slug}#${a.dataset.branchLink}`));
-    document.querySelectorAll<HTMLButtonElement>('[data-branch]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.branch === b.slug)));
+    document.querySelectorAll<HTMLButtonElement>('button[data-branch]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.branch === b.slug)));
   };
   applyTheme(current);
 
@@ -214,7 +246,6 @@ const data = {
 
   if (!reduce) {
     const { createCubeScene } = await import('../scripts/three/cube-scene');
-    stage.querySelector('.stage__fallback')?.remove();
     scene = await createCubeScene({
       container: stage,
       label: document.querySelector('[data-label]')!,
@@ -233,13 +264,18 @@ const data = {
           mode === 'mobile' ? 'Würfel antippen, zurückziehen und ins Loch schießen' : 'Leuchtende Würfel greifen und ins Loch werfen';
       },
     });
+    // the scene is running: let the loader fold away
+    const loader = document.querySelector<HTMLElement>('[data-loader]');
+    requestAnimationFrame(() => { loader?.classList.add('is-done'); setTimeout(() => loader?.remove(), 700); });
   } else {
-    stage.querySelector('.stage__fallback p')!.textContent = 'Animationen sind reduziert – alle Leistungen finden Sie unten.';
+    document.querySelector('[data-loader-text]')!.textContent = 'Animationen sind reduziert – alle Leistungen finden Sie unten.';
+    document.querySelector('.loader__scene')?.remove();
+    document.querySelector('.loader__bar')?.remove();
   }
 
   document.addEventListener('ad3d:theme', () => setTimeout(() => scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim()), 50));
 
-  document.querySelectorAll<HTMLButtonElement>('[data-branch]').forEach((btn) =>
+  document.querySelectorAll<HTMLButtonElement>('button[data-branch]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const b = data.branches.find((x) => x.slug === btn.dataset.branch)!;
       if (b.slug === current.slug) return;
