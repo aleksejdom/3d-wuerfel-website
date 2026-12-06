@@ -40,6 +40,8 @@ export interface Branch {
   extra: { slug: string; cube: string; kurz: string };
   sections: Record<ServiceKey, Section>;
   cta: { headline: string; chips: string[] };
+  /** opening of the branch page */
+  hero?: { kicker: string; headline: string; lead: string; proof?: string[]; image?: string; imageLabel?: string };
 }
 
 export interface Content {

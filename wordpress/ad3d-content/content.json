@@ -22,6 +22,7 @@
       "short": "Schreiner & Holzbau",
       "material": "eiche",
       "materialLabel": "Eiche geölt",
+      "hero": { "kicker": "Für Schreinereien & Holzbau-Betriebe", "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.", "lead": "Aus Ihren CAD-Daten oder einer Skizze werden fotorealistische Bilder, Konfiguratoren und Filme. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.", "proof": ["Aus SketchUp, imos & Palette CAD", "Erste Bilder in 48 h", "Festpreis pro Projekt"], "image": "/media/schreiner-kueche-eiche.webp", "imageLabel": "Rendering · Küche in Eiche geölt" },
       "demo": "sideboard",
       "theme": { "bg": "#F3EFE7", "ink": "#1B1A17", "accent": "#1F3A2E", "accentInk": "#F3EFE7" },
       "extra": { "slug": "3d-animationen", "cube": "3D-Animationen", "kurz": "Kamerafahrten und Produktfilme für Social Media." },
@@ -29,16 +30,16 @@
         "konfigurator": {
           "headline": "Ihr Kunde wählt. Sofort.",
           "text": "Eiche, Nussbaum oder weißer Lack: Ihr Kunde sieht jede Ausführung live am Möbel. Das beschleunigt die Entscheidung und spart Änderungsschleifen.",
-          "options": ["Eiche", "Nussbaum", "Esche", "Lack weiß"]
+          "options": ["Eiche", "Nussbaum", "Esche", "Lack weiß"], "images": ["/media/schreiner-kueche-eiche.webp", "/media/schreiner-kueche-nussbaum.webp", "/media/schreiner-kueche-esche.webp", "/media/schreiner-kueche-lackweiss.webp"]
         },
         "visualisierung": {
           "headline": "Aus CAD wird Verkauf.",
           "text": "Schicken Sie den Export aus Ihrer CAD-Software. Sie bekommen fotorealistische Bilder für Angebot, Website und Katalog.",
-          "formats": ["SketchUp", "imos", "Palette CAD", "DWG", "Skizze"]
+          "formats": ["SketchUp", "imos", "Palette CAD", "DWG", "Skizze"], "imageBefore": "/media/schreiner-schrank-cad.webp", "imageAfter": "/media/schreiner-schrank-render.webp"
         },
         "fotomontage": {
           "headline": "Ihr Möbel. Im Zuhause Ihres Kunden.",
-          "text": "Ein Foto vom Raum reicht. Wir setzen den Einbauschrank millimetergenau in die Nische, mit echtem Licht und Schatten."
+          "text": "Ein Foto vom Raum reicht. Wir setzen den Einbauschrank millimetergenau in die Nische, mit echtem Licht und Schatten.", "imageBefore": "/media/schreiner-raum-vorher.webp", "imageAfter": "/media/schreiner-raum-nachher.webp"
         },
         "explosion": {
           "headline": "Handwerk, das man sieht.",
@@ -47,20 +48,20 @@
         },
         "ar": {
           "headline": "Drehen. Zoomen. Hinstellen.",
-          "text": "Ihr Kunde dreht das Möbel im Browser und stellt es per Smartphone in sein Wohnzimmer. Ohne App."
+          "text": "Ihr Kunde dreht das Möbel im Browser und stellt es per Smartphone in sein Wohnzimmer. Ohne App.", "image": "/media/schreiner-ar-raum.webp"
         },
         "websites": {
           "headline": "Gesehen werden.",
           "text": "Websites mit 3D-Erlebnis, dazu Bilder und Reels für Instagram und Google. Damit Ihre Arbeit gefunden wird.",
-          "points": ["Website mit 3D-Effekten", "Bilder für Google-Profil", "Reels aus Renderings"]
+          "points": ["Website mit 3D-Effekten", "Bilder für Google-Profil", "Reels aus Renderings"], "web": { "site": "/media/schreiner-kueche-eiche.webp", "social": "/media/schreiner-social.webp", "search": "Schreinerei Einbauküche", "domain": "schreinerei-mustermann.de" }
         },
         "extra": {
           "headline": "Kamerafahrten, die verkaufen.",
-          "text": "Eine Fahrt durch die neue Küche oder die Treppe von unten nach oben: 3D-Animationen für Website, Social Media und Kundentermin."
+          "text": "Eine Fahrt durch die neue Küche oder die Treppe von unten nach oben: 3D-Animationen für Website, Social Media und Kundentermin.", "cards": [{ "title": "Treppe als Kamerafahrt", "image": "/media/schreiner-treppe.webp", "path": true }, { "title": "Sideboard als Produktfilm", "image": "/media/schreiner-sideboard-film.webp" }, { "title": "Küche als Rundgang", "image": "/media/schreiner-kueche-eiche.webp", "path": true }]
         },
         "konzept": {
           "headline": "Von der Skizze zum Bild.",
-          "text": "Eine Handskizze oder ein Foto mit Maßen genügt. Wir machen daraus eine Visualisierung, mit der Sie den Auftrag holen."
+          "text": "Eine Handskizze oder ein Foto mit Maßen genügt. Wir machen daraus eine Visualisierung, mit der Sie den Auftrag holen.", "image": "/media/schreiner-skizze.webp"
         }
       },
       "cta": { "headline": "Ihr erstes Rendering. Zum Kennenlernpreis.", "chips": ["Antwort in 24 h", "Festpreis", "Ohne Risiko"] }

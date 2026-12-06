@@ -22,6 +22,7 @@
       "short": "Schreiner & Holzbau",
       "material": "eiche",
       "materialLabel": "Eiche geölt",
+      "hero": { "kicker": "Für Schreinereien & Holzbau-Betriebe", "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.", "lead": "Aus Ihren CAD-Daten oder einer Skizze werden fotorealistische Bilder, Konfiguratoren und Filme. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.", "proof": ["Aus SketchUp, imos & Palette CAD", "Erste Bilder in 48 h", "Festpreis pro Projekt"], "image": "/media/schreiner-kueche-eiche.webp", "imageLabel": "Rendering · Küche in Eiche geölt" },
       "demo": "sideboard",
       "theme": { "bg": "#F3EFE7", "ink": "#1B1A17", "accent": "#1F3A2E", "accentInk": "#F3EFE7" },
       "extra": { "slug": "3d-animationen", "cube": "3D-Animationen", "kurz": "Kamerafahrten und Produktfilme für Social Media." },

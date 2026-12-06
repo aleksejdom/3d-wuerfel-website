@@ -32,6 +32,11 @@ const arKind = branch.demo === 'sideboard' ? 'table' : branch.demo;
 const web = sec.websites.web;
 const cards = sec.extra.cards ?? [];
 const chart = [38, 52, 46, 61, 74, 69, 92];
+const hero = branch.hero ?? {
+  kicker: `3D für ${branch.name}`,
+  headline: 'Acht Würfel. Acht Wege, mehr zu verkaufen.',
+  lead: 'Scrollen Sie durch alle Leistungen – oder springen Sie über die Würfel-Leiste direkt dorthin.',
+};
 ---
 <Base title={`${title} – ${content.site.name}`} branch={branch} description={sec.konfigurator.text}>
   <header class="nav glass">
@@ -44,10 +49,23 @@ const chart = [38, 52, 46, 61, 74, 69, 92];
   </header>
 
   <main data-target={target}>
-    <section class="intro wrap">
-      <p class="kicker">3D für {branch.name}</p>
-      <h1 class="display">Acht Würfel. Acht Wege, mehr zu verkaufen.</h1>
-      <p class="lead">Scrollen Sie durch alle Leistungen – oder springen Sie über die Würfel-Leiste direkt dorthin.</p>
+    <section class={`intro wrap ${hero.image ? 'intro--media' : ''}`}>
+      <div class="intro__copy">
+      <p class="kicker">{hero.kicker}</p>
+      <h1 class="display intro__title">{hero.headline}</h1>
+      <p class="lead intro__lead">{hero.lead}</p>
+      <div class="intro__actions">
+        <a class="btn btn--solid" href="#kontakt">Testrendering anfragen</a>
+        <a class="btn" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen ↓</a>
+      </div>
+      </div>
+      {hero.image && (
+        <figure class="intro__media media" data-fx>
+          <img src={hero.image} alt={hero.imageLabel ?? ''} />
+          {hero.imageLabel && <figcaption class="pill glass">{hero.imageLabel}</figcaption>}
+        </figure>
+      )}
+      {hero.proof && <ul class="intro__proof">{hero.proof.map((p) => <li>{p}</li>)}</ul>}
     </section>
 
     <!-- 01 Material / Konfigurator -->
@@ -388,7 +406,18 @@ const chart = [38, 52, 46, 61, 74, 69, 92];
 
   .kicker { margin: 0; font: 500 clamp(13px, 1.1vw, 16px)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
   .kicker--muted { color: var(--muted); }
-  .intro { padding: 180px 0 40px; display: flex; flex-direction: column; gap: 22px; max-width: 1080px; }
+  .intro { padding: clamp(130px, 13vw, 170px) 0 40px; display: grid; gap: clamp(28px, 4vw, 64px); align-items: center; }
+  .intro--media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+  .intro__copy { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .intro--media .intro__title { font-size: clamp(44px, 6vw, 100px); }
+  .intro__media { aspect-ratio: 4 / 5; max-height: 72vh; width: 100%; }
+  .intro__media figcaption { position: absolute; left: 16px; bottom: 16px; z-index: 2; font-size: 14px; }
+  .intro__title { font-size: clamp(46px, 8vw, 132px); letter-spacing: -0.05em; line-height: .93; max-width: 13ch; }
+  .intro__lead { max-width: 52ch; }
+  .intro__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .intro__actions .btn { min-height: 54px; padding: 0 26px; font-size: 16px; }
+  .intro__proof { list-style: none; margin: 8px 0 0; padding: 22px 0 0; display: flex; flex-wrap: wrap; gap: 10px 34px; border-top: 1px solid var(--line); grid-column: 1 / -1; font: 500 14px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .intro__proof li::before { content: '✦'; color: var(--accent); margin-right: 10px; }
 
   .sec { padding: clamp(80px, 10vw, 140px) 0 0; scroll-margin-top: 70px; display: flex; flex-direction: column; gap: clamp(28px, 3.5vw, 48px); }
   .sec__head { display: flex; flex-direction: column; gap: clamp(14px, 1.6vw, 22px); align-items: flex-start; }
@@ -594,7 +623,8 @@ const chart = [38, 52, 46, 61, 74, 69, 92];
     .ar__side { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   }
   @media (max-width: 900px) {
-    .sec--two, .sticky, .split { grid-template-columns: 1fr; }
+    .sec--two, .sticky, .split, .intro--media { grid-template-columns: 1fr; }
+    .intro__media { aspect-ratio: 4 / 3; }
     .sec--tall { height: 210vh; }
     .sticky { align-content: center; gap: 10px; padding-top: 60px; }
     .sticky .lead { display: none; }
