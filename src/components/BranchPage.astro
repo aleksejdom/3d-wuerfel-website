@@ -32,6 +32,15 @@ const arKind = branch.demo === 'sideboard' ? 'table' : branch.demo;
 const web = sec.websites.web;
 const cards = sec.extra.cards ?? [];
 const chart = [38, 52, 46, 61, 74, 69, 92];
+// one picture per service for the stacked overview cards (falls back to a material gradient)
+const thumbs = [
+  sec.konfigurator.images?.[0], sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, cards[1]?.image,
+  sec.ar.image, web?.social, cards[0]?.image, sec.konzept.image,
+];
+const stackHead = [
+  sec.konfigurator.headline, sec.visualisierung.headline, sec.fotomontage.headline, sec.explosion.headline,
+  sec.ar.headline, sec.websites.headline, sec.extra.headline, sec.konzept.headline,
+];
 const hero = branch.hero ?? {
   kicker: `3D für ${branch.name}`,
   headline: 'Acht Würfel. Acht Wege, mehr zu verkaufen.',
@@ -283,7 +292,7 @@ const hero = branch.hero ?? {
         )}
       </header>
       {cards.length ? (
-        <div class="carousel" data-carousel>
+        <div class="carousel" data-carousel data-drag>
           {cards.map((c) => (
             <figure class="slide">
               <div class="slide__img media" data-fx>
@@ -304,6 +313,7 @@ const hero = branch.hero ?? {
       ) : (
         <div class="viewer card" data-viewer data-mode="fly" data-kind={branch.demo} data-material={mat} id="fly-viewer"></div>
       )}
+      {cards.length > 1 && <span class="drag-progress" aria-hidden="true"><i data-drag-bar></i></span>}
       <p class="lead sec__note">{sec.extra.text}</p>
     </section>
 
@@ -329,6 +339,30 @@ const hero = branch.hero ?? {
           <input type="range" min="0" max="100" value="55" aria-label="Skizze-Bild-Regler" />
         </div>
       )}
+    </section>
+
+    <!-- Overview: stacked cards -->
+    <section class="sec wrap overview" aria-labelledby="overview-title">
+      <header class="sec__head">
+        <p class="kicker">Alles auf einen Blick</p>
+        <h2 class="h2" id="overview-title" data-split>Acht Leistungen. Ein Ansprechpartner.</h2>
+      </header>
+      <ol class="stack" data-stack>
+        {services.map((s, i) => (
+          <li class={`stack__card stack__card--${i % 3}`} style={`--i:${i}`}>
+            <div class="stack__copy">
+              <span class="kicker">{num(i)} / 08</span>
+              <h3 class="stack__title">{s.cube}</h3>
+              <p class="stack__head">{stackHead[i]}</p>
+              <p class="stack__text">{s.kurz}</p>
+              <a class="stack__link" href={`#${s.slug}`}>Ansehen <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="stack__media media">
+              {thumbs[i] ? <img src={thumbs[i]} alt="" loading="lazy" /> : <span class="stack__fill" style={`background:${optSwatch[opts[i % opts.length]] ?? 'var(--card)'}`}></span>}
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <!-- CTA -->
@@ -383,6 +417,7 @@ const hero = branch.hero ?? {
     <span class="cubenav__count label" data-count>0/8</span>
   </nav>
 
+  <div class="drag-cursor" data-drag-cursor aria-hidden="true"><span>← Ziehen →</span></div>
   <div class="landing" data-landing aria-hidden="true"><span class="landing__cube"></span></div>
 
   <footer class="footer">
@@ -448,10 +483,10 @@ const hero = branch.hero ?? {
 
   /* 01 mosaic */
   .mosaic { display: grid; grid-template-columns: 1.55fr .5fr 1fr; gap: clamp(10px, 1.4vw, 20px); height: clamp(380px, 44vw, 620px); }
-  .mosaic img { opacity: 0; transition: opacity .7s var(--ease), transform 1.2s var(--ease); transform: scale(1.03); }
-  .mosaic img.is-on { opacity: 1; transform: scale(1); }
+  .mosaic img { opacity: 0; transition: opacity .7s var(--ease), scale 1.2s var(--ease); scale: 1.03; }
+  .mosaic img.is-on { opacity: 1; scale: 1; }
   .tile--slim img { object-position: 82% 50%; }
-  .tile--panel img { object-position: 8% 50%; filter: blur(6px) saturate(.9); scale: 1.1; }
+  .tile--panel img, .tile--panel img.is-on { object-position: 8% 50%; filter: blur(6px) saturate(.9); scale: 1.12; }
   .picker { position: absolute; inset: 7% 8%; border-radius: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; align-content: center; justify-items: center; padding: 22px; }
   .picker__opt { display: flex; flex-direction: column; align-items: center; gap: 10px; background: none; border: 0; cursor: pointer; font-size: 15px; padding: 4px; }
   .picker__dot { width: clamp(54px, 5.2vw, 84px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), 0 6px 16px rgb(0 0 0 / .12); outline: 3px solid transparent; outline-offset: 4px; transition: outline-color .3s, scale .3s var(--ease); }
@@ -558,6 +593,16 @@ const hero = branch.hero ?? {
   .arrow:hover { transform: translateY(-2px); }
   .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: min(46%, 640px); gap: clamp(14px, 1.8vw, 26px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; margin-right: calc(-1 * max(24px, (100vw - 1320px) / 2)); padding-right: max(24px, (100vw - 1320px) / 2); }
   .carousel::-webkit-scrollbar { display: none; }
+  .carousel[data-drag] { cursor: grab; user-select: none; -webkit-user-select: none; }
+  .carousel.is-drag { scroll-snap-type: none; cursor: grabbing; }
+  .carousel.is-drag .slide { transition: scale .3s var(--ease); scale: .97; }
+  .carousel img { -webkit-user-drag: none; }
+  .drag-progress { position: relative; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .drag-progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; border-radius: inherit; background: var(--accent); transform-origin: 0 0; }
+  .drag-cursor { position: fixed; left: 0; top: 0; z-index: 80; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+    background: var(--ink); color: var(--bg); font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; scale: 0; transition: scale .35s var(--ease); }
+  .drag-cursor.is-on { scale: 1; }
+  .drag-cursor.is-down { scale: .8; }
   .slide { margin: 0; scroll-snap-align: start; background: var(--accent); color: var(--accent-ink); border-radius: clamp(24px, 2.6vw, 38px); padding: 12px 12px 0; display: flex; flex-direction: column; }
   .slide__img { aspect-ratio: 4 / 3; border-radius: clamp(18px, 2vw, 28px); }
   .slide__img img { animation: kenburns 14s ease-in-out infinite alternate; }
@@ -571,6 +616,28 @@ const hero = branch.hero ?? {
   .sketch { aspect-ratio: 4 / 3; }
   .sketch__a, .sketch__b { position: absolute; top: 18px; z-index: 2; }
   .sketch__a { left: 18px; } .sketch__b { right: 18px; }
+
+  /* overview: stacked cards */
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6vh; }
+  .stack__card {
+    position: sticky; top: calc(96px + var(--i) * 14px); height: min(560px, 70vh); transform-origin: 50% 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(20px, 3vw, 48px);
+    padding: clamp(18px, 2vw, 28px); border-radius: clamp(26px, 3vw, 42px);
+    background: color-mix(in oklab, #fff 72%, var(--bg)); border: 1px solid var(--line); box-shadow: 0 -12px 40px rgb(0 0 0 / .06);
+  }
+  .stack__card { --dim: 0; }
+  .stack__card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: var(--dim); pointer-events: none; }
+  .stack__card--1 { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .stack__card--2 { background: color-mix(in oklab, var(--ink) 7%, var(--bg)); }
+  .stack__copy { display: flex; flex-direction: column; gap: 14px; padding: clamp(8px, 1.6vw, 22px); min-width: 0; }
+  .stack__title { font-size: clamp(34px, 4.4vw, 70px); letter-spacing: -0.045em; line-height: .95; hyphens: manual; }
+  .stack__head { margin: 0; font: 600 clamp(18px, 1.6vw, 24px)/1.2 var(--head); letter-spacing: -0.02em; opacity: .85; }
+  .stack__text { margin: 0; opacity: .7; max-width: 40ch; }
+  .stack__link { margin-top: auto; width: fit-content; display: inline-flex; gap: 10px; align-items: center; padding: 12px 22px; border-radius: 999px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background .3s, color .3s; }
+  .stack__link:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .stack__card--1 .stack__link:hover { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
+  .stack__media { height: 100%; border-radius: clamp(18px, 2.2vw, 30px); }
+  .stack__fill { position: absolute; inset: 0; }
 
   /* CTA */
   .cta { background: var(--accent); color: var(--accent-ink); padding: clamp(80px, 9vw, 130px) 0 90px; margin-top: clamp(90px, 10vw, 150px); position: relative; overflow: hidden; }
@@ -650,6 +717,9 @@ const hero = branch.hero ?? {
     .cubenav__text { display: none; }
     .intro { padding-top: 130px; }
     .progress { display: none; }
+    .stack__card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: min(620px, 78vh); top: calc(76px + var(--i) * 10px); }
+    .stack__media { min-height: 160px; }
+    .stack__text { display: none; }
   }
   @media (max-width: 640px) {
     .bento { grid-template-columns: 1fr; }
@@ -780,12 +850,79 @@ const hero = branch.hero ?? {
   const chartEl = document.querySelector('[data-chart]');
   if (chartEl) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { chartEl.classList.add('is-in'); o.disconnect(); } }, { threshold: 0.4 }).observe(chartEl);
 
+  // 07 draggable gallery (drag to explore, momentum, snap – like Swiper)
+  document.querySelectorAll<HTMLElement>('[data-drag]').forEach((track) => {
+    const slides = [...track.querySelectorAll<HTMLElement>('.slide')];
+    const bar = track.parentElement!.querySelector<HTMLElement>('[data-drag-bar]');
+    const cursor = document.querySelector<HTMLElement>('[data-drag-cursor]');
+    let down = false, startX = 0, startScroll = 0, lastX = 0, lastT = 0, vel = 0, moved = 0, raf = 0;
+    const max = () => track.scrollWidth - track.clientWidth;
+    const progress = () => {
+      if (!bar) return;
+      const visible = track.clientWidth / track.scrollWidth;
+      bar.style.width = `${visible * 100}%`;
+      bar.style.transform = `translateX(${(track.scrollLeft / Math.max(1, max())) * (1 / visible - 1) * 100}%)`;
+    };
+    const snap = () => {
+      const pad = slides[0]?.offsetLeft ?? 0;
+      const target = slides.reduce((best, sl) => Math.abs(sl.offsetLeft - pad - track.scrollLeft) < Math.abs(best - track.scrollLeft) ? sl.offsetLeft - pad : best, 0);
+      gsap.to(track, { scrollLeft: Math.min(target, max()), duration: 0.6, ease: 'power3.out', onUpdate: progress, onComplete: () => track.classList.remove('is-drag') });
+    };
+    const glide = () => {
+      vel *= 0.93;
+      track.scrollLeft -= vel;
+      progress();
+      if (Math.abs(vel) > 0.6 && track.scrollLeft > 0 && track.scrollLeft < max()) raf = requestAnimationFrame(glide);
+      else snap();
+    };
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = 0; vel = 0;
+      startX = lastX = e.clientX; startScroll = track.scrollLeft; lastT = performance.now();
+      cancelAnimationFrame(raf); gsap.killTweensOf(track);
+      track.classList.add('is-drag'); cursor?.classList.add('is-down');
+      track.setPointerCapture(e.pointerId);
+    });
+    track.addEventListener('pointermove', (e) => {
+      cursor && (cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`);
+      if (!down) return;
+      const now = performance.now();
+      moved = Math.max(moved, Math.abs(e.clientX - startX));
+      // rubber band at both ends
+      let next = startScroll - (e.clientX - startX);
+      if (next < 0) next *= 0.35; else if (next > max()) next = max() + (next - max()) * 0.35;
+      track.scrollLeft = next;
+      vel = ((e.clientX - lastX) / Math.max(1, now - lastT)) * 16;
+      lastX = e.clientX; lastT = now;
+      progress();
+    });
+    const up = () => {
+      if (!down) return;
+      down = false; cursor?.classList.remove('is-down');
+      raf = requestAnimationFrame(glide);
+    };
+    track.addEventListener('pointerup', up);
+    track.addEventListener('pointercancel', up);
+    track.addEventListener('click', (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+    track.addEventListener('scroll', progress, { passive: true });
+    if (matchMedia('(hover: hover)').matches && cursor) {
+      track.addEventListener('pointerenter', (e) => { cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; cursor.classList.add('is-on'); });
+      track.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
+    }
+    new ResizeObserver(progress).observe(track);
+    progress();
+  });
+
   // 07 carousel arrows
   const car = document.querySelector<HTMLElement>('[data-carousel]');
   document.querySelectorAll<HTMLButtonElement>('[data-car]').forEach((b) =>
     b.addEventListener('click', () => {
       const slide = car?.querySelector<HTMLElement>('.slide');
-      car?.scrollBy({ left: Number(b.dataset.car) * ((slide?.offsetWidth ?? 400) + 20), behavior: 'smooth' });
+      if (!car) return;
+      const step = (slide?.offsetWidth ?? 400) + parseFloat(getComputedStyle(car).columnGap || '20');
+      const goal = Math.max(0, Math.min(car.scrollWidth - car.clientWidth, car.scrollLeft + Number(b.dataset.car) * step));
+      car.classList.add('is-drag');
+      gsap.to(car, { scrollLeft: goal, duration: 0.7, ease: 'power3.inOut', onComplete: () => car.classList.remove('is-drag') });
     }),
   );
 
@@ -813,9 +950,97 @@ const hero = branch.hero ?? {
   gsap.from('.intro__copy > :not([data-split]), .intro__proof', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.5 });
   gsap.from('.intro__media', { y: 40, opacity: 0, scale: 0.97, duration: 1.2, ease: 'power3.out', delay: 0.3 });
 
-  gsap.utils.toArray<HTMLElement>('.sec__head .kicker, .sec__head .lead, .mosaic, .compare--wide, .room, .ar, .bento, .carousel, .sketch').forEach((el) =>
-    gsap.from(el, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }),
-  );
+  // ---------- scroll-triggered animations ----------
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const once = (trigger: Element | string, start = 'top 82%') => ({ trigger, start, once: true });
+    const clipUp = { clipPath: 'inset(100% 0% 0% 0% round 36px)' };
+    const clipOpen = { clipPath: 'inset(0% 0% 0% 0% round 36px)', duration: 1.3, ease: 'expo.inOut' };
+
+    // kicker, text, chips and buttons of every section rise in sequence
+    gsap.utils.toArray<HTMLElement>('.sec__head, .sec__foot, .sec__note').forEach((head) => {
+      const parts = head.querySelectorAll(':scope > .kicker, :scope > .lead, :scope > .chips, :scope > .btn, :scope > div > .kicker, :scope.sec__note');
+      gsap.from(parts.length ? parts : head, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, scrollTrigger: once(head, 'top 88%') });
+      const chips = head.querySelectorAll('.chip');
+      if (chips.length) gsap.from(chips, { scale: 0.6, opacity: 0, duration: 0.6, ease: 'back.out(2.2)', stagger: 0.06, delay: 0.25, scrollTrigger: once(head, 'top 85%') });
+    });
+
+    // parallax inside every photo (the frame stays, the picture drifts)
+    gsap.utils.toArray<HTMLElement>('.intro__media img, .tile--main img, .tile--slim img, .room img, .sketch img, .compare--wide img').forEach((img) => {
+      gsap.set(img, { height: '116%', top: '-8%' });
+      gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+
+    // 01 mosaic: tiles open from the bottom one after another, the picker pops in
+    const tiles = gsap.utils.toArray<HTMLElement>('.mosaic .tile');
+    if (tiles.length) {
+      gsap.fromTo(tiles, clipUp, { ...clipOpen, stagger: 0.14, scrollTrigger: once('.mosaic') });
+      gsap.from('.picker__opt', { scale: 0.4, opacity: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.08, delay: 0.7, scrollTrigger: once('.mosaic') });
+      gsap.from('.picker', { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out', delay: 0.5, scrollTrigger: once('.mosaic') });
+    }
+
+    // 02 compare: opens from the middle outwards, the handle drops in
+    gsap.utils.toArray<HTMLElement>('.compare--wide').forEach((box) => {
+      gsap.fromTo(box, { clipPath: 'inset(0% 50% 0% 50% round 36px)' }, { clipPath: 'inset(0% 0% 0% 0% round 36px)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: once(box) });
+      gsap.from(box.querySelectorAll('.compare__handle i, .compare__tag'), { scale: 0.5, opacity: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.1, delay: 0.9, scrollTrigger: once(box) });
+    });
+
+    // 03 room: photo wipes in from the right, pills and switch follow
+    gsap.utils.toArray<HTMLElement>('.room').forEach((room) => {
+      gsap.fromTo(room, { clipPath: 'inset(0% 0% 0% 100% round 36px)' }, { clipPath: 'inset(-20% -20% -20% -20% round 36px)', duration: 1.3, ease: 'expo.inOut', scrollTrigger: once(room) });
+      gsap.from(room.querySelectorAll('.pill, .switch'), { x: -40, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.12, delay: 0.8, scrollTrigger: once(room) });
+    });
+
+    // 05 3D & AR: stage, config and phone card rise staggered; swatches pop; the phone floats up
+    if (document.querySelector('.ar')) {
+      gsap.from('.ar__stage, .ar__config, .ar__phone-card', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: once('.ar') });
+      gsap.from('.sq', { scale: 0.3, opacity: 0, duration: 0.6, ease: 'back.out(2.5)', stagger: 0.07, delay: 0.5, scrollTrigger: once('.ar') });
+      gsap.from('.badge360', { rotate: -120, scale: 0.4, opacity: 0, duration: 1, ease: 'back.out(1.6)', delay: 0.6, scrollTrigger: once('.ar') });
+      gsap.fromTo('.phone', { yPercent: 18, rotate: 4 }, { yPercent: -4, rotate: 0, ease: 'none', scrollTrigger: { trigger: '.ar__phone-card', start: 'top bottom', end: 'bottom 30%', scrub: true } });
+    }
+
+    // 06 bento: cards scale up staggered, browser straightens, phone rises, search hit types in
+    if (document.querySelector('.bento')) {
+      gsap.from('.bento__card', { y: 50, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, scrollTrigger: once('.bento') });
+      gsap.fromTo('.browser', { rotateY: -22, rotateX: 8 }, { rotateY: -3, rotateX: 1, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center center', scrub: true } });
+      gsap.fromTo('.mini-phone', { yPercent: 35 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center 40%', scrub: true } });
+      gsap.from('.serp__hit, .serp__line', { x: 30, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.12, delay: 0.5, scrollTrigger: once('.bento') });
+      gsap.from('.bento__card--green li', { x: -24, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1, delay: 0.4, scrollTrigger: once('.bento__card--green') });
+    }
+
+    // 07 carousel: slides glide in from the right
+    if (document.querySelector('.carousel')) {
+      gsap.from('.slide', { x: 120, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.12, scrollTrigger: once('.carousel') });
+      gsap.from('.slide__path', { strokeDashoffset: 600, duration: 2.2, ease: 'power2.out', delay: 0.5, scrollTrigger: once('.carousel') });
+      gsap.from('.arrow', { scale: 0.5, opacity: 0, duration: 0.6, ease: 'back.out(2)', stagger: 0.08, scrollTrigger: once('.carousel') });
+    }
+
+    // 08 sketch: wipes in from the left – like a pencil stroke turning into the picture
+    gsap.utils.toArray<HTMLElement>('.sketch').forEach((el) => {
+      gsap.fromTo(el, { clipPath: 'inset(0% 100% 0% 0% round 36px)' }, { clipPath: 'inset(0% 0% 0% 0% round 36px)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: once(el) });
+      gsap.from(el.querySelectorAll('.pill'), { y: -20, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.15, delay: 1, scrollTrigger: once(el) });
+    });
+
+    // 3D viewers: fade and settle
+    gsap.utils.toArray<HTMLElement>('.split .viewer, .sec--two > .viewer, .compare.viewer').forEach((v) =>
+      gsap.from(v, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: once(v) }));
+
+    // stacked cards: every card shrinks and dims a little while the next one slides over it
+    const stackCards = gsap.utils.toArray<HTMLElement>('.stack__card');
+    stackCards.forEach((card, i) => {
+      const next = stackCards[i + 1];
+      if (!next) return;
+      gsap.to(card, {
+        scale: 0.9 + i * 0.01, '--dim': 0.22, ease: 'none',
+        scrollTrigger: { trigger: next, start: 'top bottom', end: `top ${96 + (i + 1) * 14}px`, scrub: true },
+      });
+      gsap.fromTo(card.querySelector('.stack__media img'), { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 20%', scrub: true } });
+    });
+
+    // CTA: cube drops in, form parts follow
+    gsap.from('.cta__cube', { y: -80, scale: 0.6, opacity: 0, duration: 1.4, ease: 'elastic.out(1, 0.6)', scrollTrigger: once('.cta', 'top 75%') });
+    gsap.from('.cta__label, .drop, .fields, .cta__actions, .trust .chip', { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.4, scrollTrigger: once('.cta', 'top 70%') });
+  });
 
   // cube navigation, breadcrumb and "discovered" counter
   const key = `ad3d-seen-${branch}`;
