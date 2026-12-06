@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -757,19 +758,44 @@ export async function createCubeScene(opts: SceneOptions) {
   };
 
   // ---------- ball hits: plain cubes explode ----------
-  const shardGeo = new RoundedBoxGeometry(S / 3, S / 3, S / 3, 2, 0.015);
-  const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number }[] = [];
+  // splinter pool: irregular convex chunks and long thin wood splinters (built once, reused)
+  const withUv = (g: THREE.BufferGeometry) => {
+    const pos = g.getAttribute('position');
+    const uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) { uv[i * 2] = (pos.getX(i) + pos.getZ(i)) * 1.2 + 0.5; uv[i * 2 + 1] = pos.getY(i) * 1.2 + 0.5; }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    return g;
+  };
+  const makeChunk = (size: number, stretch: number) => {
+    const pts: THREE.Vector3[] = [];
+    const n = 7 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((Math.random() - 0.5) * size, (Math.random() - 0.5) * size * stretch, (Math.random() - 0.5) * size * 0.7));
+    const g = new ConvexGeometry(pts);
+    g.computeBoundingBox();
+    const c = g.boundingBox!.getCenter(new THREE.Vector3());
+    g.translate(-c.x, -c.y, -c.z);
+    return withUv(g);
+  };
+  const shardPool: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 14; i++) shardPool.push(makeChunk(S * (0.22 + Math.random() * 0.22), 1 + Math.random() * 1.2)); // chunks
+  for (let i = 0; i < 12; i++) shardPool.push(makeChunk(S * (0.08 + Math.random() * 0.06), 5 + Math.random() * 4));    // splinters
+  const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number; half: number }[] = [];
   const explode = (b: Body) => {
     const c = b.mesh.position.clone();
-    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
-      if (Math.random() < 0.3) continue;
-      const m = new THREE.Mesh(shardGeo, b.mesh.material as THREE.Material);
+    const impact = ball ? new THREE.Vector3().subVectors(c, ball.mesh.position).setY(0).normalize() : new THREE.Vector3();
+    const count = 16 + Math.floor(Math.random() * 6);
+    for (let i = 0; i < count; i++) {
+      const geo = shardPool[Math.floor(Math.random() * shardPool.length)];
+      const m = new THREE.Mesh(geo, b.mesh.material as THREE.Material);
       m.castShadow = true;
-      m.position.set(c.x + x * S / 3, c.y + y * S / 3, c.z + z * S / 3);
-      m.quaternion.copy(b.mesh.quaternion);
+      const local = new THREE.Vector3((Math.random() - 0.5) * S * 0.8, (Math.random() - 0.5) * S * 0.8, (Math.random() - 0.5) * S * 0.8);
+      m.position.copy(c).add(local.clone().applyQuaternion(b.mesh.quaternion));
+      m.quaternion.copy(b.mesh.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 0.6, Math.random() * 6.28, Math.random() * 0.6)));
       scene.add(m);
-      const v = new THREE.Vector3(x, y + 1.2, z).normalize().multiplyScalar(2.2 + Math.random() * 2.5);
-      debris.push({ m, v, r: new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8), life: 1.6 + Math.random() * 0.6 });
+      // pieces fly away from the centre and along the ball's direction
+      const v = local.normalize().multiplyScalar(1.5 + Math.random() * 2.2).addScaledVector(impact, 1.5 + Math.random() * 2).add(new THREE.Vector3(0, 2 + Math.random() * 2, 0));
+      geo.computeBoundingSphere();
+      debris.push({ m, v, r: new THREE.Vector3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14), life: 2.2 + Math.random() * 1.2, half: geo.boundingSphere!.radius * 0.5 });
     }
     lose(b, false);
   };
@@ -779,7 +805,7 @@ export async function createCubeScene(opts: SceneOptions) {
       d.life -= dt;
       d.v.y -= 14 * dt;
       d.m.position.addScaledVector(d.v, dt);
-      if (d.m.position.y < S / 6) { d.m.position.y = S / 6; d.v.y *= -0.3; d.v.x *= 0.7; d.v.z *= 0.7; d.r.multiplyScalar(0.7); }
+      if (d.m.position.y < d.half) { d.m.position.y = d.half; d.v.y *= -0.3; d.v.x *= 0.7; d.v.z *= 0.7; d.r.multiplyScalar(0.7); }
       d.m.rotation.x += d.r.x * dt; d.m.rotation.y += d.r.y * dt; d.m.rotation.z += d.r.z * dt;
       if (d.life < 0.4) d.m.scale.setScalar(Math.max(0.001, d.life / 0.4));
       if (d.life <= 0) { scene.remove(d.m); debris.splice(i, 1); }
@@ -955,6 +981,7 @@ export async function createCubeScene(opts: SceneOptions) {
   if (location.search.includes('debug')) {
     (window as unknown as { __ad3d: unknown }).__ad3d = {
       spawnBall: () => { if (!ball) spawnBall(); },
+      explodeOne: () => { const b = bodies.find((x) => !x.service && !x.ball && !x.lost); if (b) explode(b); },
       state: () => ({ hoverY, snapY: snapTo?.mesh.position.y ?? null, grabbedY: grabbed?.mesh.position.y ?? null, hit: raycaster.intersectObjects(bodies.filter((b) => b !== grabbed && !b.lost && !b.ball).map((b) => b.mesh), false).map((h) => +h.object.position.y.toFixed(2)) }),
       cubes: () => bodies.filter((b) => !b.lost).map((b) => {
         const v = b.mesh.position.clone().project(camera);
