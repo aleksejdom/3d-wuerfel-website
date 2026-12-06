@@ -51,7 +51,8 @@ const data = {
         <button type="button" class="btn" hidden></button>
       </div>
 
-      <div class="branchbar glass" id="branchen" role="group" aria-label="Branche wählen">
+      <div class="branchbar glass" id="branchen" role="group" aria-labelledby="branchbar-label">
+        <span class="branchbar__label" id="branchbar-label">Branche auswählen:</span>
         {content.branches.map((b, i) => (
           <button type="button" class="branchbar__btn" data-branch={b.slug} aria-pressed={i === 0 ? 'true' : 'false'}>
             <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>
@@ -125,6 +126,7 @@ const data = {
     display: flex; gap: 4px; padding: 6px; border-radius: 999px; max-width: calc(100% - 24px); overflow-x: auto;
     scrollbar-width: none;
   }
+  .branchbar__label { align-self: center; padding: 0 6px 0 14px; font-size: 12px; color: var(--muted); white-space: nowrap; }
   .branchbar__btn {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 10px; white-space: nowrap;
     border-radius: 999px; border: 1px solid transparent; background: transparent; cursor: pointer; font-size: 15px;
