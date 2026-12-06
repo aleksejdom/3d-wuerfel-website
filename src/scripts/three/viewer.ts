@@ -7,7 +7,7 @@ import { buildDemoModel, type DemoModel } from './demo-model';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Mode = 'konfig' | 'compare' | 'room' | 'explode' | 'orbit' | 'fly';
+type Mode = 'konfig' | 'compare' | 'room' | 'explode' | 'orbit' | 'fly' | 'cube';
 
 function baseScene(el: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -96,7 +96,22 @@ export function initViewer(el: HTMLElement) {
     controls.autoRotateSpeed = 1.2;
     controls.enablePan = false;
     controls.minDistance = 1.5; controls.maxDistance = 8;
+    controls.addEventListener('start', () => (controls.autoRotate = false));
     tick = () => controls.update();
+    el.addEventListener('ad3d:material', ((e: CustomEvent<string>) => model.setMaterial(e.detail)) as EventListener);
+    el.addEventListener('ad3d:length', ((e: CustomEvent<number>) => model.setLength?.(e.detail)) as EventListener);
+  }
+
+  if (mode === 'cube') {
+    // a single glowing wooden cube for the CTA
+    scene.remove(model.group);
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), model.parts[0].mesh.material);
+    cube.castShadow = true;
+    scene.add(cube);
+    scene.children.forEach((o) => { if ((o as THREE.Mesh).material instanceof THREE.ShadowMaterial) o.visible = false; });
+    camera.position.set(0, 0.6, 4.2);
+    camera.lookAt(0, 0, 0);
+    tick = (dt) => { cube.rotation.y += dt * 0.35; cube.rotation.x = 0.55 + Math.sin(performance.now() / 2400) * 0.06; cube.position.y = Math.sin(performance.now() / 1500) * 0.06; };
   }
 
   if (mode === 'compare') {

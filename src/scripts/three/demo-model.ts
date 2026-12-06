@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { makeMaterial } from './materials';
 
 export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
-export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void }
+export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void }
 
 const metal = () => new THREE.MeshStandardMaterial({ color: '#2b2b2b', metalness: 0.9, roughness: 0.35 });
 
@@ -65,6 +65,37 @@ function produkt(material: THREE.Material): DemoModel {
   return finish(g, parts);
 }
 
+/** Solid wood dining table whose length can be changed live (cm). */
+function table(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const D = 0.95, H = 0.75, T = 0.045, LEG = 0.085, APRON = 0.1;
+  const mk = (geo: THREE.BufferGeometry) => {
+    const m = new THREE.Mesh(geo, material);
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+    parts.push({ mesh: m, base: new THREE.Vector3(), offset: new THREE.Vector3(), skin: true });
+    return m;
+  };
+  const top = mk(new THREE.BoxGeometry(1, T, D));
+  const legs = [0, 1, 2, 3].map(() => mk(new THREE.BoxGeometry(LEG, H - T, LEG)));
+  const longA = [0, 1].map(() => mk(new THREE.BoxGeometry(1, APRON, 0.025)));
+  const shortA = [0, 1].map(() => mk(new THREE.BoxGeometry(0.025, APRON, D - 2 * 0.09)));
+  const setLength = (cm: number) => {
+    const L = cm / 100;
+    top.scale.x = L; top.position.set(0, H - T / 2, 0);
+    const lx = L / 2 - 0.09, lz = D / 2 - 0.09;
+    legs.forEach((m, i) => m.position.set(i % 2 ? lx : -lx, (H - T) / 2, i < 2 ? lz : -lz));
+    longA.forEach((m, i) => { m.scale.x = L - 2 * 0.09; m.position.set(0, H - T - APRON / 2, i ? lz : -lz); });
+    shortA.forEach((m, i) => m.position.set(i ? lx : -lx, H - T - APRON / 2, 0));
+  };
+  setLength(200);
+  const model = finish(g, parts);
+  model.size.set(2.6, H, D); // frame for the longest variant
+  model.setLength = setLength;
+  return model;
+}
+
 function finish(g: THREE.Group, parts: Part[]): DemoModel {
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
@@ -79,5 +110,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : produkt(mat);
 }

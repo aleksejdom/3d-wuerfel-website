@@ -17,6 +17,16 @@ export interface Section {
   imageAfter?: string;
   video?: string;
   model?: string;
+  /** small label above the headline, e.g. "Material" */
+  kicker?: string;
+  /** one image per option (konfigurator) */
+  images?: string[];
+  /** a single image (konzept, ar phone photo) */
+  image?: string;
+  /** carousel cards (extra) */
+  cards?: { title: string; image: string; path?: boolean }[];
+  /** websites bento */
+  web?: { site: string; social: string; search: string; domain: string };
 }
 
 export interface Branch {

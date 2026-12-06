@@ -3,3 +3,4 @@ dist
 .astro
 .env
 *.zip
+public/media
