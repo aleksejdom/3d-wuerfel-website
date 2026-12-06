@@ -297,16 +297,37 @@ export async function createCubeScene(opts: SceneOptions) {
     return hit ? (hit.object.userData.body as Body) : null;
   };
 
-  /** Height of the highest object under (x, z) – used to hover a grabbed cube above a stack. */
-  const stackTop = (x: number, z: number, except: Body) => {
-    let top = 0;
+  /**
+   * Stacking aid: find the highest cube near the pointer. When the grabbed cube is close to it,
+   * it hovers above that pile and snaps onto the top cube so stacking is easy.
+   */
+  const findSupport = (x: number, z: number, except: Body) => {
+    let best: Body | null = null, top = 0;
     for (const b of bodies) {
-      if (b === except || b.lost) continue;
+      if (b === except || b.lost || b.ball) continue;
       const p = b.mesh.position;
-      if (Math.abs(p.x - x) < S * 0.85 && Math.abs(p.z - z) < S * 0.85) top = Math.max(top, p.y + S / 2);
+      if (Math.hypot(p.x - x, p.z - z) < S * 1.15 && p.y + S / 2 > top) { top = p.y + S / 2; best = b; }
     }
-    return top;
+    return { best, top };
   };
+  const grabPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.2);
+  let hoverY = 1.2;
+  // landing marker shown on top of the cube the grabbed one will snap onto
+  const marker = new THREE.Mesh(
+    (() => {
+      const sh = new THREE.Shape();
+      const o = S / 2 + 0.05, i = S / 2 - 0.01;
+      sh.moveTo(-o, -o); sh.lineTo(o, -o); sh.lineTo(o, o); sh.lineTo(-o, o);
+      const hp = new THREE.Path(); hp.moveTo(-i, -i); hp.lineTo(-i, i); hp.lineTo(i, i); hp.lineTo(i, -i);
+      sh.holes.push(hp);
+      return new THREE.ShapeGeometry(sh);
+    })(),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#f29a45').multiplyScalar(1.6), toneMapped: false, transparent: true, opacity: 0.9, depthTest: false }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  marker.renderOrder = 5;
+  marker.visible = false;
+  scene.add(marker);
 
   // aim arrow (mobile)
   const arrow = new THREE.Group();
@@ -383,7 +404,9 @@ export async function createCubeScene(opts: SceneOptions) {
     } else {
       grabbed = b;
       b.rb.wakeUp();
-      raycaster.ray.intersectPlane(floorPlane, pointer);
+      hoverY = Math.max(b.mesh.position.y, 1.2);
+      grabPlane.constant = -hoverY;
+      raycaster.ray.intersectPlane(grabPlane, pointer);
       showLabel(b);
       el.style.cursor = 'grabbing';
     }
@@ -406,8 +429,13 @@ export async function createCubeScene(opts: SceneOptions) {
       return;
     }
     if (mobile) return;
+    if (grabbed) {
+      // follow the cursor on a plane at the current carry height, so the cube stays under the cursor
+      grabPlane.constant = -hoverY;
+      raycaster.ray.intersectPlane(grabPlane, pointer);
+      return;
+    }
     raycaster.ray.intersectPlane(floorPlane, pointer);
-    if (grabbed) return;
     const b = pick();
     if (b !== hovered) { hovered = b; showLabel(b); el.style.cursor = b ? 'grab' : 'default'; }
   });
@@ -428,7 +456,7 @@ export async function createCubeScene(opts: SceneOptions) {
     }
     if (grabbed) {
       // a calm release sets the cube down gently, so it can be stacked
-      if (performance.now() - lastMove > 90) {
+      if (marker.visible || performance.now() - lastMove > 90) {
         grabbed.rb.setLinvel({ x: 0, y: -0.5, z: 0 }, true);
         grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
       } else {
@@ -438,6 +466,7 @@ export async function createCubeScene(opts: SceneOptions) {
         if (sp > max) grabbed.rb.setLinvel({ x: (v.x / sp) * max, y: (v.y / sp) * max, z: (v.z / sp) * max }, true);
       }
       grabbed = null;
+      marker.visible = false;
       el.style.cursor = 'grab';
       if (!hovered) showLabel(null);
     }
@@ -581,14 +610,26 @@ export async function createCubeScene(opts: SceneOptions) {
 
     if (grabbed) {
       // hover the cube above whatever lies under the pointer and keep it upright
-      const top = stackTop(pointer.x, pointer.z, grabbed);
-      target.set(pointer.x, Math.max(top + S / 2 + 0.25, 1.1), pointer.z);
+      const { best, top } = findSupport(pointer.x, pointer.z, grabbed);
+      hoverY += (Math.max(top + S / 2 + 0.2, 1.2) - hoverY) * 0.18;
+      target.set(pointer.x, hoverY, pointer.z);
+      const snap = best && Math.hypot(best.mesh.position.x - pointer.x, best.mesh.position.z - pointer.z) < S * 0.75;
+      if (snap && best) {
+        // magnet: centre over the top cube of the pile
+        target.x = best.mesh.position.x;
+        target.z = best.mesh.position.z;
+        marker.visible = true;
+        marker.position.set(best.mesh.position.x, top + 0.01, best.mesh.position.z);
+        marker.rotation.z = new THREE.Euler().setFromQuaternion(best.mesh.quaternion, 'YXZ').y;
+      } else marker.visible = false;
       const p = grabbed.rb.translation();
       grabbed.rb.setLinvel({ x: (target.x - p.x) * 9, y: (target.y - p.y) * 9, z: (target.z - p.z) * 9 }, true);
       const r = grabbed.rb.rotation();
       tmpQ.set(r.x, r.y, r.z, r.w);
-      const yaw = new THREE.Euler().setFromQuaternion(tmpQ, 'YXZ').y;
-      yawQ.setFromEuler(new THREE.Euler(0, Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2), 0));
+      const yaw = snap && best
+        ? new THREE.Euler().setFromQuaternion(best.mesh.quaternion, 'YXZ').y
+        : Math.round(new THREE.Euler().setFromQuaternion(tmpQ, 'YXZ').y / (Math.PI / 2)) * (Math.PI / 2);
+      yawQ.setFromEuler(new THREE.Euler(0, yaw, 0));
       tmpQ.slerp(yawQ, 0.2);
       grabbed.rb.setRotation(tmpQ, true);
       grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
