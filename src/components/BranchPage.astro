@@ -483,9 +483,9 @@ const jsonld = [
                 <blockquote>„{trust.person.quote}“</blockquote>
                 <figcaption><strong>{trust.person.name}</strong><span>{trust.person.role}</span></figcaption>
               </figure>
-              <ul class="proof__facts">
-                {trust.facts.map((f) => <li><b>{f.value}</b><span>{f.label}</span></li>)}
-              </ul>
+              {trust.facts?.length ? (
+                <ul class="proof__facts">{trust.facts.map((f) => <li><b>{f.value}</b><span>{f.label}</span></li>)}</ul>
+              ) : null}
               <ol class="proof__steps">
                 {trust.steps.map((st, i) => <li><span class="proof__n">{String(i + 1).padStart(2, '0')}</span><div><strong>{st.title}</strong><p>{st.text}</p></div></li>)}
               </ol>
@@ -516,7 +516,6 @@ const jsonld = [
             </div>
             <div class="cta__actions">
               <button type="submit" class="btn btn--light">Anfrage senden</button>
-              <a class="btn btn--ghost" href={`mailto:${content.site.email}?subject=Erstgespräch ${branch.name}`}>Erstgespräch buchen</a>
             </div>
             <p class="form-msg" data-msg role="status" aria-live="polite"></p>
             <p class="cta__privacy">Ihre Angaben nutzen wir nur, um Ihre Anfrage zu beantworten.</p>
@@ -881,7 +880,7 @@ const jsonld = [
   .hp { position: absolute; left: -9999px; }
   .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .cta__actions .btn { min-height: 56px; padding: 0 30px; font-size: 14px; }
-  .btn--light { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); --fill: var(--ink); --on: var(--accent-ink); }
+  .btn--light { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); --fill: #111111; --on: #F3EFE7; }
   .btn--ghost { border-color: var(--accent-ink); color: var(--accent-ink); --fill: var(--accent-ink); --on: var(--accent); }
   .form-msg { min-height: 1.6em; margin: 0; }
   .trust { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
