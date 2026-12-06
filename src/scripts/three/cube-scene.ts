@@ -766,36 +766,64 @@ export async function createCubeScene(opts: SceneOptions) {
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return g;
   };
-  const makeChunk = (size: number, stretch: number) => {
-    const pts: THREE.Vector3[] = [];
-    const n = 7 + Math.floor(Math.random() * 5);
-    for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((Math.random() - 0.5) * size, (Math.random() - 0.5) * size * stretch, (Math.random() - 0.5) * size * 0.7));
-    const g = new ConvexGeometry(pts);
-    g.computeBoundingBox();
-    const c = g.boundingBox!.getCenter(new THREE.Vector3());
-    g.translate(-c.x, -c.y, -c.z);
-    return withUv(g);
+  /**
+   * Voronoi fracture of one cube: the cells fill the cube exactly (same total volume).
+   * The metric is squashed along Y, so the cells become long splinters along the wood grain.
+   */
+  const fracture = (cells: number, grain: number) => {
+    const h = S / 2;
+    const seeds = Array.from({ length: cells }, () => new THREE.Vector3((Math.random() - 0.5) * S, (Math.random() - 0.5) * S, (Math.random() - 0.5) * S));
+    const box: [THREE.Vector3, number][] = [
+      [new THREE.Vector3(1, 0, 0), h], [new THREE.Vector3(-1, 0, 0), h], [new THREE.Vector3(0, 1, 0), h],
+      [new THREE.Vector3(0, -1, 0), h], [new THREE.Vector3(0, 0, 1), h], [new THREE.Vector3(0, 0, -1), h],
+    ];
+    const k2 = grain * grain;
+    const q = (v: THREE.Vector3) => v.x * v.x + k2 * v.y * v.y + v.z * v.z;
+    const out: { geo: THREE.BufferGeometry; center: THREE.Vector3 }[] = [];
+    const m = new THREE.Matrix3();
+    for (const a of seeds) {
+      const planes = [...box];
+      for (const b of seeds) {
+        if (b === a) continue;
+        const n = new THREE.Vector3(2 * (b.x - a.x), 2 * k2 * (b.y - a.y), 2 * (b.z - a.z));
+        planes.push([n, q(b) - q(a)]);
+      }
+      const inside = (p: THREE.Vector3) => planes.every(([n, d]) => n.dot(p) <= d + 1e-6);
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < planes.length; i++) for (let j = i + 1; j < planes.length; j++) for (let l = j + 1; l < planes.length; l++) {
+        const [n1, d1] = planes[i], [n2, d2] = planes[j], [n3, d3] = planes[l];
+        m.set(n1.x, n1.y, n1.z, n2.x, n2.y, n2.z, n3.x, n3.y, n3.z);
+        if (Math.abs(m.determinant()) < 1e-9) continue;
+        const p = new THREE.Vector3(d1, d2, d3).applyMatrix3(m.clone().invert());
+        if (inside(p) && !pts.some((o) => o.distanceToSquared(p) < 1e-10)) pts.push(p);
+      }
+      if (pts.length < 4) continue;
+      const geo = new ConvexGeometry(pts);
+      geo.computeBoundingBox();
+      const center = geo.boundingBox!.getCenter(new THREE.Vector3());
+      geo.translate(-center.x, -center.y, -center.z);
+      geo.computeBoundingSphere();
+      out.push({ geo: withUv(geo), center });
+    }
+    return out;
   };
-  const shardPool: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 14; i++) shardPool.push(makeChunk(S * (0.22 + Math.random() * 0.22), 1 + Math.random() * 1.2)); // chunks
-  for (let i = 0; i < 12; i++) shardPool.push(makeChunk(S * (0.08 + Math.random() * 0.06), 5 + Math.random() * 4));    // splinters
+  // a few ready-made fracture patterns, chosen at random per explosion
+  const patterns = [fracture(14, 0.35), fracture(18, 0.3), fracture(12, 0.4)];
   const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number; half: number }[] = [];
   const explode = (b: Body) => {
     const c = b.mesh.position.clone();
     const impact = ball ? new THREE.Vector3().subVectors(c, ball.mesh.position).setY(0).normalize() : new THREE.Vector3();
-    const count = 16 + Math.floor(Math.random() * 6);
-    for (let i = 0; i < count; i++) {
-      const geo = shardPool[Math.floor(Math.random() * shardPool.length)];
-      const m = new THREE.Mesh(geo, b.mesh.material as THREE.Material);
+    const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+    for (const cell of pattern) {
+      const m = new THREE.Mesh(cell.geo, b.mesh.material as THREE.Material);
       m.castShadow = true;
-      const local = new THREE.Vector3((Math.random() - 0.5) * S * 0.8, (Math.random() - 0.5) * S * 0.8, (Math.random() - 0.5) * S * 0.8);
-      m.position.copy(c).add(local.clone().applyQuaternion(b.mesh.quaternion));
-      m.quaternion.copy(b.mesh.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 0.6, Math.random() * 6.28, Math.random() * 0.6)));
+      m.position.copy(c).add(cell.center.clone().applyQuaternion(b.mesh.quaternion));
+      m.quaternion.copy(b.mesh.quaternion);
       scene.add(m);
       // pieces fly away from the centre and along the ball's direction
-      const v = local.normalize().multiplyScalar(1.5 + Math.random() * 2.2).addScaledVector(impact, 1.5 + Math.random() * 2).add(new THREE.Vector3(0, 2 + Math.random() * 2, 0));
-      geo.computeBoundingSphere();
-      debris.push({ m, v, r: new THREE.Vector3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14), life: 2.2 + Math.random() * 1.2, half: geo.boundingSphere!.radius * 0.5 });
+      const out = cell.center.clone().applyQuaternion(b.mesh.quaternion).normalize();
+      const v = out.multiplyScalar(1.5 + Math.random() * 2).addScaledVector(impact, 1.2 + Math.random() * 1.8).add(new THREE.Vector3(0, 1.8 + Math.random() * 1.8, 0));
+      debris.push({ m, v, r: new THREE.Vector3((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12), life: 2.6 + Math.random() * 1.2, half: cell.geo.boundingSphere!.radius * 0.45 });
     }
     lose(b, false);
   };
