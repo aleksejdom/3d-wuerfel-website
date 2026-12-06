@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { buildDemoModel, type DemoModel } from './demo-model';
@@ -100,6 +101,13 @@ export function initViewer(el: HTMLElement) {
     tick = () => controls.update();
     el.addEventListener('ad3d:material', ((e: CustomEvent<string>) => model.setMaterial(e.detail)) as EventListener);
     el.addEventListener('ad3d:length', ((e: CustomEvent<number>) => model.setLength?.(e.detail)) as EventListener);
+    // AR: hand out the current configuration (material + length) as a binary glTF in real size (metres)
+    el.addEventListener('ad3d:export', ((e: CustomEvent<(buf: ArrayBuffer) => void>) => {
+      const clone = model.group.clone(true);
+      clone.rotation.set(0, 0, 0);
+      clone.updateMatrixWorld(true);
+      new GLTFExporter().parseAsync(clone, { binary: true, maxTextureSize: 1024 }).then((r) => e.detail(r as ArrayBuffer));
+    }) as EventListener);
   }
 
   if (mode === 'cube') {

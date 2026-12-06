@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SiteFooter from './SiteFooter.astro';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeEuro, Camera, ChevronDown, Clock, Heart, MessageCircle, MoveHorizontal, Rotate3d, Search, Send, ShieldCheck, Upload } from '@lucide/astro';
+import { Box, X, ArrowLeft, ArrowRight, ArrowUpRight, BadgeEuro, Camera, ChevronDown, Clock, Heart, MessageCircle, MoveHorizontal, Rotate3d, Search, Send, ShieldCheck, Upload } from '@lucide/astro';
 import { servicesFor, type Branch, type Content } from '../lib/content';
 import { OPTION_MATERIALS, SWATCH } from '../scripts/three/materials';
 
@@ -287,11 +287,7 @@ const jsonld = [
             <div class="phone">
               <span class="phone__notch"></span>
               {sec.ar.image ? <img src={sec.ar.image} alt="Möbel per AR im Wohnzimmer" loading="lazy" /> : <span class="phone__fill"></span>}
-              {sec.ar.model ? (
-                <a class="phone__btn glass" rel="ar" href={sec.ar.model}>Im eigenen Raum ansehen</a>
-              ) : (
-                <span class="phone__btn glass">Im eigenen Raum ansehen</span>
-              )}
+              <button type="button" class="phone__btn glass" data-ar-open><Box size={18} stroke-width={1.6} />Im eigenen Raum ansehen</button>
             </div>
           </div>
         </div>
@@ -510,6 +506,25 @@ const jsonld = [
     <span class="cubenav__count label" data-count>0/8</span>
   </nav>
 
+  <dialog class="ar-modal" data-ar-modal aria-labelledby="ar-title">
+    <div class="ar-modal__inner">
+      <button type="button" class="ar-modal__close" data-ar-close aria-label="Schließen"><X size={22} stroke-width={1.6} /></button>
+      <div class="ar-modal__stage" data-ar-stage></div>
+      <div class="ar-modal__side">
+        <p class="kicker">Augmented Reality</p>
+        <h3 class="ar-modal__title" id="ar-title">Ihr Möbel. In echter Größe.</h3>
+        <p class="ar-modal__config" data-ar-config></p>
+        <p class="ar-modal__status" data-ar-status role="status"></p>
+        <button type="button" class="btn btn--solid" data-ar-start hidden>Im Raum platzieren</button>
+        <div class="ar-modal__qr" data-ar-qr hidden>
+          <div class="qr"></div>
+          <p>Mit dem Smartphone scannen: Das Möbel öffnet sich in Ihrer Ausführung und lässt sich ohne App in den Raum stellen.</p>
+        </div>
+        <p class="ar-modal__hint">Funktioniert auf aktuellen iPhones (AR Quick Look) und Android-Smartphones (Chrome).</p>
+      </div>
+    </div>
+  </dialog>
+
   <div class="drag-cursor" data-drag-cursor aria-hidden="true"><span><MoveHorizontal size={18} stroke-width={1.6} />Ziehen</span></div>
   <div class="landing" data-landing aria-hidden="true"><span class="landing__cube"></span></div>
 
@@ -650,7 +665,23 @@ const jsonld = [
   .phone { position: relative; width: min(220px, 80%); aspect-ratio: 9 / 18.5; border-radius: 34px; border: 7px solid #1d1b1f; background: #1d1b1f; overflow: hidden; box-shadow: 0 20px 40px rgb(0 0 0 / .3); }
   .phone img, .phone__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 27px; background: linear-gradient(180deg, #e9e4db, #cdbfa9); }
   .phone__notch { position: absolute; z-index: 2; top: 8px; left: 50%; translate: -50% 0; width: 34%; height: 16px; border-radius: 999px; background: #1d1b1f; }
-  .phone__btn { position: absolute; z-index: 2; left: 10%; right: 10%; bottom: 7%; text-align: center; padding: 10px 8px; border-radius: 14px; font-size: 13px; line-height: 1.25; text-decoration: none; color: var(--ink); }
+  .phone__btn { position: absolute; z-index: 2; left: 8%; right: 8%; bottom: 7%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 8px; border-radius: 16px; font: 500 13px/1.25 var(--sans); color: var(--ink); cursor: pointer; transition: transform .3s var(--ease), background .3s; }
+  .phone__btn:hover { transform: translateY(-2px); background: color-mix(in oklab, var(--bg) 80%, transparent); }
+  .ar-modal { width: min(1080px, 94vw); max-height: 92vh; padding: 0; border: 0; border-radius: 32px; background: var(--bg); color: var(--ink); box-shadow: 0 40px 120px rgb(0 0 0 / .35); }
+  .ar-modal::backdrop { background: rgb(10 10 10 / .55); backdrop-filter: blur(6px); }
+  .ar-modal__inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); min-height: min(600px, 80vh); }
+  .ar-modal__stage { position: relative; background: var(--card); min-height: 360px; }
+  .ar-modal__stage :global(model-viewer) { width: 100%; height: 100%; min-height: 360px; --poster-color: transparent; }
+  .ar-modal__side { padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; gap: 16px; justify-content: center; align-items: flex-start; }
+  .ar-modal__title { font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.04em; line-height: 1; margin: 0; }
+  .ar-modal__config { margin: 0; font: 500 14px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .ar-modal__status { margin: 0; min-height: 1.4em; color: var(--muted); }
+  .ar-modal__qr { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; padding: 16px; border-radius: 20px; background: #fff; color: #111; }
+  .ar-modal__qr .qr :global(svg) { width: 132px; height: 132px; display: block; }
+  .ar-modal__qr p { margin: 0; font-size: 14px; }
+  .ar-modal__hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .ar-modal__close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  @media (max-width: 760px) { .ar-modal__inner { grid-template-columns: 1fr; } .ar-modal__stage { min-height: 46vh; } .ar-modal__qr { display: none !important; } }
 
   /* 06 bento */
   .bento { display: grid; grid-template-columns: 1.8fr 1fr 1fr; grid-auto-rows: minmax(230px, auto); gap: clamp(12px, 1.4vw, 22px); }
@@ -868,6 +899,7 @@ const jsonld = [
   import { SplitText } from 'gsap/SplitText';
   import { initViewers } from '../scripts/three/viewer';
   import { initHoverShaders } from '../scripts/three/hover-shader';
+  import { initAR } from '../scripts/ar';
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const main = document.querySelector<HTMLElement>('main')!;
@@ -900,6 +932,7 @@ const jsonld = [
 
   initViewers();
   initHoverShaders();
+  initAR();
 
   // 01 material: image variants (photos) or 3D material (fallback)
   document.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((btn) =>
