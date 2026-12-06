@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { Hand, RotateCcw } from '@lucide/astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
 
@@ -50,7 +51,7 @@ const data = {
         <h1 class="display">{content.site.claim}</h1>
         <p class="lead">{content.site.sub}</p>
         <p class="chip hero__hint" data-hint>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.5 1.5 0 0 1 2.5-1.6L9 14"/></svg>
+          <Hand size={18} stroke-width={1.6} />
           <span data-hint-text>Leuchtende Würfel greifen und ins Loch werfen</span>
         </p>
       </div>
@@ -60,7 +61,7 @@ const data = {
         <span data-sub></span>
       </div>
       <button type="button" class="recall chip" data-recall hidden>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <RotateCcw size={16} stroke-width={1.8} />
         <span>Alle Würfel zurückholen <span data-recall-count></span></span>
       </button>
       <div class="toast glass" data-toast role="status" aria-live="polite">

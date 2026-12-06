@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SiteFooter from './SiteFooter.astro';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeEuro, Camera, ChevronDown, Clock, Heart, MessageCircle, MoveHorizontal, Rotate3d, Search, Send, ShieldCheck, Upload } from '@lucide/astro';
 import { servicesFor, type Branch, type Content } from '../lib/content';
 import { OPTION_MATERIALS, SWATCH } from '../scripts/three/materials';
 
@@ -263,7 +264,7 @@ const jsonld = [
           <div class="ar__meta"><span class="kicker">Im Browser</span><span class="kicker">Ohne App</span></div>
           <div class="viewer viewer--soft" data-viewer data-mode="orbit" data-kind={arKind} data-material={opts[0]} id="ar-viewer">
             <span class="badge360 glass" aria-hidden="true">
-              <svg width="38" height="26" viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="19" cy="16" rx="16" ry="6"/><path d="M14 22l4 1.5-2.5 3"/></svg>
+              <Rotate3d size={30} stroke-width={1.6} />
               360°
             </span>
           </div>
@@ -320,7 +321,7 @@ const jsonld = [
         <article class="bento__card">
           <p class="kicker">Top-Ranking sichern</p>
           <div class="serp">
-            <span class="serp__q"><b aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></b>{web?.search ?? `${branch.name} in der Nähe`}</span>
+            <span class="serp__q"><b aria-hidden="true"><Search size={15} stroke-width={2.2} /></b>{web?.search ?? `${branch.name} in der Nähe`}</span>
             <span class="serp__hit"><small>{web?.domain ?? 'ihre-website.de'}</small><strong>{branch.name} – Maßgefertigt aus der Region</strong><em>★★★★★ 4,9 · 33 Bewertungen</em></span>
             <span class="serp__line"></span><span class="serp__line serp__line--s"></span>
           </div>
@@ -329,7 +330,7 @@ const jsonld = [
           <p class="kicker">Social Media Content</p>
           <div class="mini-phone">
             {web?.social ? <img src={web.social} alt="" loading="lazy" /> : <span class="phone__fill"></span>}
-            <span class="mini-phone__ui"><i>♥</i><i>💬</i><i>↗</i></span>
+            <span class="mini-phone__ui"><Heart size={14} /><MessageCircle size={14} /><Send size={14} /></span>
           </div>
         </article>
         <article class="bento__card bento__card--chart" data-chart>
@@ -353,10 +354,10 @@ const jsonld = [
           <div class="arrows">
             <span class="arrows__count" aria-live="polite"><b data-car-index>01</b> / {String(cards.length).padStart(2, '0')}</span>
             <button type="button" class="arrow" data-car="-1" aria-label="Vorherige Kamerafahrt">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+              <ArrowLeft size={22} stroke-width={1.6} />
             </button>
             <button type="button" class="arrow" data-car="1" aria-label="Nächste Kamerafahrt">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              <ArrowRight size={22} stroke-width={1.6} />
             </button>
           </div>
         )}
@@ -372,7 +373,7 @@ const jsonld = [
                     <path d="M60 240 C 20 200, 40 150, 120 140 S 260 110, 300 70 S 360 40, 380 60" />
                   </svg>
                 )}
-                {c.path && <span class="slide__cam" aria-hidden="true"><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h7l3-4h8l3 4h7v17H3z"/><circle cx="17" cy="15" r="5.5"/></svg></span>}
+                {c.path && <span class="slide__cam" aria-hidden="true"><Camera size={26} stroke-width={1.8} /></span>}
               </div>
               <figcaption>{c.title}</figcaption>
             </figure>
@@ -425,7 +426,7 @@ const jsonld = [
               <h3 class="stack__title">{s.cube}</h3>
               <p class="stack__head">{stackHead[i]}</p>
               <p class="stack__text">{s.kurz}</p>
-              <a class="stack__link" href={`#${s.slug}`}>Ansehen <span aria-hidden="true">↗</span></a>
+              <a class="stack__link" href={`#${s.slug}`}>Ansehen <ArrowUpRight size={18} stroke-width={1.8} /></a>
             </div>
             <div class="stack__media media">
               {thumbs[i] ? <img src={thumbs[i]} alt="" loading="lazy" /> : <span class="stack__fill" style={`background:${optSwatch[opts[i % opts.length]] ?? 'var(--card)'}`}></span>}
@@ -450,7 +451,7 @@ const jsonld = [
               <summary>
                 <span class="faq__num">{num(i)}</span>
                 <h3 class="faq__q">{f.q}</h3>
-                <svg class="faq__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                <ChevronDown class="faq__chev" size={20} stroke-width={1.8} />
               </summary>
               <div class="faq__a"><p>{f.a}</p></div>
             </details>
@@ -471,7 +472,7 @@ const jsonld = [
           <label class="drop" data-drop>
             <input type="file" name="datei" accept=".jpg,.jpeg,.png,.pdf,.skp,.dwg,.step,.stp,.zip" />
             <span class="drop__title">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+              <Upload size={22} stroke-width={1.8} />
               Skizze oder CAD-Datei hier ablegen
             </span>
             <span class="drop__sub" data-file>JPG, PNG, PDF, SKP, DWG, STEP oder ZIP</span>
@@ -490,9 +491,7 @@ const jsonld = [
         <div class="trust">
           {branch.cta.chips.map((c, i) => (
             <span class="chip chip--dark">
-              {i === 0 ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-               : i === 1 ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
-               : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>}
+              {i === 0 ? <Clock size={16} stroke-width={1.8} /> : i === 1 ? <BadgeEuro size={16} stroke-width={1.8} /> : <ShieldCheck size={16} stroke-width={1.8} />}
               {c}
             </span>
           ))}
@@ -511,7 +510,7 @@ const jsonld = [
     <span class="cubenav__count label" data-count>0/8</span>
   </nav>
 
-  <div class="drag-cursor" data-drag-cursor aria-hidden="true"><span>← Ziehen →</span></div>
+  <div class="drag-cursor" data-drag-cursor aria-hidden="true"><span><MoveHorizontal size={18} stroke-width={1.6} />Ziehen</span></div>
   <div class="landing" data-landing aria-hidden="true"><span class="landing__cube"></span></div>
 
   <SiteFooter content={content} branch={branch} />
@@ -638,7 +637,7 @@ const jsonld = [
   .ar__stage .h2 { max-width: none; font-size: clamp(40px, 5.6vw, 92px); }
   .ar__meta { display: flex; justify-content: space-between; padding-top: 8px; }
   .viewer--soft { border-radius: 26px; background: var(--bg); aspect-ratio: 16 / 9; }
-  .badge360 { position: absolute; right: 18px; top: 18px; display: grid; justify-items: center; padding: 12px 14px; border-radius: 18px; font: 600 15px/1 var(--head); color: var(--accent); pointer-events: none; }
+  .badge360 { position: absolute; right: 18px; top: 18px; display: grid; justify-items: center; gap: 4px; padding: 12px 14px; border-radius: 18px; font: 600 15px/1 var(--head); color: var(--accent); pointer-events: none; }
   .ar__side { display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 1.4vw, 22px); }
   .ar__config { padding: 22px; display: flex; flex-direction: column; gap: 22px; border-radius: 28px; }
   .ar__swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -711,6 +710,7 @@ const jsonld = [
   .drag-progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; border-radius: inherit; background: var(--accent); transform-origin: 0 0; }
   .drag-cursor { position: fixed; left: 0; top: 0; z-index: 80; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
     background: var(--ink); color: var(--bg); font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; scale: 0; transition: scale .35s var(--ease); }
+  .drag-cursor span { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .drag-cursor.is-on { scale: 1; }
   .drag-cursor.is-down { scale: .8; }
   .slide { margin: 0; scroll-snap-align: start; background: var(--accent); color: var(--accent-ink); border-radius: clamp(24px, 2.6vw, 38px); padding: 12px 12px 0; display: flex; flex-direction: column; }

@@ -14,8 +14,10 @@
   "dependencies": {
     "@astrojs/node": "^11.1.15",
     "@dimforge/rapier3d-compat": "^0.21.0",
+    "@lucide/astro": "^1.88.0",
     "astro": "^7.4.14",
     "gsap": "^3.15.1",
+    "lucide-static": "^1.88.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
