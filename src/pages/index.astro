@@ -5,6 +5,22 @@ import { SWATCH } from '../scripts/three/materials';
 
 const content = await getContent();
 const first = content.branches[0];
+const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${site}/#org`,
+    name: content.site.name, url: site, email: content.site.email,
+    description: content.site.sub,
+    slogan: content.site.claim,
+    areaServed: ['Deutschland', 'Österreich', 'Schweiz'],
+    knowsAbout: ['3D-Visualisierung', '3D-Konfigurator', 'Explosionsdarstellung', 'Augmented Reality', '3D-Animation', '3D-Websites', 'Fotomontage', 'Konzeptvisualisierung'],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog', name: 'Branchen',
+      itemListElement: content.branches.map((b, i) => ({ '@type': 'Offer', position: i + 1, url: `${site}/${b.slug}`, itemOffered: { '@type': 'Service', name: `3D für ${b.name}` } })),
+    },
+  },
+  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${site}/#web`, url: site, name: content.site.name, inLanguage: 'de-DE', publisher: { '@id': `${site}/#org` } },
+];
 const data = {
   services: content.services,
   branches: content.branches.map((b) => ({
@@ -12,7 +28,7 @@ const data = {
   })),
 };
 ---
-<Base title={`${content.site.name} – 3D für Ihre Branche`} branch={first}>
+<Base title={`${content.site.name} – 3D-Visualisierung, Konfiguratoren & AR für Ihre Branche`} branch={first} description={content.site.sub} canonical="/" jsonld={jsonld}>
   <header class="nav glass">
     <a class="nav__logo" href="/">{content.site.name}</a>
     <nav class="nav__links" aria-label="Hauptnavigation">

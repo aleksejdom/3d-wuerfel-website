@@ -2,8 +2,11 @@
 import '../styles/global.css';
 import type { Branch } from '../lib/content';
 
-interface Props { title: string; description?: string; branch?: Branch }
-const { title, description = '3D-Visualisierung, Konfiguratoren, Animationen und 3D-Websites für Ihre Branche.', branch } = Astro.props;
+interface Props { title: string; description?: string; branch?: Branch; canonical?: string; jsonld?: object[]; image?: string }
+const { title, description = '3D-Visualisierung, Konfiguratoren, Animationen und 3D-Websites für Ihre Branche.', branch, canonical, jsonld = [], image } = Astro.props;
+const site = Astro.site ?? new URL('https://digital-3d.de');
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, site).href;
+const ogImage = image ? new URL(image, site).href : undefined;
 const t = branch?.theme;
 const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink:${t.accentInk}` : undefined;
 ---
@@ -14,6 +17,18 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="DMW Agency" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
