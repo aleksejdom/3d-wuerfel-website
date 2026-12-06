@@ -33,6 +33,12 @@ const WALL_HOLE_Y = 2.3;
 const PLAIN_DESKTOP = 12;
 const PLAIN_MOBILE = 5;
 const GLOW = new THREE.Color('#ffb15a');
+// collision groups: (membership << 16) | filter
+const G_CUBE = (0x0001 << 16) | 0xfff7;   // cubes ignore the ball-only cover over the hole
+const G_BALL = (0x0002 << 16) | 0xffff;
+const G_COVER = (0x0008 << 16) | 0x0002;  // invisible lid on the hole: only the ball collides
+const G_VIEW = (0x0010 << 16) | 0x0003;   // walls along the visible area: cubes and ball
+const G_CEIL = (0x0010 << 16) | 0x0002;   // ceiling: ball only (cubes fall in from above)
 const RIM = new THREE.Color('#f29a45');
 
 interface Body {
@@ -42,6 +48,7 @@ interface Body {
   glow?: THREE.MeshBasicMaterial;
   blob: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   ball?: boolean;
+  col: RAPIER.Collider;
   lost?: boolean;
 }
 
@@ -101,6 +108,9 @@ export async function createCubeScene(opts: SceneOptions) {
   const camera = new THREE.PerspectiveCamera(mobile ? 42 : 34, 1, 0.1, 100);
   if (mobile) { camera.position.set(0, 5.4, 11.5); camera.lookAt(0, 1.5, -1.4); }
   else { camera.position.set(-3.2, 9.6, 12.2); camera.lookAt(-3.2, 0, -0.4); }
+  camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
 
   // soft, warm studio light like the reference: big soft key from the back left
   scene.add(new THREE.HemisphereLight('#fffaf2', '#d8cfc2', 0.55));
@@ -212,6 +222,40 @@ export async function createCubeScene(opts: SceneOptions) {
     fixed(-2.7, 3, 0, 0.2, 6, 8); fixed(2.7, 3, 0, 0.2, 6, 8); fixed(0, 3, 3.2, 6, 6, 0.2);
   }
 
+  // ball-only lid over the floor hole
+  if (!mobile) {
+    const lid = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0, -0.05, 0));
+    world.createCollider(RAPIER.ColliderDesc.cuboid(HOLE / 2 + 0.05, 0.05, HOLE / 2 + 0.05).setCollisionGroups(G_COVER), lid);
+  }
+  // invisible walls along the visible part of the floor (rebuilt on resize) – nothing leaves the viewport
+  let viewWalls: RAPIER.RigidBody[] = [];
+  const buildViewWalls = () => {
+    if (mobile) return;
+    viewWalls.forEach((w) => world.removeRigidBody(w));
+    viewWalls = [];
+    const rc = new THREE.Raycaster();
+    const at = (x: number, y: number, h: number) => {
+      rc.setFromCamera(new THREE.Vector2(x, y), camera);
+      const out = new THREE.Vector3();
+      rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -h), out);
+      return out;
+    };
+    // bottom edge on the floor, top edge at ball height (raised objects appear higher on screen)
+    const bl = at(-0.97, -0.95, 0), br = at(0.97, -0.95, 0), tl = at(-0.97, 0.9, 1.6), tr = at(0.97, 0.9, 1.6);
+    const wall = (a: THREE.Vector3, b: THREE.Vector3) => {
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      const len = Math.hypot(b.x - a.x, b.z - a.z);
+      const rb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(mid.x, 3, mid.z)
+        .setRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(b.z - a.z, b.x - a.x))));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(len / 2 + 0.5, 3.5, 0.25).setCollisionGroups(G_VIEW).setFriction(0.3), rb);
+      viewWalls.push(rb);
+    };
+    wall(bl, br); wall(br, tr); wall(tr, tl); wall(tl, bl);
+    const ceil = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0, 4.2, 0));
+    world.createCollider(RAPIER.ColliderDesc.cuboid(30, 0.2, 30).setCollisionGroups(G_CEIL), ceil);
+    viewWalls.push(ceil);
+  };
+
   // ---------- cubes ----------
   const bodies: Body[] = [];
   const cubeGeo = new RoundedBoxGeometry(S, S, S, 3, 0.035);
@@ -229,9 +273,15 @@ export async function createCubeScene(opts: SceneOptions) {
 
   const spawnPos = (i: number) => {
     if (mobile) return new THREE.Vector3((Math.random() - 0.5) * 4, 2 + i * 0.6, -1.4 + Math.random() * 3.6);
-    let p: THREE.Vector3;
-    do { p = new THREE.Vector3(-4 + Math.random() * 10.5, 2.5 + i * 0.45, -3.6 + Math.random() * 7.4); }
-    while (Math.abs(p.x) < 1.6 && Math.abs(p.z) < 1.6);
+    // a random point in the visible part of the floor (right of the headline), away from the hole
+    const rc = new THREE.Raycaster();
+    const p = new THREE.Vector3();
+    for (let n = 0; n < 30; n++) {
+      rc.setFromCamera(new THREE.Vector2(-0.05 + Math.random() * 0.88, -0.75 + Math.random() * 1.3), camera);
+      rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p);
+      if (Math.abs(p.x) > 1.4 || Math.abs(p.z) > 1.4) break;
+    }
+    p.y = 2.5 + i * 0.45;
     return p;
   };
 
@@ -253,8 +303,8 @@ export async function createCubeScene(opts: SceneOptions) {
         .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3)))
         .setLinearDamping(0.45).setAngularDamping(1.4).setCcdEnabled(true),
     );
-    world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(1).setRestitution(0.01).setDensity(3.5), rb);
-    const b: Body = { mesh, rb, service, blob: addBlob(S * 2.1) };
+    const col = world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(1).setRestitution(0.01).setDensity(3.5).setCollisionGroups(G_CUBE), rb);
+    const b: Body = { mesh, rb, col, service, blob: addBlob(S * 2.1) };
     if (service) {
       const glow = new THREE.MeshBasicMaterial({ color: GLOW.clone().multiplyScalar(3.2), toneMapped: false });
       mesh.add(new THREE.Mesh(frameGeo, glow));
@@ -312,6 +362,7 @@ export async function createCubeScene(opts: SceneOptions) {
   };
   const grabPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.2);
   let hoverY = 1.2;
+  let snapTo: Body | null = null;
   // landing marker shown on top of the cube the grabbed one will snap onto
   const marker = new THREE.Mesh(
     (() => {
@@ -404,6 +455,7 @@ export async function createCubeScene(opts: SceneOptions) {
     } else {
       grabbed = b;
       b.rb.wakeUp();
+      b.col.setSensor(true); // carried cubes pass through others instead of knocking piles over
       hoverY = Math.max(b.mesh.position.y, 1.2);
       grabPlane.constant = -hoverY;
       raycaster.ray.intersectPlane(grabPlane, pointer);
@@ -455,8 +507,20 @@ export async function createCubeScene(opts: SceneOptions) {
       aim.power = 0;
     }
     if (grabbed) {
+      grabbed.col.setSensor(false);
       // a calm release sets the cube down gently, so it can be stacked
-      if (marker.visible || performance.now() - lastMove > 90) {
+      if (snapTo && marker.visible) {
+        // place it precisely on top of the pile, aligned with the cube below
+        const sp = snapTo.mesh.position;
+        const yaw = new THREE.Euler().setFromQuaternion(snapTo.mesh.quaternion, 'YXZ').y;
+        grabbed.rb.setTranslation({ x: sp.x, y: sp.y + S + 0.03, z: sp.z }, true);
+        grabbed.rb.setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), true);
+        grabbed.rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+        // the cube below gets settled too, so the tower does not wobble
+        snapTo.rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        snapTo.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      } else if (performance.now() - lastMove > 90) {
         grabbed.rb.setLinvel({ x: 0, y: -0.5, z: 0 }, true);
         grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
       } else {
@@ -466,6 +530,7 @@ export async function createCubeScene(opts: SceneOptions) {
         if (sp > max) grabbed.rb.setLinvel({ x: (v.x / sp) * max, y: (v.y / sp) * max, z: (v.z / sp) * max }, true);
       }
       grabbed = null;
+      snapTo = null;
       marker.visible = false;
       el.style.cursor = 'grab';
       if (!hovered) showLabel(null);
@@ -481,10 +546,10 @@ export async function createCubeScene(opts: SceneOptions) {
   const spawnBall = () => {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 28), new THREE.MeshPhysicalMaterial({ color: opts.accent, roughness: 0.22, clearcoat: 1 }));
     mesh.castShadow = true;
-    const rb = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, -1.2, 0).setCcdEnabled(true).setLinearDamping(0.05));
-    world.createCollider(RAPIER.ColliderDesc.ball(0.42).setDensity(7).setRestitution(0.35).setFriction(0.6), rb);
-    rb.setLinvel({ x: -1.2, y: 9.5, z: 1.4 }, true);
-    ball = { mesh, rb, ball: true, blob: addBlob(1.4) };
+    const rb = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 0.6, 0).setCcdEnabled(true).setLinearDamping(0.05));
+    const col = world.createCollider(RAPIER.ColliderDesc.ball(0.42).setDensity(7).setRestitution(0.35).setFriction(0.6).setCollisionGroups(G_BALL), rb);
+    rb.setLinvel({ x: -1.2, y: 7, z: 1.4 }, true);
+    ball = { mesh, rb, col, ball: true, blob: addBlob(1.4) };
     mesh.userData.body = ball;
     scene.add(mesh);
     bodies.push(ball);
@@ -609,13 +674,42 @@ export async function createCubeScene(opts: SceneOptions) {
     const time = clock.elapsedTime;
 
     if (grabbed) {
-      // hover the cube above whatever lies under the pointer and keep it upright
-      const { best, top } = findSupport(pointer.x, pointer.z, grabbed);
-      hoverY += (Math.max(top + S / 2 + 0.2, 1.2) - hoverY) * 0.18;
+      // 1) whatever cube the cursor points at (as seen on screen) wins – its pile becomes the target
+      const others = bodies.filter((b) => b !== grabbed && !b.lost && !b.ball).map((b) => b.mesh);
+      const rayHit = raycaster.intersectObjects(others, false)[0];
+      let support: Body | null = null;
+      if (rayHit) support = (rayHit.object.userData.body as Body);
+      // 2) otherwise keep a support we already snapped to until the pointer clearly leaves it
+      else if (snapTo && Math.hypot(snapTo.mesh.position.x - pointer.x, snapTo.mesh.position.z - pointer.z) < S * 1.8) support = snapTo;
+      // 3) otherwise anything close to the pointer on the floor
+      else support = findSupport(pointer.x, pointer.z, grabbed).best;
+      // climb to the top cube of that pile
+      if (support) {
+        let climbed = true;
+        while (climbed) {
+          climbed = false;
+          for (const b of bodies) {
+            if (b === grabbed || b === support || b.lost || b.ball) continue;
+            const d = Math.hypot(b.mesh.position.x - support.mesh.position.x, b.mesh.position.z - support.mesh.position.z);
+            if (d < S * 0.7 && b.mesh.position.y > support.mesh.position.y + S * 0.5) { support = b; climbed = true; }
+          }
+        }
+      }
+      const snap = !!support && (rayHit !== undefined || Math.hypot(support.mesh.position.x - pointer.x, support.mesh.position.z - pointer.z) < S * 1.2);
+      snapTo = snap ? support : null;
+      const top = support ? support.mesh.position.y + S / 2 : 0;
+      // carry height: above the highest cube nearby, so the cube never scrapes over a pile
+      let nearTop = 0;
+      for (const b of bodies) {
+        if (b === grabbed || b.lost || b.ball) continue;
+        if (Math.hypot(b.mesh.position.x - target.x, b.mesh.position.z - target.z) < S * 1.8) nearTop = Math.max(nearTop, b.mesh.position.y + S / 2);
+      }
+      hoverY += (Math.max(top, nearTop) + S / 2 + 0.12 - hoverY) * 0.25;
+      hoverY = Math.max(hoverY, 1.2);
       target.set(pointer.x, hoverY, pointer.z);
-      const snap = best && Math.hypot(best.mesh.position.x - pointer.x, best.mesh.position.z - pointer.z) < S * 0.75;
+      const best = snapTo;
       if (snap && best) {
-        // magnet: centre over the top cube of the pile
+        // magnet: centre exactly over the top cube of the pile
         target.x = best.mesh.position.x;
         target.z = best.mesh.position.z;
         marker.visible = true;
@@ -676,7 +770,7 @@ export async function createCubeScene(opts: SceneOptions) {
       b.blob.material.opacity = Math.max(0, 1 - hgt * 0.6);
       if (fellIn(p)) {
         if (b.service) hit(b);
-        else if (b.ball) { b.rb.setTranslation({ x: 0, y: -1, z: 0 }, true); b.rb.setLinvel({ x: -1, y: 9, z: 1.5 }, true); }
+        else if (b.ball) { b.rb.setTranslation({ x: 0, y: 1, z: 0 }, true); b.rb.setLinvel({ x: -1, y: 5, z: 1.5 }, true); }
         else lose(b);
         if (inFlight?.body === b) inFlight = null;
       }
@@ -704,6 +798,8 @@ export async function createCubeScene(opts: SceneOptions) {
     bloom.resolution.set(w / 2, h / 2);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    buildViewWalls();
   };
   new ResizeObserver(resize).observe(container);
   resize();
@@ -713,6 +809,18 @@ export async function createCubeScene(opts: SceneOptions) {
     else if (!entry.isIntersecting) running = false;
   }).observe(container);
   loop();
+
+  // test hook (only with ?debug): screen positions of all cubes
+  if (location.search.includes('debug')) {
+    (window as unknown as { __ad3d: unknown }).__ad3d = {
+      state: () => ({ hoverY, snapY: snapTo?.mesh.position.y ?? null, grabbedY: grabbed?.mesh.position.y ?? null, hit: raycaster.intersectObjects(bodies.filter((b) => b !== grabbed && !b.lost && !b.ball).map((b) => b.mesh), false).map((h) => +h.object.position.y.toFixed(2)) }),
+      cubes: () => bodies.filter((b) => !b.lost).map((b) => {
+        const v = b.mesh.position.clone().project(camera);
+        const r = renderer.domElement.getBoundingClientRect();
+        return { service: !!b.service, ball: !!b.ball, y: +b.mesh.position.y.toFixed(2), sx: r.left + (v.x * 0.5 + 0.5) * r.width, sy: r.top + (-v.y * 0.5 + 0.5) * r.height };
+      }),
+    };
+  }
 
   return {
     mode: mobile ? 'mobile' as const : 'desktop' as const,
