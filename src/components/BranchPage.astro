@@ -98,24 +98,49 @@ const jsonld = [
   </header>
 
   <main data-target={target}>
-    <section class={`intro wrap ${hero.image ? 'intro--media' : ''}`}>
-      <div class="intro__copy">
-      <p class="kicker">{hero.kicker}</p>
-      <h1 class="display intro__title" data-split="hero">{hero.headline}</h1>
-      <p class="lead intro__lead">{hero.lead}</p>
-      <div class="intro__actions">
-        <a class="btn btn--solid" href="#kontakt">Testrendering anfragen</a>
-        <a class="btn" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen ↓</a>
-      </div>
-      </div>
-      {hero.image && (
-        <figure class="intro__media media" data-fx>
-          <img src={hero.image} alt={hero.imageLabel ?? ''} />
-          {hero.imageLabel && <figcaption class="pill glass">{hero.imageLabel}</figcaption>}
-        </figure>
-      )}
-      {hero.proof && <ul class="intro__proof">{hero.proof.map((p) => <li>{p}</li>)}</ul>}
-    </section>
+    {hero.image ? (
+      <>
+        <section class="xhero" data-xhero aria-label={hero.kicker}>
+          <figure class="xhero__media" data-xhero-media>
+            <img src={hero.image} alt={hero.imageLabel ?? ''} fetchpriority="high" data-xhero-img />
+            <span class="xhero__shade" aria-hidden="true"></span>
+            <div class="xhero__copy" data-xhero-copy>
+              <p class="kicker xhero__kicker">{hero.kicker}</p>
+              <h1 class="xhero__title" data-split="hero">{hero.headline}</h1>
+            </div>
+            {hero.imageLabel && <figcaption class="pill glass xhero__label">{hero.imageLabel}</figcaption>}
+            <a class="xhero__scroll" href="#einstieg" aria-label="Weiter scrollen"><span></span></a>
+          </figure>
+        </section>
+        <section class="xintro wrap" id="einstieg">
+          <div class="xintro__meta">
+            <p class="kicker kicker--muted">Warum 3D</p>
+            <p class="xintro__statement">{hero.statement ?? hero.headline}</p>
+          </div>
+          <div class="xintro__body">
+            <p class="xintro__big" data-split>{hero.lead}</p>
+            <div class="intro__actions">
+              <a class="btn btn--solid" href="#kontakt">Testrendering anfragen</a>
+              <a class="btn" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen ↓</a>
+            </div>
+            {hero.proof && <ul class="intro__proof">{hero.proof.map((p) => <li>{p}</li>)}</ul>}
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="intro wrap">
+        <div class="intro__copy">
+          <p class="kicker">{hero.kicker}</p>
+          <h1 class="display intro__title" data-split="hero">{hero.headline}</h1>
+          <p class="lead intro__lead">{hero.lead}</p>
+          <div class="intro__actions">
+            <a class="btn btn--solid" href="#kontakt">Testrendering anfragen</a>
+            <a class="btn" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen ↓</a>
+          </div>
+        </div>
+        {hero.proof && <ul class="intro__proof">{hero.proof.map((p) => <li>{p}</li>)}</ul>}
+      </section>
+    )}
 
     <!-- 01 Material / Konfigurator -->
     <section class="sec wrap" id={services[0].slug} data-service={0}>
@@ -506,6 +531,24 @@ const jsonld = [
   .kicker { margin: 0; font: 500 clamp(13px, 1.1vw, 16px)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
   .kicker--muted { color: var(--muted); }
   .intro { padding: clamp(130px, 13vw, 170px) 0 40px; display: grid; gap: clamp(28px, 4vw, 64px); align-items: center; }
+  /* header: fullscreen picture that narrows while scrolling */
+  .xhero { position: relative; height: 100svh; min-height: 620px; }
+  .xhero__media { position: absolute; inset: 0; margin: 0; overflow: hidden; background: #2a2320; will-change: clip-path; }
+  .xhero__media img { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; object-fit: cover; }
+  .xhero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 16 12 / .55) 0%, rgb(20 16 12 / .18) 42%, transparent 62%, rgb(20 16 12 / .25) 100%); pointer-events: none; }
+  .xhero__copy { position: absolute; left: 0; right: 0; top: clamp(110px, 16vh, 170px); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding: 0 24px; color: #fff; }
+  .xhero__kicker { opacity: .85; }
+  .xhero__title { margin: 0; font-size: clamp(42px, 6.2vw, 104px); letter-spacing: -0.05em; line-height: .95; max-width: 16ch; text-wrap: balance; text-shadow: 0 2px 40px rgb(0 0 0 / .25); }
+  .xhero__label { position: absolute; right: 24px; bottom: 24px; z-index: 2; font-size: 14px; color: #fff; background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .3); }
+  .xhero__scroll { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; z-index: 2; width: 28px; height: 46px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .7); }
+  .xhero__scroll span { position: absolute; left: 50%; top: 9px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: wheel 1.8s ease-in-out infinite; }
+  @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
+  .xintro { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 5vw, 90px); padding: clamp(60px, 7vw, 110px) 0 20px; align-items: start; }
+  .xintro__meta { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 110px; }
+  .xintro__statement { margin: 0; font: 600 clamp(18px, 1.5vw, 22px)/1.25 var(--head); letter-spacing: -0.02em; max-width: 24ch; }
+  .xintro__body { display: flex; flex-direction: column; gap: 34px; align-items: flex-start; }
+  .xintro__big { margin: 0; font: 500 clamp(30px, 3.6vw, 60px)/1.08 var(--head); letter-spacing: -0.035em; text-wrap: pretty; }
+  .xintro .intro__proof { grid-column: auto; }
   .intro--media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
   .intro__copy { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
   .intro--media .intro__title { font-size: clamp(44px, 6vw, 100px); }
@@ -777,7 +820,9 @@ const jsonld = [
     .ar__side { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   }
   @media (max-width: 900px) {
-    .sec--two, .sticky, .split, .intro--media { grid-template-columns: 1fr; }
+    .sec--two, .sticky, .split, .intro--media, .xintro { grid-template-columns: 1fr; }
+    .xintro__meta { position: static; }
+    .xhero__label { display: none; }
     .intro__media { aspect-ratio: 4 / 3; }
     .sec--tall { height: 210vh; }
     .sticky { align-content: center; gap: 10px; padding-top: 60px; }
@@ -1053,7 +1098,7 @@ const jsonld = [
   });
 
   // hero: everything except the headline fades in right away, just after the words
-  gsap.from('.intro__copy > :not([data-split]), .intro__proof', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.5 });
+  gsap.from('.intro__copy > :not([data-split]), .intro > .intro__proof, .xhero__kicker, .xhero__label', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.5 });
   gsap.from('.intro__media', { y: 40, opacity: 0, scale: 0.97, duration: 1.2, ease: 'power3.out', delay: 0.3 });
 
   // ---------- scroll-triggered animations ----------
@@ -1146,6 +1191,20 @@ const jsonld = [
 
     gsap.from('.faq__item', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, scrollTrigger: once('.faq__list') });
     gsap.from('.faq__head .lead, .faq__note, .faq__head .kicker', { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, scrollTrigger: once('.faq__head') });
+
+    // header: the picture narrows, gets round corners and gives way to the big text below
+    const xh = document.querySelector<HTMLElement>('[data-xhero]');
+    if (xh) {
+      const media = xh.querySelector<HTMLElement>('[data-xhero-media]')!;
+      const side = () => Math.max(16, (innerWidth - 1320) / 2, innerWidth * 0.06);
+      gsap.fromTo(media,
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+        { clipPath: () => `inset(${innerHeight * 0.06}px ${side()}px ${innerHeight * 0.22}px ${side()}px round 36px)`, ease: 'none',
+          scrollTrigger: { trigger: xh, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+      gsap.to(xh.querySelector('[data-xhero-img]'), { yPercent: 6, scale: 1.08, ease: 'none', scrollTrigger: { trigger: xh, start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to(xh.querySelector('[data-xhero-copy]'), { y: () => innerHeight * 0.12, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: xh, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+      gsap.to(xh.querySelectorAll('.xhero__label, .xhero__scroll'), { opacity: 0, ease: 'none', scrollTrigger: { trigger: xh, start: 'top top', end: '30% top', scrub: true } });
+    }
 
     // CTA: cube drops in, form parts follow
     gsap.from('.cta__cube', { y: -80, scale: 0.6, opacity: 0, duration: 1.4, ease: 'elastic.out(1, 0.6)', scrollTrigger: once('.cta', 'top 75%') });
