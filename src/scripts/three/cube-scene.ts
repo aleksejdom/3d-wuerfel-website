@@ -9,7 +9,6 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeMaterial } from './materials';
-import { createHand } from './hand';
 
 export interface SceneService { slug: string; cube: string; kurz: string }
 export interface SceneOptions {
@@ -33,7 +32,8 @@ const WALL_HOLE = 1.15;
 const WALL_HOLE_Y = 2.3;
 const PLAIN_DESKTOP = 12;
 const PLAIN_MOBILE = 5;
-const GLOW = new THREE.Color('#ffc98a');
+const GLOW = new THREE.Color('#ffb15a');
+const RIM = new THREE.Color('#f29a45');
 
 interface Body {
   mesh: THREE.Mesh;
@@ -165,7 +165,7 @@ export async function createCubeScene(opts: SceneOptions) {
     const shaft = new THREE.Mesh(new THREE.BoxGeometry(HOLE, 4, HOLE), new THREE.MeshStandardMaterial({ color: '#2a2118', roughness: 1, side: THREE.BackSide }));
     shaft.position.y = -2.001;
     scene.add(shaft);
-    const rim = rimFrame(HOLE, 0.05);
+    const rim = rimFrame(HOLE, 0.06);
     rim.rotation.x = -Math.PI / 2;
     rim.position.y = 0.004;
     scene.add(rim);
@@ -268,9 +268,6 @@ export async function createCubeScene(opts: SceneOptions) {
   opts.services.forEach((s, i) => addCube(i, s));
   for (let i = 0; i < (mobile ? PLAIN_MOBILE : PLAIN_DESKTOP); i++) addCube(i + opts.services.length);
 
-  // ---------- hand (desktop) ----------
-  const hand = mobile ? null : createHand();
-  if (hand) scene.add(hand.object);
 
   // ---------- interaction ----------
   const raycaster = new THREE.Raycaster();
@@ -283,6 +280,8 @@ export async function createCubeScene(opts: SceneOptions) {
   let selected: Body | null = null;
   let aimStart: { x: number; y: number } | null = null;
   let aim = { dx: 0, dy: 0, power: 0 };
+  const aimFrom = new THREE.Vector3();
+  const aimDir = new THREE.Vector3();
   let inFlight: { body: Body; at: number } | null = null;
   let misses = 0;
   let locked = false;
@@ -326,6 +325,7 @@ export async function createCubeScene(opts: SceneOptions) {
   }
   const launchVelocity = () => {
     const p = aim.power;
+    if (!mobile) return new THREE.Vector3(aimDir.x * (4 + p * 15), 1.5 + p * 3, aimDir.z * (4 + p * 15));
     return new THREE.Vector3(THREE.MathUtils.clamp(-aim.dx / 90, -4, 4), 3.4 + p * 3.2, -(4 + p * 10));
   };
   const updateArrow = () => {
@@ -364,7 +364,7 @@ export async function createCubeScene(opts: SceneOptions) {
 
   const el = renderer.domElement;
   el.style.touchAction = 'none';
-  if (!mobile) el.style.cursor = 'none';
+
 
   el.addEventListener('pointerdown', (e) => {
     if (locked) return;
@@ -372,9 +372,10 @@ export async function createCubeScene(opts: SceneOptions) {
     const b = pick();
     if (!b) { selected = null; showLabel(null); return; }
     el.setPointerCapture(e.pointerId);
-    if (mobile) {
+    if (mobile || b.ball) {
       selected = b;
       aimStart = { x: e.clientX, y: e.clientY };
+      raycaster.ray.intersectPlane(floorPlane, aimFrom);
       aim = { dx: 0, dy: 0, power: 0 };
       b.rb.wakeUp();
       gsap.to(b.mesh.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.2 });
@@ -384,35 +385,41 @@ export async function createCubeScene(opts: SceneOptions) {
       b.rb.wakeUp();
       raycaster.ray.intersectPlane(floorPlane, pointer);
       showLabel(b);
-      hand?.grab(true);
+      el.style.cursor = 'grabbing';
     }
   });
 
   el.addEventListener('pointermove', (e) => {
     setNdc(e);
     lastMove = performance.now();
-    if (mobile) {
-      if (aimStart && selected) {
-        aim.dx = e.clientX - aimStart.x;
-        aim.dy = e.clientY - aimStart.y;
-        aim.power = THREE.MathUtils.clamp(aim.dy / 180, 0, 1);
+    if (aimStart && selected) {
+      aim.dx = e.clientX - aimStart.x;
+      aim.dy = e.clientY - aimStart.y;
+      if (mobile) aim.power = THREE.MathUtils.clamp(aim.dy / 180, 0, 1);
+      else {
+        // slingshot: pull back on the floor, the ball flies the opposite way
+        raycaster.ray.intersectPlane(floorPlane, pointer);
+        aimDir.subVectors(aimFrom, pointer).setY(0);
+        aim.power = THREE.MathUtils.clamp(aimDir.length() / 3.5, 0, 1);
+        aimDir.normalize();
       }
       return;
     }
+    if (mobile) return;
     raycaster.ray.intersectPlane(floorPlane, pointer);
     if (grabbed) return;
     const b = pick();
-    if (b !== hovered) { hovered = b; showLabel(b); }
+    if (b !== hovered) { hovered = b; showLabel(b); el.style.cursor = b ? 'grab' : 'default'; }
   });
 
   const release = () => {
-    if (mobile && selected && aimStart) {
+    if (selected && aimStart) {
       gsap.to(selected.mesh.scale, { x: 1, y: 1, z: 1, duration: 0.2 });
       if (aim.power > 0.08) {
         const v = launchVelocity();
         selected.rb.setLinvel({ x: v.x, y: v.y, z: v.z }, true);
         selected.rb.setAngvel({ x: -3 - aim.power * 4, y: (Math.random() - 0.5) * 2, z: 0 }, true);
-        inFlight = { body: selected, at: performance.now() };
+        if (mobile) inFlight = { body: selected, at: performance.now() };
         selected = null;
         showLabel(null);
       }
@@ -426,13 +433,13 @@ export async function createCubeScene(opts: SceneOptions) {
         grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
       }
       grabbed = null;
-      hand?.grab(false);
+      el.style.cursor = 'grab';
       if (!hovered) showLabel(null);
     }
   };
   el.addEventListener('pointerup', release);
   el.addEventListener('pointercancel', release);
-  el.addEventListener('pointerleave', () => { if (!grabbed) { hovered = null; showLabel(null); hand?.hide(); } });
+  el.addEventListener('pointerleave', () => { if (!grabbed && !aimStart) { hovered = null; showLabel(null); } });
 
   // ---------- easter egg: 3 cubes stacked → ball ----------
   let ball: Body | null = null;
@@ -448,7 +455,7 @@ export async function createCubeScene(opts: SceneOptions) {
     scene.add(mesh);
     bodies.push(ball);
     gsap.fromTo(holeLight, { intensity: 12 }, { intensity: 2.2, duration: 1.2 });
-    toast('Turm erkannt! Werfen Sie den Ball auf Ihre Würfel.', 3600);
+    toast('Turm erkannt! Ball anklicken, zurückziehen und loslassen.', 4200);
   };
   const checkStack = (dt: number) => {
     if (mobile || ball) return;
@@ -485,7 +492,6 @@ export async function createCubeScene(opts: SceneOptions) {
     if (locked || !b.service) return;
     locked = true;
     showLabel(null);
-    hand?.hide();
     const look = holeCenter.clone();
     gsap.to(holeLight, { intensity: 14, duration: 0.5 });
     gsap.timeline({ onComplete: () => opts.onHit(b.service!.slug) }).to(camera.position, {
@@ -495,13 +501,13 @@ export async function createCubeScene(opts: SceneOptions) {
     });
   };
   // plain cubes thrown into the hole are gone until "Alle Würfel zurückholen"
-  const lose = (b: Body) => {
+  const lose = (b: Body, flash = true) => {
     b.lost = true;
     b.rb.setEnabled(false);
     b.mesh.visible = false;
     b.blob.visible = false;
     if (hovered === b) hovered = null;
-    gsap.fromTo(holeLight, { intensity: 6 }, { intensity: mobile ? 1.6 : 2.2, duration: 0.6 });
+    if (flash) gsap.fromTo(holeLight, { intensity: 6 }, { intensity: mobile ? 1.6 : 2.2, duration: 0.6 });
     opts.onLostChange?.(bodies.filter((x) => x.lost).length);
   };
   const recall = () => {
@@ -517,6 +523,45 @@ export async function createCubeScene(opts: SceneOptions) {
     opts.onLostChange?.(0);
   };
   const fellIn = (p: { x: number; y: number; z: number }) => (!mobile && p.y < -0.7) || (mobile && p.z < WALL_Z - 0.7);
+
+  // ---------- ball hits: plain cubes explode ----------
+  const shardGeo = new RoundedBoxGeometry(S / 3, S / 3, S / 3, 2, 0.015);
+  const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number }[] = [];
+  const explode = (b: Body) => {
+    const c = b.mesh.position.clone();
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+      if (Math.random() < 0.3) continue;
+      const m = new THREE.Mesh(shardGeo, b.mesh.material as THREE.Material);
+      m.castShadow = true;
+      m.position.set(c.x + x * S / 3, c.y + y * S / 3, c.z + z * S / 3);
+      m.quaternion.copy(b.mesh.quaternion);
+      scene.add(m);
+      const v = new THREE.Vector3(x, y + 1.2, z).normalize().multiplyScalar(3 + Math.random() * 4);
+      debris.push({ m, v, r: new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8), life: 1.6 + Math.random() * 0.6 });
+    }
+    lose(b, false);
+  };
+  const updateDebris = (dt: number) => {
+    for (let i = debris.length - 1; i >= 0; i--) {
+      const d = debris[i];
+      d.life -= dt;
+      d.v.y -= 9.81 * dt;
+      d.m.position.addScaledVector(d.v, dt);
+      if (d.m.position.y < S / 6) { d.m.position.y = S / 6; d.v.y *= -0.3; d.v.x *= 0.7; d.v.z *= 0.7; d.r.multiplyScalar(0.7); }
+      d.m.rotation.x += d.r.x * dt; d.m.rotation.y += d.r.y * dt; d.m.rotation.z += d.r.z * dt;
+      if (d.life < 0.4) d.m.scale.setScalar(Math.max(0.001, d.life / 0.4));
+      if (d.life <= 0) { scene.remove(d.m); debris.splice(i, 1); }
+    }
+  };
+  const checkBallHits = () => {
+    if (!ball || ball.lost) return;
+    const v = ball.rb.linvel();
+    if (Math.hypot(v.x, v.y, v.z) < 3.5) return;
+    for (const b of bodies) {
+      if (b === ball || b.lost || b.service) continue;
+      if (b.mesh.position.distanceTo(ball.mesh.position) < 0.42 + S * 0.62) explode(b);
+    }
+  };
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
@@ -542,10 +587,6 @@ export async function createCubeScene(opts: SceneOptions) {
       tmpQ.slerp(yawQ, 0.2);
       grabbed.rb.setRotation(tmpQ, true);
       grabbed.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      hand?.moveTo(grabbed.mesh.position.clone().add(new THREE.Vector3(0, S / 2 - 0.05, 0)));
-    } else if (hand) {
-      const top = hovered ? hovered.mesh.position.y + S / 2 : 0;
-      hand.moveTo(new THREE.Vector3(pointer.x, top + 0.15, pointer.z));
     }
 
     if (mobile && inFlight) {
@@ -597,14 +638,15 @@ export async function createCubeScene(opts: SceneOptions) {
       if (b.glow) {
         const d = b.mesh.position.distanceTo(holeCenter);
         const pulse = 0.85 + Math.sin(time * 2.6 + i) * 0.15;
-        b.glow.color.copy(GLOW).multiplyScalar((2.2 + THREE.MathUtils.clamp(3 - d * 0.6, 0, 2.5)) * pulse);
+        b.glow.color.copy(GLOW).multiplyScalar((1.9 + THREE.MathUtils.clamp(2.4 - d * 0.5, 0, 1.8)) * pulse);
       }
     }
-    rimMat.color.copy(GLOW).multiplyScalar(2.6 + Math.sin(time * 2.2) * 0.6);
+    rimMat.color.copy(RIM).multiplyScalar(1.7 + Math.sin(time * 2.2) * 0.35);
     checkStack(dt);
     updateArrow();
     placeLabel();
-    hand?.update(dt, time);
+    updateDebris(dt);
+    checkBallHits();
     composer.render();
     requestAnimationFrame(loop);
   };
