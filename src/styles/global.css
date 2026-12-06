@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap');
 
 :root {
   --bg: #F3EFE7;
@@ -10,7 +11,7 @@
   --card: color-mix(in oklab, var(--ink) 4%, var(--bg));
   --glass: color-mix(in oklab, var(--bg) 62%, transparent);
   --radius: 28px;
-  --serif: 'Gloock', Georgia, serif;
+  --head: 'General Sans', 'Schibsted Grotesk', system-ui, sans-serif;
   --sans: 'Schibsted Grotesk', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -31,7 +32,7 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
-h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; line-height: 1.02; margin: 0; }
+h1, h2, h3 { font-family: var(--head); font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin: 0; }
 .display { font-size: clamp(44px, 7vw, 104px); }
 .h2 { font-size: clamp(36px, 5vw, 72px); }
 .label { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -69,7 +70,7 @@ body::after {
   display: flex; align-items: center; gap: 28px; padding: 8px 8px 8px 22px; border-radius: 999px;
   width: min(1320px, 100% - 32px); justify-content: space-between;
 }
-.nav__logo { font-family: var(--serif); font-size: 22px; text-decoration: none; }
+.nav__logo { font-family: var(--head); font-weight: 600; letter-spacing: -0.02em; font-size: 21px; text-decoration: none; }
 .nav__links { display: flex; gap: 22px; align-items: center; font-size: 15px; }
 .nav__links a { text-decoration: none; }
 .nav__links .btn { min-height: 42px; }

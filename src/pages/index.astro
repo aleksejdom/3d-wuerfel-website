@@ -106,7 +106,7 @@ const data = {
     display: flex; flex-direction: column; gap: 4px; pointer-events: none;
     opacity: 0; transition: opacity .25s var(--ease);
   }
-  .cube-label :global(strong) { font: 400 22px/1.1 var(--serif); }
+  .cube-label :global(strong) { font: 600 20px/1.15 var(--head); }
   .cube-label :global(span) { font-size: 13px; color: var(--muted); }
   .cube-label:global(.is-on) { opacity: 1; }
   .toast {
@@ -141,7 +141,7 @@ const data = {
     background: var(--card); border: 1px solid var(--line); text-decoration: none; transition: transform .35s var(--ease), border-color .3s;
   }
   .service-card:hover { transform: translateY(-4px); border-color: var(--ink); }
-  .service-card__title { font: 400 26px/1.1 var(--serif); hyphens: manual; }
+  .service-card__title { font: 600 24px/1.1 var(--head); letter-spacing: -0.02em; hyphens: manual; }
   .service-card__text { color: var(--muted); font-size: 15px; }
   .footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 40px 0 56px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   @media (max-width: 760px) {
