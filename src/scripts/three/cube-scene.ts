@@ -10,6 +10,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeMaterial } from './materials';
+import { buildLogo, buildHammer, voxelize } from './intro';
 
 export interface SceneService { slug: string; cube: string; kurz: string }
 export interface SceneOptions {
@@ -24,6 +25,9 @@ export interface SceneOptions {
   onModeChange?: (mode: 'desktop' | 'mobile') => void;
   /** number of plain cubes that were thrown into the hole */
   onLostChange?: (count: number) => void;
+  /** play the DMW logo intro (hammer) before the cube game */
+  intro?: boolean;
+  onIntroStage?: (stage: 'idle' | 'hammer' | 'breaking' | 'done') => void;
 }
 
 const S = 0.8;                 // every cube has the same size
@@ -93,7 +97,8 @@ export async function createCubeScene(opts: SceneOptions) {
   opts.onModeChange?.(mobile ? 'mobile' : 'desktop');
 
   // ---------- renderer / scene ----------
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -102,7 +107,8 @@ export async function createCubeScene(opts: SceneOptions) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(opts.floor);
+  const bgColor = new THREE.Color(opts.floor);
+  scene.background = opts.intro ? null : bgColor;
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
 
@@ -112,6 +118,10 @@ export async function createCubeScene(opts: SceneOptions) {
   camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
+  // a fixed copy of the game camera: spawn points and view walls are always computed for the game view
+  const rayCam = camera.clone();
+  const gamePos = camera.position.clone();
+  const gameQuat = camera.quaternion.clone();
 
   // soft, warm studio light like the reference: big soft key from the back left
   scene.add(new THREE.HemisphereLight('#fffaf2', '#d8cfc2', 0.55));
@@ -164,7 +174,7 @@ export async function createCubeScene(opts: SceneOptions) {
   let holeCover: THREE.Mesh | null = null;
   let startLid: RAPIER.RigidBody | null = null;
   let holeOpen = mobile;
-  const startedAt = performance.now();
+  let startedAt = performance.now();
   const F = 30;
 
   if (!mobile) {
@@ -251,7 +261,7 @@ export async function createCubeScene(opts: SceneOptions) {
     viewWalls = [];
     const rc = new THREE.Raycaster();
     const at = (x: number, y: number, h: number) => {
-      rc.setFromCamera(new THREE.Vector2(x, y), camera);
+      rc.setFromCamera(new THREE.Vector2(x, y), rayCam);
       const out = new THREE.Vector3();
       rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -h), out);
       return out;
@@ -271,6 +281,9 @@ export async function createCubeScene(opts: SceneOptions) {
     world.createCollider(RAPIER.ColliderDesc.cuboid(30, 0.2, 30).setCollisionGroups(G_CEIL), ceil);
     viewWalls.push(ceil);
   };
+
+  // everything that belongs to the game scene is hidden during the intro
+  const decor = scene.children.filter((o) => (o as THREE.Mesh).isMesh);
 
   // ---------- cubes ----------
   const bodies: Body[] = [];
@@ -293,7 +306,7 @@ export async function createCubeScene(opts: SceneOptions) {
     const rc = new THREE.Raycaster();
     const p = new THREE.Vector3();
     for (let n = 0; n < 30; n++) {
-      rc.setFromCamera(new THREE.Vector2(-0.05 + Math.random() * 0.88, -0.75 + Math.random() * 1.3), camera);
+      rc.setFromCamera(new THREE.Vector2(-0.05 + Math.random() * 0.88, -0.75 + Math.random() * 1.3), rayCam);
       rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p);
       if (Math.abs(p.x) > 1.4 || Math.abs(p.z) > 1.4) break;
     }
@@ -333,6 +346,186 @@ export async function createCubeScene(opts: SceneOptions) {
 
   opts.services.forEach((s, i) => addCube(i, s));
   for (let i = 0; i < (mobile ? PLAIN_MOBILE : PLAIN_DESKTOP); i++) addCube(i + opts.services.length);
+
+  // ---------- intro: DMW logo, hammer, crumbling ----------
+  type IntroStage = 'idle' | 'hammer' | 'breaking' | 'done';
+  let introStage: IntroStage = opts.intro ? 'idle' : 'done';
+  const LOGO = 1.6;
+  const logoC = mobile ? new THREE.Vector3(0, LOGO / 2 + 0.05, 0.6) : new THREE.Vector3(1.6, LOGO / 2 + 0.05, 1.6);
+  const introDir = (mobile ? new THREE.Vector3(2.4, 2.3, 5.4).multiplyScalar(1.3) : new THREE.Vector3(2.7, 2.3, 4.4));
+  const logoMat = makeMaterial('eiche');
+  let logo: ReturnType<typeof buildLogo> | null = null;
+  const hammer = buildHammer();
+  hammer.root.scale.setScalar(0.55);
+  scene.add(hammer.root);
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.2 }));
+  catcher.rotation.x = -Math.PI / 2;
+  catcher.position.y = 0.001;
+  catcher.receiveShadow = true;
+  const voxels: { rb: RAPIER.RigidBody }[] = [];
+  let voxelMesh: THREE.InstancedMesh | null = null;
+  const hammerTarget = new THREE.Vector3();
+  let swinging = false;
+  // orientations that show one letter face-on to the intro camera: D (+z), W (+x), M (+y)
+  const faceQ = (() => {
+    const d = introDir.clone().normalize();
+    const up = new THREE.Vector3(0, 1, 0).sub(d.clone().multiplyScalar(d.y)).normalize();
+    const target = new THREE.Matrix4().makeBasis(d, up, new THREE.Vector3().crossVectors(d, up));
+    return ([[new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)], [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)], [new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1)]] as const)
+      .map(([a, u]) => {
+        const src = new THREE.Matrix4().makeBasis(a, u, new THREE.Vector3().crossVectors(a, u));
+        return new THREE.Quaternion().setFromRotationMatrix(target.clone().multiply(src.transpose()));
+      });
+  })();
+  const setStage = (st: IntroStage) => { introStage = st; opts.onIntroStage?.(st); };
+
+  const hideGame = () => {
+    decor.forEach((o) => (o.visible = false));
+    bodies.forEach((b) => { b.rb.setEnabled(false); b.mesh.visible = false; b.blob.visible = false; });
+  };
+  if (opts.intro) {
+    hideGame();
+    logo = buildLogo(LOGO, logoMat);
+    logo.mesh.position.copy(logoC);
+    scene.add(logo.mesh, catcher);
+    camera.position.copy(logoC).add(introDir);
+    camera.lookAt(logoC.clone().add(new THREE.Vector3(0, 0.1, 0)));
+    camera.updateMatrixWorld();
+  }
+
+  /** The cube game starts: show the floor and drop all cubes from above. */
+  const startGame = () => {
+    setStage('done');
+    scene.background = bgColor;
+    decor.forEach((o) => (o.visible = true));
+    if (holeCover) holeCover.visible = true;
+    if (holeRim) holeRim.visible = false;
+    scene.remove(catcher);
+    bodies.forEach((b, i) => {
+      const p = spawnPos(i);
+      b.rb.setEnabled(true);
+      b.rb.setTranslation({ x: p.x, y: p.y + 2, z: p.z }, true);
+      b.rb.setLinvel({ x: 0, y: -2, z: 0 }, true);
+      b.mesh.visible = true;
+    });
+    startedAt = performance.now();
+  };
+
+  const toGameCamera = (duration: number, done: () => void) => {
+    const fromPos = camera.position.clone();
+    const fromQ = camera.quaternion.clone();
+    const t = { k: 0 };
+    gsap.to(t, {
+      k: 1, duration, ease: 'power2.inOut',
+      onUpdate: () => { camera.position.lerpVectors(fromPos, gamePos, t.k); camera.quaternion.slerpQuaternions(fromQ, gameQuat, t.k); },
+      onComplete: done,
+    });
+  };
+
+  const beginHammer = () => {
+    if (introStage !== 'idle') return;
+    setStage('hammer');
+    const zoom = logoC.clone().add(introDir.clone().multiplyScalar(0.86));
+    gsap.to(camera.position, { x: zoom.x, y: zoom.y, z: zoom.z, duration: 1.1, ease: 'power2.inOut', onUpdate: () => camera.lookAt(logoC.clone().add(new THREE.Vector3(0, 0.1, 0))) });
+    hammer.root.visible = true;
+    hammer.pivot.rotation.z = -0.5;
+    hammerTarget.copy(logoC).add(new THREE.Vector3(0.6, 0.5, 0.4));
+    if (!mobile) el.style.cursor = 'none';
+  };
+
+  const breakLogo = (impact: THREE.Vector3) => {
+    if (!logo || introStage !== 'hammer') return;
+    setStage('breaking');
+    const n = mobile ? 8 : 10;
+    const step = LOGO / n;
+    const cells = voxelize(LOGO, n, logo.insideSolid);
+    const geo = new RoundedBoxGeometry(step * 0.97, step * 0.97, step * 0.97, 1, step * 0.08);
+    voxelMesh = new THREE.InstancedMesh(geo, logoMat, cells.length);
+    voxelMesh.castShadow = voxelMesh.receiveShadow = true;
+    const m = new THREE.Matrix4();
+    cells.forEach((c, i) => {
+      const wp = c.clone().applyQuaternion(logo!.mesh.quaternion).add(logo!.mesh.position);
+      const rb = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(wp.x, wp.y, wp.z).setLinearDamping(0.3).setAngularDamping(0.8));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(step * 0.48, step * 0.48, step * 0.48).setFriction(0.9).setRestitution(0.05).setDensity(2), rb);
+      const away = wp.clone().sub(impact);
+      const strength = Math.max(0, 1.6 - away.length()) * 2.2;
+      away.normalize();
+      rb.setLinvel({ x: away.x * strength + (Math.random() - 0.5) * 0.8, y: away.y * strength + Math.random() * 1.2, z: away.z * strength + (Math.random() - 0.5) * 0.8 }, true);
+      rb.setAngvel({ x: (Math.random() - 0.5) * 5, y: (Math.random() - 0.5) * 5, z: (Math.random() - 0.5) * 5 }, true);
+      voxels.push({ rb });
+      m.setPosition(wp);
+      voxelMesh!.setMatrixAt(i, m);
+    });
+    scene.add(voxelMesh);
+    scene.remove(logo.mesh);
+    gsap.to(hammer.material, { opacity: 0, duration: 0.5, delay: 0.25, onComplete: () => { hammer.root.visible = false; } });
+    el.style.cursor = '';
+    // let the pieces fall, then fly to the game view and clear them away
+    gsap.delayedCall(1.6, () => {
+      toGameCamera(1.6, () => {
+        const sc = { v: 1 };
+        gsap.to(sc, {
+          v: 0.001, duration: 0.5, ease: 'power2.in',
+          onUpdate: () => syncVoxels(sc.v),
+          onComplete: () => {
+            voxels.forEach((v) => world.removeRigidBody(v.rb));
+            voxels.length = 0;
+            if (voxelMesh) scene.remove(voxelMesh);
+            voxelMesh = null;
+            startGame();
+          },
+        });
+      });
+    });
+  };
+
+  const syncVoxels = (scale = 1) => {
+    if (!voxelMesh) return;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3(scale, scale, scale);
+    voxels.forEach((v, i) => {
+      const t = v.rb.translation(), r = v.rb.rotation();
+      m.compose(new THREE.Vector3(t.x, t.y, t.z), q.set(r.x, r.y, r.z, r.w), sv);
+      voxelMesh!.setMatrixAt(i, m);
+    });
+    voxelMesh.instanceMatrix.needsUpdate = true;
+  };
+
+  const introPointer = (type: 'down' | 'move', e: PointerEvent) => {
+    if (introStage !== 'hammer') return;
+    setNdc(e);
+    // the hammer moves on a plane just in front of the block, facing the camera
+    const toCam = camera.getWorldDirection(new THREE.Vector3()).negate();
+    const front = logoC.clone().addScaledVector(toCam, LOGO * 0.6);
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(toCam, front);
+    raycaster.ray.intersectPlane(plane, hammerTarget);
+    if (type === 'down' && !swinging) {
+      swinging = true;
+      gsap.timeline({ onComplete: () => { swinging = false; } })
+        .to(hammer.pivot.rotation, { z: -0.85, duration: 0.12, ease: 'power2.out' })
+        .to(hammer.pivot.rotation, { z: 0, duration: 0.1, ease: 'power3.in' })
+        .add(() => {
+          const toCam = camera.getWorldDirection(new THREE.Vector3()).negate();
+          const front = logoC.clone().addScaledVector(toCam, LOGO * 0.6);
+          if (hammerTarget.distanceTo(front) < LOGO * 0.8) breakLogo(hammerTarget.clone().addScaledVector(toCam, -LOGO * 0.45));
+        })
+          .to(hammer.pivot.rotation, { z: -0.5, duration: 0.35, ease: 'power2.out' });
+    }
+  };
+
+  const updateIntro = (time: number, dt: number) => {
+    if (logo && introStage !== 'breaking') {
+      // turn the block so that D, W and M face the viewer one after another (hold, turn, hold …)
+      const k = introStage === 'hammer' ? 3 : time / 2.6;
+      const i = Math.floor(k) % 3, f = THREE.MathUtils.smoothstep(k % 1, 0.55, 1);
+      logo.mesh.quaternion.slerpQuaternions(faceQ[i], faceQ[(i + 1) % 3], introStage === 'hammer' ? 0 : f);
+      logo.mesh.position.y = logoC.y + Math.sin(time * 1.3) * 0.04;
+    }
+    if (hammer.root.visible) {
+      hammer.root.position.lerp(hammerTarget, 1 - Math.pow(0.0004, dt));
+      hammer.root.quaternion.copy(camera.quaternion);
+    }
+    syncVoxels();
+  };
 
 
   // ---------- interaction ----------
@@ -535,6 +728,7 @@ export async function createCubeScene(opts: SceneOptions) {
 
 
   el.addEventListener('pointerdown', (e) => {
+    if (introStage !== 'done') { introPointer('down', e); return; }
     if (locked) return;
     setNdc(e);
     const b = pick();
@@ -563,6 +757,7 @@ export async function createCubeScene(opts: SceneOptions) {
   });
 
   el.addEventListener('pointermove', (e) => {
+    if (introStage !== 'done') { introPointer('move', e); return; }
     setNdc(e);
     lastMove = performance.now();
     if (aimStart && selected) {
@@ -855,6 +1050,16 @@ export async function createCubeScene(opts: SceneOptions) {
     const dt = Math.min(clock.getDelta(), 0.1);
     const time = clock.elapsedTime;
 
+    if (introStage !== 'done') {
+      acc = Math.min(acc + dt, 0.1);
+      world.timestep = 1 / 60;
+      while (acc >= 1 / 60) { world.step(); acc -= 1 / 60; }
+      updateIntro(time, dt);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+      return;
+    }
+
     if (grabbed) {
       // 1) whatever cube the cursor points at (as seen on screen) wins – its pile becomes the target
       const others = bodies.filter((b) => b !== grabbed && !b.lost && !b.ball).map((b) => b.mesh);
@@ -996,6 +1201,9 @@ export async function createCubeScene(opts: SceneOptions) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    rayCam.aspect = w / h;
+    rayCam.updateProjectionMatrix();
+    rayCam.updateMatrixWorld();
     buildViewWalls();
   };
   new ResizeObserver(resize).observe(container);
@@ -1011,6 +1219,12 @@ export async function createCubeScene(opts: SceneOptions) {
   if (location.search.includes('debug')) {
     (window as unknown as { __ad3d: unknown }).__ad3d = {
       spawnBall: () => { if (!ball) spawnBall(); },
+      logoView: (dir: [number, number, number]) => { introStage = 'breaking'; camera.position.copy(logoC).add(new THREE.Vector3(...dir).setLength(6)); camera.lookAt(logoC); },
+      intro: () => {
+        const v = logoC.clone().project(camera);
+        const r = renderer.domElement.getBoundingClientRect();
+        return { stage: introStage, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, voxels: voxels.length };
+      },
       explodeOne: () => { const b = bodies.find((x) => !x.service && !x.ball && !x.lost); if (b) explode(b); },
       state: () => ({ hoverY, snapY: snapTo?.mesh.position.y ?? null, grabbedY: grabbed?.mesh.position.y ?? null, hit: raycaster.intersectObjects(bodies.filter((b) => b !== grabbed && !b.lost && !b.ball).map((b) => b.mesh), false).map((h) => +h.object.position.y.toFixed(2)) }),
       cubes: () => bodies.filter((b) => !b.lost).map((b) => {
@@ -1044,6 +1258,20 @@ export async function createCubeScene(opts: SceneOptions) {
       (scene.background as THREE.Color).set(color);
     },
     reset() { bodies.forEach((b, i) => (b.ball ? null : respawn(b, i))); },
+    beginHammer,
+    skipIntro() {
+      if (introStage === 'done') return;
+      gsap.killTweensOf(camera.position);
+      hammer.root.visible = false;
+      if (logo) scene.remove(logo.mesh);
+      voxels.forEach((v) => world.removeRigidBody(v.rb));
+      voxels.length = 0;
+      if (voxelMesh) scene.remove(voxelMesh);
+      el.style.cursor = '';
+      camera.position.copy(gamePos);
+      camera.quaternion.copy(gameQuat);
+      startGame();
+    },
     recall,
   };
 }
