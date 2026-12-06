@@ -159,6 +159,11 @@ export async function createCubeScene(opts: SceneOptions) {
   const holeLight = new THREE.PointLight('#ffc27a', 0, 4, 1.6);
   scene.add(holeLight);
   const holeCenter = new THREE.Vector3();
+  let holeRim: THREE.Mesh | null = null;
+  let holeCover: THREE.Mesh | null = null;
+  let startLid: RAPIER.RigidBody | null = null;
+  let holeOpen = mobile;
+  const startedAt = performance.now();
   const F = 30;
 
   if (!mobile) {
@@ -178,10 +183,20 @@ export async function createCubeScene(opts: SceneOptions) {
     const rim = rimFrame(HOLE, 0.06);
     rim.rotation.x = -Math.PI / 2;
     rim.position.y = 0.004;
+    rim.visible = false;
     scene.add(rim);
+    holeRim = rim;
+    // the hole stays closed until the cubes have landed
+    holeCover = new THREE.Mesh(new THREE.PlaneGeometry(HOLE + 0.14, HOLE + 0.14), floorMat);
+    holeCover.rotation.x = -Math.PI / 2;
+    holeCover.position.y = 0.002;
+    holeCover.receiveShadow = true;
+    scene.add(holeCover);
+    startLid = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0, -0.05, 0));
+    world.createCollider(RAPIER.ColliderDesc.cuboid(HOLE / 2 + 0.1, 0.05, HOLE / 2 + 0.1).setFriction(1), startLid);
     holeCenter.set(0, 0, 0);
     holeLight.position.set(0, -0.25, 0);
-    holeLight.intensity = 2.2;
+    holeLight.intensity = 0;
     const w = (F - h) / 2;
     fixed(0, -0.5, h + w, F, 0.5, w);
     fixed(0, -0.5, -(h + w), F, 0.5, w);
@@ -401,6 +416,7 @@ export async function createCubeScene(opts: SceneOptions) {
     return new THREE.Vector3(THREE.MathUtils.clamp(-aim.dx / 90, -4, 4), 3.4 + p * 3.2, -(4 + p * 10));
   };
   const updateArrow = () => {
+    if (!mobile) { arrow.visible = false; guideDots.forEach((d) => (d.visible = false)); return; }
     if (!selected || !aimStart) { arrow.visible = false; guideDots.forEach((d) => (d.visible = false)); return; }
     const pos = selected.mesh.position;
     const v = launchVelocity();
@@ -420,7 +436,91 @@ export async function createCubeScene(opts: SceneOptions) {
     });
   };
 
+  // ---------- slingshot visuals (desktop ball) ----------
+  // flat arrow on the floor in front of the ball, a stretched band behind it to the pull handle
+  const sling = new THREE.Group();
+  sling.visible = false;
+  scene.add(sling);
+  const flat = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.rotation.x = -Math.PI / 2;
+    m.renderOrder = 6;
+    return m;
+  };
+  const arrowMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, toneMapped: false, depthTest: false });
+  const bandMat = new THREE.MeshBasicMaterial({ color: '#2a2520', transparent: true, opacity: 0.55, depthTest: false });
+  const shaftGeo = new THREE.PlaneGeometry(1, 0.2).translate(0.5, 0, 0);
+  const headShape = new THREE.Shape();
+  headShape.moveTo(0, -0.34); headShape.lineTo(0.55, 0); headShape.lineTo(0, 0.34); headShape.lineTo(0, -0.34);
+  const aShaft = flat(shaftGeo, arrowMat);
+  const aHead = flat(new THREE.ShapeGeometry(headShape), arrowMat);
+  // moving chevrons on the shaft show the direction of the shot
+  const chevShape = new THREE.Shape();
+  chevShape.moveTo(-0.08, -0.12); chevShape.lineTo(0.04, 0); chevShape.lineTo(-0.08, 0.12);
+  chevShape.lineTo(-0.03, 0.12); chevShape.lineTo(0.09, 0); chevShape.lineTo(-0.03, -0.12); chevShape.lineTo(-0.08, -0.12);
+  const chevMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthTest: false, toneMapped: false });
+  const chevrons = [0, 1, 2, 3].map(() => flat(new THREE.ShapeGeometry(chevShape), chevMat));
+  const band = flat(new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0), bandMat);
+  const handle = flat(new THREE.RingGeometry(0.16, 0.24, 40), new THREE.MeshBasicMaterial({ color: '#2a2520', transparent: true, opacity: 0.75, depthTest: false }));
+  const handleDot = flat(new THREE.CircleGeometry(0.07, 24), new THREE.MeshBasicMaterial({ color: '#2a2520', transparent: true, opacity: 0.75, depthTest: false }));
+  const pathDots = Array.from({ length: 7 }, () => flat(new THREE.CircleGeometry(0.05, 16), new THREE.MeshBasicMaterial({ color: '#2a2520', transparent: true, depthTest: false })));
+  sling.add(aShaft, aHead, band, handle, handleDot, ...chevrons, ...pathDots);
+  const weak = new THREE.Color('#f3c48a'), strong = new THREE.Color('#e8590c');
+  let pullOffset = 0;
+
+  const updateSling = (time: number) => {
+    const active = !mobile && selected?.ball && aimStart;
+    sling.visible = !!active;
+    if (!active || !selected) { pullOffset = 0; return; }
+    const pw = aim.power;
+    const ball0 = selected.mesh.position;
+    const dir = aimDir.clone();
+    const ang = -Math.atan2(dir.z, dir.x);
+    const y = 0.02;
+    // the ball is pulled back a little into the band
+    pullOffset = pw * 0.28;
+    // band: from the ball back to the handle under the cursor
+    const back = new THREE.Vector3(pointer.x, y, pointer.z);
+    const bx = ball0.x - dir.x * pullOffset, bz = ball0.z - dir.z * pullOffset;
+    const bl = Math.hypot(back.x - bx, back.z - bz);
+    band.position.set(bx, y, bz);
+    band.rotation.z = -Math.atan2(back.z - bz, back.x - bx);
+    band.scale.set(bl, 0.16 - pw * 0.08, 1);
+    handle.position.copy(back);
+    handleDot.position.copy(back);
+    // arrow in front of the ball, longer and warmer with more power
+    const len = 0.5 + pw * 3;
+    const start = new THREE.Vector3(ball0.x + dir.x * 0.55, y, ball0.z + dir.z * 0.55);
+    aShaft.position.copy(start); aShaft.rotation.z = ang; aShaft.scale.x = len;
+    aHead.position.set(start.x + dir.x * len, y, start.z + dir.z * len); aHead.rotation.z = ang;
+    const c = weak.clone().lerp(strong, pw);
+    arrowMat.color.copy(c);
+    chevMat.color.set('#ffffff');
+    chevrons.forEach((ch, i) => {
+      const t = ((time * 1.4 + i / chevrons.length) % 1) * len;
+      ch.visible = pw > 0.08 && t < len - 0.1;
+      ch.position.set(start.x + dir.x * t, y + 0.001, start.z + dir.z * t);
+      ch.rotation.z = ang;
+    });
+    // dotted path beyond the arrow: roughly where the ball will roll
+    pathDots.forEach((d, i) => {
+      const dist = len + 0.55 + i * (0.35 + pw * 0.35);
+      d.visible = pw > 0.1;
+      d.position.set(start.x + dir.x * dist, y, start.z + dir.z * dist);
+      (d.material as THREE.MeshBasicMaterial).opacity = 0.45 * (1 - i / pathDots.length);
+    });
+    opts.label.querySelector('[data-title]')!.textContent = `Kraft ${Math.round(pw * 100)} %`;
+    opts.label.querySelector('[data-sub]')!.textContent = pw < 0.08 ? 'Weiter zurückziehen' : 'Loslassen zum Werfen';
+    opts.label.classList.add('is-on');
+  };
+
   const showLabel = (b: Body | null) => {
+    if (b?.ball && !mobile) {
+      opts.label.querySelector('[data-title]')!.textContent = 'Ball';
+      opts.label.querySelector('[data-sub]')!.textContent = 'Anklicken, nach hinten ziehen, loslassen';
+      opts.label.classList.add('is-on');
+      return;
+    }
     if (!b?.service) { opts.label.classList.remove('is-on'); return; }
     opts.label.querySelector('[data-title]')!.textContent = b.service.cube.replace(/­/g, '');
     opts.label.querySelector('[data-sub]')!.textContent = b.service.kurz;
@@ -428,9 +528,15 @@ export async function createCubeScene(opts: SceneOptions) {
   };
   const placeLabel = () => {
     const b = selected ?? grabbed ?? hovered;
-    if (!b?.service) return;
-    const p = b.mesh.position.clone().add(new THREE.Vector3(0, S * 1.1, 0)).project(camera);
+    if (!b?.service && !b?.ball) return;
     const r = renderer.domElement.getBoundingClientRect();
+    if (b.ball) {
+      // below the ball, so it never covers the aiming arrow
+      const q = b.mesh.position.clone().project(camera);
+      opts.label.style.transform = `translate(${(q.x * 0.5 + 0.5) * r.width}px, ${(-q.y * 0.5 + 0.5) * r.height + 46}px) translate(-50%, 0)`;
+      return;
+    }
+    const p = b.mesh.position.clone().add(new THREE.Vector3(0, S * 1.1, 0)).project(camera);
     opts.label.style.transform = `translate(${(p.x * 0.5 + 0.5) * r.width}px, ${(-p.y * 0.5 + 0.5) * r.height}px) translate(-50%, -100%)`;
   };
 
@@ -448,6 +554,8 @@ export async function createCubeScene(opts: SceneOptions) {
       selected = b;
       aimStart = { x: e.clientX, y: e.clientY };
       raycaster.ray.intersectPlane(floorPlane, aimFrom);
+      pointer.copy(aimFrom);
+      aimDir.set(0, 0, -1);
       aim = { dx: 0, dy: 0, power: 0 };
       b.rb.wakeUp();
       gsap.to(b.mesh.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.2 });
@@ -623,6 +731,31 @@ export async function createCubeScene(opts: SceneOptions) {
   };
   const fellIn = (p: { x: number; y: number; z: number }) => (!mobile && p.y < -0.7) || (mobile && p.z < WALL_Z - 0.7);
 
+  /** Opens the floor hole once every cube has landed and none lies on top of it. */
+  const tryOpenHole = () => {
+    if (holeOpen) return;
+    const age = performance.now() - startedAt;
+    if (age < 1500) return;
+    const calm = bodies.every((b) => b.lost || b === grabbed || Math.hypot(b.rb.linvel().x, b.rb.linvel().y, b.rb.linvel().z) < 0.08);
+    if (!calm && age < 6000) return;
+    const lim = HOLE / 2 + S / 2;
+    const onTop = bodies.filter((b) => !b.lost && b !== grabbed && Math.abs(b.mesh.position.x) < lim && Math.abs(b.mesh.position.z) < lim);
+    // nudge anything lying on the lid away from it first
+    if (onTop.length) {
+      onTop.forEach((b) => {
+        const dir = new THREE.Vector3(b.mesh.position.x, 0, b.mesh.position.z).normalize();
+        if (!dir.lengthSq()) dir.set(1, 0, 0);
+        b.rb.applyImpulse({ x: dir.x * 4, y: 2.5, z: dir.z * 4 }, true);
+      });
+      return;
+    }
+    holeOpen = true;
+    if (startLid) world.removeRigidBody(startLid);
+    if (holeCover) gsap.to(holeCover.scale, { x: 0.001, y: 0.001, duration: 0.7, ease: 'power3.in', onComplete: () => { holeCover!.visible = false; } });
+    if (holeRim) { holeRim.visible = true; gsap.fromTo(holeRim.scale, { x: 0.4, y: 0.4, z: 1 }, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'back.out(1.7)' }); }
+    gsap.fromTo(holeLight, { intensity: 0 }, { intensity: 2.2, duration: 1.2, delay: 0.3 });
+  };
+
   // ---------- ball hits: plain cubes explode ----------
   const shardGeo = new RoundedBoxGeometry(S / 3, S / 3, S / 3, 2, 0.015);
   const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number }[] = [];
@@ -783,7 +916,15 @@ export async function createCubeScene(opts: SceneOptions) {
     }
     rimMat.color.copy(RIM).multiplyScalar(1.7 + Math.sin(time * 2.2) * 0.35);
     checkStack(dt);
+    tryOpenHole();
     updateArrow();
+    updateSling(time);
+    if (!mobile && selected?.ball && aimStart) {
+      // hold the ball still while aiming
+      selected.rb.setLinvel({ x: 0, y: Math.min(0, selected.rb.linvel().y), z: 0 }, true);
+      selected.rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    }
+    if (pullOffset && selected) selected.mesh.position.addScaledVector(aimDir, -pullOffset);
     placeLabel();
     updateDebris(dt);
     checkBallHits();
@@ -813,6 +954,7 @@ export async function createCubeScene(opts: SceneOptions) {
   // test hook (only with ?debug): screen positions of all cubes
   if (location.search.includes('debug')) {
     (window as unknown as { __ad3d: unknown }).__ad3d = {
+      spawnBall: () => { if (!ball) spawnBall(); },
       state: () => ({ hoverY, snapY: snapTo?.mesh.position.y ?? null, grabbedY: grabbed?.mesh.position.y ?? null, hit: raycaster.intersectObjects(bodies.filter((b) => b !== grabbed && !b.lost && !b.ball).map((b) => b.mesh), false).map((h) => +h.object.position.y.toFixed(2)) }),
       cubes: () => bodies.filter((b) => !b.lost).map((b) => {
         const v = b.mesh.position.clone().project(camera);
