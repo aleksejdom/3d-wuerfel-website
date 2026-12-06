@@ -19,7 +19,7 @@
     {
       "slug": "schreiner",
       "name": "Schreiner & Holzbau",
-      "short": "Holz",
+      "short": "Schreiner & Holzbau",
       "material": "eiche",
       "materialLabel": "Eiche geölt",
       "demo": "sideboard",
@@ -68,7 +68,7 @@
     {
       "slug": "metall",
       "name": "Metall & Maschinenbau",
-      "short": "Metall",
+      "short": "Metall & Maschinenbau",
       "material": "stahl",
       "materialLabel": "Gebürsteter Stahl",
       "demo": "produkt",
@@ -89,7 +89,7 @@
     {
       "slug": "medizin",
       "name": "Medizin & Dental",
-      "short": "Medizin",
+      "short": "Medizin & Dental",
       "material": "keramik",
       "materialLabel": "Weiße Keramik",
       "demo": "produkt",
@@ -110,7 +110,7 @@
     {
       "slug": "architektur",
       "name": "Architektur & Immobilien",
-      "short": "Architektur",
+      "short": "Architektur & Immobilien",
       "material": "beton",
       "materialLabel": "Sichtbeton",
       "demo": "produkt",
@@ -131,7 +131,7 @@
     {
       "slug": "sanitaer",
       "name": "Sanitär & Bad",
-      "short": "Sanitär",
+      "short": "Sanitär & Bad",
       "material": "chrom",
       "materialLabel": "Chrom & Fliese",
       "demo": "produkt",
@@ -152,7 +152,7 @@
     {
       "slug": "agenturen",
       "name": "Agenturen",
-      "short": "Agentur",
+      "short": "Agenturen",
       "material": "lack",
       "materialLabel": "Farblack glänzend",
       "demo": "produkt",

@@ -80,3 +80,4 @@ body::after {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+.nav__logo, .nav .btn { white-space: nowrap; }
