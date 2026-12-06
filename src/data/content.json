@@ -75,7 +75,7 @@
       "material": "stahl",
       "materialLabel": "Gebürsteter Stahl",
       "demo": "produkt",
-      "theme": { "bg": "#15171A", "ink": "#ECEEF0", "accent": "#FF7A1A", "accentInk": "#15171A" },
+      "theme": { "bg": "#E4E7EA", "ink": "#15171A", "accent": "#FF7A1A", "accentInk": "#15171A" },
       "extra": { "slug": "funktionsanimationen", "cube": "Funktions­animationen", "kurz": "Schnitt und Funktion verständlich animiert." },
       "sections": {
         "konfigurator": { "headline": "Jede Oberfläche. Ohne Muster.", "text": "Edelstahl, pulverbeschichtet, eloxiert oder verzinkt: alle Varianten ohne Musterteil.", "options": ["Edelstahl", "Pulverbeschichtet", "Eloxiert", "Verzinkt"] },
@@ -159,7 +159,7 @@
       "material": "lack",
       "materialLabel": "Farblack glänzend",
       "demo": "produkt",
-      "theme": { "bg": "#0D0D0D", "ink": "#F2F2F2", "accent": "#E8402F", "accentInk": "#0D0D0D" },
+      "theme": { "bg": "#F1F0EE", "ink": "#141414", "accent": "#D83A26", "accentInk": "#FFFFFF" },
       "extra": { "slug": "3d-packshots", "cube": "3D-Packshots", "kurz": "Packshots ohne Fotostudio, unter Ihrem Namen." },
       "sections": {
         "konfigurator": { "headline": "Zehn Farben. Kein Shooting.", "text": "Alle Verpackungsvarianten aus einem Modell.", "options": ["Rot", "Navy", "Creme", "Schwarz"] },

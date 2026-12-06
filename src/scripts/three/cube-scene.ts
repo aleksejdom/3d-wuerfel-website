@@ -10,7 +10,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeMaterial } from './materials';
-import { makeCubeMaterial } from './cube-materials';
+import { makeCubeMaterial, SECOND_FINISH, GLOW_COLORS } from './cube-materials';
 
 export interface SceneService { slug: string; cube: string; kurz: string }
 export interface SceneOptions {
@@ -88,6 +88,7 @@ function edgeFrameGeometry(size: number, t: number) {
 }
 
 export async function createCubeScene(opts: SceneOptions) {
+  { const [g, rim] = GLOW_COLORS[opts.material] ?? GLOW_COLORS.eiche; GLOW.set(g); RIM.set(rim); }
   await RAPIER.init();
   const { container } = opts;
   const mobile = matchMedia('(pointer: coarse)').matches || container.clientWidth < 760;
@@ -279,7 +280,22 @@ export async function createCubeScene(opts: SceneOptions) {
   const frameGeo = edgeFrameGeometry(S, 0.026);
   const blobGeo = new THREE.PlaneGeometry(1, 1);
   const blobTex = blobTexture();
+  const applyGlow = (key: string) => {
+    const [g, rim] = GLOW_COLORS[key] ?? GLOW_COLORS.eiche;
+    GLOW.set(g); RIM.set(rim);
+    rimMat?.color.copy(GLOW).multiplyScalar(3);
+    holeLight?.color.set(g);
+    // bright, glossy finishes would bloom on their highlights – keep bloom on the glow only
+    bloom.threshold = ['stahl', 'keramik', 'chrom', 'fliesen'].includes(key) ? 3.2 : 1.7;
+  };
+  applyGlow(opts.material);
   let material = makeCubeMaterial(opts.material);
+  let materialKey = opts.material;
+  /** material for a plain cube: some branches alternate two finishes */
+  const plainMaterial = (i: number) => {
+    const second = SECOND_FINISH[materialKey];
+    return second && i % second.every === 1 ? makeCubeMaterial(second.key) : material;
+  };
   const serviceMaterial = (base: THREE.MeshStandardMaterial) => {
     const m = base.clone();
     m.emissive = new THREE.Color('#ffb46a');
@@ -312,7 +328,7 @@ export async function createCubeScene(opts: SceneOptions) {
   };
 
   const addCube = (i: number, service?: SceneService) => {
-    const mesh = new THREE.Mesh(cubeGeo, service ? serviceMat : material);
+    const mesh = new THREE.Mesh(cubeGeo, service ? serviceMat : plainMaterial(i));
     mesh.castShadow = mesh.receiveShadow = true;
     const p = spawnPos(i);
     const rb = world.createRigidBody(
@@ -1026,12 +1042,15 @@ export async function createCubeScene(opts: SceneOptions) {
     mode: mobile ? 'mobile' as const : 'desktop' as const,
     setMaterial(key: string, accent?: string) {
       const next = makeCubeMaterial(key);
+      materialKey = key;
+      applyGlow(key);
       const nextService = serviceMaterial(next);
       const sorted = [...bodies].filter((b) => !b.ball).sort((a, b) => a.mesh.position.x - b.mesh.position.x);
+      material = next;
       sorted.forEach((b, i) => {
         gsap.timeline({ delay: i * 0.03 })
           .to(b.mesh.scale, { x: 0.86, y: 0.86, z: 0.86, duration: 0.12 })
-          .add(() => { b.mesh.material = b.service ? nextService : next; })
+          .add(() => { b.mesh.material = b.service ? nextService : plainMaterial(bodies.indexOf(b)); })
           .to(b.mesh.scale, { x: 1, y: 1, z: 1, duration: 0.35, ease: 'back.out(3)' });
         b.rb.wakeUp();
         b.rb.applyImpulse({ x: 0, y: 1.6, z: 0 }, true);

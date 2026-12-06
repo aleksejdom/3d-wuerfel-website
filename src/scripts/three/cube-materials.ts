@@ -11,6 +11,46 @@ const S = 1024;
 function rng(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 }
+/** Smooth value noise with several octaves (0..1), seamless enough for a cube face. */
+function fbm(n: number, seed: number, octaves = 5, base = 4) {
+  const r = rng(seed);
+  const out = new Float32Array(n * n);
+  let amp = 1, total = 0;
+  for (let o = 0; o < octaves; o++) {
+    const g = base * 2 ** o;
+    const grid = Array.from({ length: (g + 1) * (g + 1) }, () => r());
+    const at = (x: number, y: number) => grid[y * (g + 1) + x];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const fx = (x / n) * g, fy = (y / n) * g;
+      const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+      const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * sx;
+      const b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx;
+      out[y * n + x] += (a + (b - a) * sy) * amp;
+    }
+    total += amp; amp *= 0.5;
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= total;
+  return out;
+}
+
+/** Paint a noise field into a canvas, mapping 0..1 to two colours. */
+function noiseCanvas(field: Float32Array, n: number, c0: [number, number, number], c1: [number, number, number], contrast = 1) {
+  const c = document.createElement('canvas');
+  c.width = c.height = n;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(n, n);
+  for (let i = 0; i < field.length; i++) {
+    const t = Math.min(1, Math.max(0, (field[i] - 0.5) * contrast + 0.5));
+    img.data[i * 4] = c0[0] + (c1[0] - c0[0]) * t;
+    img.data[i * 4 + 1] = c0[1] + (c1[1] - c0[1]) * t;
+    img.data[i * 4 + 2] = c0[2] + (c1[2] - c0[2]) * t;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
 function canvas(draw: (ctx: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
   c.width = c.height = S;
@@ -27,7 +67,7 @@ function tex(c: HTMLCanvasElement, color = true) {
 /** Solid oak: flowing grain, a couple of knots, darker pores. */
 function oak() {
   const r = rng(7);
-  const knots = [[0.28, 0.32, 0.05], [0.72, 0.7, 0.035]];
+  const knots: number[][] = [];
   const grain = (ctx: CanvasRenderingContext2D, relief: boolean) => {
     ctx.fillStyle = relief ? '#888' : '#cf9f66';
     ctx.fillRect(0, 0, S, S);
@@ -61,94 +101,68 @@ function oak() {
       }
     }
     // pores
-    ctx.globalAlpha = relief ? 0.5 : 0.18;
+    ctx.globalAlpha = relief ? 0.35 : 0.08;
     ctx.fillStyle = relief ? '#222' : '#5a3215';
-    for (let i = 0; i < 5000; i++) ctx.fillRect(r() * S, r() * S, 2 + r() * 5, 1);
+    for (let i = 0; i < 4000; i++) ctx.fillRect(r() * S, r() * S, 6 + r() * 14, 1);
     ctx.globalAlpha = 1;
   };
   return new THREE.MeshStandardMaterial({ map: tex(canvas((c) => grain(c, false))), bumpMap: tex(canvas((c) => grain(c, true)), false), bumpScale: 1.6, roughness: 0.62 });
 }
 
-/** Brushed stainless steel with a chamfered border and four countersunk screws. */
+/** Brushed stainless steel: fine directional streaks, anisotropic reflections, no decoration. */
 function steel() {
-  const draw = (relief: boolean) => canvas((ctx) => {
+  const n = 1024;
+  const streaks = (relief: boolean) => canvas((ctx) => {
     const r = rng(23);
-    ctx.fillStyle = relief ? '#808080' : '#b9bec4';
-    ctx.fillRect(0, 0, S, S);
-    for (let i = 0; i < 9000; i++) {
-      const v = Math.floor(150 + r() * 105);
-      ctx.fillStyle = relief ? `rgba(${v},${v},${v},.35)` : `rgba(${v},${v + 3},${v + 8},.22)`;
-      ctx.fillRect(r() * S - 100, r() * S, 80 + r() * 360, 1);
-    }
-    // chamfer frame
-    const b = S * 0.06;
-    ctx.strokeStyle = relief ? '#3a3a3a' : 'rgba(60,66,74,.55)';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(b, b, S - 2 * b, S - 2 * b);
-    // screws
-    for (const [x, y] of [[0.13, 0.13], [0.87, 0.13], [0.13, 0.87], [0.87, 0.87]]) {
-      const cx = x * S, cy = y * S, R = S * 0.035;
-      const g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
-      g.addColorStop(0, relief ? '#bbb' : '#f2f4f6'); g.addColorStop(1, relief ? '#222' : '#6e747c');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = relief ? '#111' : '#3c4148'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(cx - R * 0.6, cy); ctx.lineTo(cx + R * 0.6, cy); ctx.moveTo(cx, cy - R * 0.6); ctx.lineTo(cx, cy + R * 0.6); ctx.stroke();
-    }
-  });
-  const rough = draw(true);
-  return new THREE.MeshStandardMaterial({ map: tex(draw(false)), bumpMap: tex(rough, false), bumpScale: 1.2, roughnessMap: tex(rough, false), metalness: 1, roughness: 0.42 });
-}
-
-/** Clinical glossy white ceramic with a soft mint band (medicine & dental). */
-function ceramic() {
-  const draw = (relief: boolean) => canvas((ctx) => {
-    const r = rng(31);
-    ctx.fillStyle = relief ? '#888' : '#f7f8f6';
-    ctx.fillRect(0, 0, S, S);
-    for (let i = 0; i < 2500; i++) { ctx.fillStyle = relief ? 'rgba(0,0,0,.15)' : 'rgba(120,130,125,.05)'; ctx.fillRect(r() * S, r() * S, 1.5, 1.5); }
-    // mint band with a recessed groove on both sides
-    const y = S * 0.62, h = S * 0.12;
-    ctx.fillStyle = relief ? '#777' : '#8fd0bf';
-    ctx.fillRect(0, y, S, h);
-    ctx.fillStyle = relief ? '#222' : 'rgba(40,110,95,.35)';
-    ctx.fillRect(0, y - 4, S, 4); ctx.fillRect(0, y + h, S, 4);
-  });
-  return new THREE.MeshPhysicalMaterial({ map: tex(draw(false)), bumpMap: tex(draw(true), false), bumpScale: 1.2, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 });
-}
-
-/** Architectural fair-faced concrete: formwork joints, pores and tie holes. */
-function concrete() {
-  const draw = (relief: boolean) => canvas((ctx) => {
-    const r = rng(41);
-    ctx.fillStyle = relief ? '#888' : '#a9a7a2';
+    ctx.fillStyle = relief ? '#7a7a7a' : '#c8ccd1';
     ctx.fillRect(0, 0, S, S);
     for (let i = 0; i < 26000; i++) {
-      const v = Math.floor(r() * 255);
-      ctx.fillStyle = relief ? `rgba(${v},${v},${v},.08)` : `rgba(${v},${v},${v - 4},.06)`;
-      ctx.fillRect(r() * S, r() * S, 2 + r() * 4, 2 + r() * 4);
-    }
-    // soft clouds
-    for (let i = 0; i < 18; i++) {
-      const g = ctx.createRadialGradient(r() * S, r() * S, 0, r() * S, r() * S, S * (0.15 + r() * 0.25));
-      g.addColorStop(0, relief ? 'rgba(90,90,90,.15)' : 'rgba(80,78,74,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-    }
-    // formwork joint
-    ctx.fillStyle = relief ? '#3a3a3a' : 'rgba(70,68,64,.5)';
-    ctx.fillRect(0, S / 2 - 2, S, 3);
-    // pores
-    for (let i = 0; i < 260; i++) {
-      ctx.fillStyle = relief ? '#222' : 'rgba(50,48,45,.55)';
-      ctx.beginPath(); ctx.arc(r() * S, r() * S, 1 + r() * 3.5, 0, Math.PI * 2); ctx.fill();
-    }
-    // tie holes
-    for (const [x, y] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
-      const g = ctx.createRadialGradient(x * S, y * S, 2, x * S, y * S, S * 0.03);
-      g.addColorStop(0, relief ? '#111' : '#4a4845'); g.addColorStop(0.7, relief ? '#333' : '#77746f'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x * S, y * S, S * 0.03, 0, Math.PI * 2); ctx.fill();
+      const v = Math.floor(120 + r() * 135);
+      ctx.fillStyle = relief ? `rgba(${v},${v},${v},.18)` : `rgba(${v},${v + 2},${v + 6},.10)`;
+      ctx.fillRect(r() * S - 200, r() * S, 120 + r() * 700, r() < 0.15 ? 2 : 1);
     }
   });
-  return new THREE.MeshStandardMaterial({ map: tex(draw(false)), bumpMap: tex(draw(true), false), bumpScale: 2.2, roughness: 0.92 });
+  const soft = noiseCanvas(fbm(256, 29, 4, 3), 256, [255, 255, 255], [205, 208, 212], 1.6);
+  const map = canvas((ctx) => { ctx.drawImage(streaks(false), 0, 0); ctx.globalAlpha = 0.35; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(soft, 0, 0, S, S); });
+  void n;
+  const rough = tex(streaks(true), false);
+  return new THREE.MeshPhysicalMaterial({
+    map: tex(map), roughnessMap: rough, bumpMap: rough, bumpScale: 0.25,
+    metalness: 1, roughness: 0.38, anisotropy: 0.85, anisotropyRotation: 0, clearcoat: 0.15, clearcoatRoughness: 0.4,
+  });
+}
+
+/** Clinical white ceramic: deep glossy glaze with a barely visible cloudiness. */
+function ceramic() {
+  const f = fbm(512, 31, 5, 3);
+  const map = noiseCanvas(f, 512, [236, 240, 238], [250, 251, 250], 1.4);
+  return new THREE.MeshPhysicalMaterial({
+    map: tex(map), roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03, sheen: 0.4, sheenColor: new THREE.Color('#e8fff7'),
+    sheenRoughness: 0.6, ior: 1.5, specularIntensity: 0.9,
+  });
+}
+
+/** Light architectural concrete: soft clouds, fine sand grain and a few pores. */
+function concrete() {
+  const n = 1024;
+  const clouds = fbm(256, 41, 5, 3);
+  const grain = fbm(512, 43, 3, 48);
+  const pores = (relief: boolean) => canvas((ctx) => {
+    const r = rng(47);
+    ctx.drawImage(noiseCanvas(clouds, 256, relief ? [100, 100, 100] : [146, 142, 136], relief ? [160, 160, 160] : [192, 188, 182], 2.2), 0, 0, S, S);
+    ctx.globalAlpha = relief ? 0.55 : 0.35;
+    ctx.globalCompositeOperation = relief ? 'source-over' : 'multiply';
+    ctx.drawImage(noiseCanvas(grain, 512, [150, 150, 150], [255, 255, 255], 2.2), 0, 0, S, S);
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 180; i++) {
+      const x = r() * S, y = r() * S, rad = 1.2 + r() * r() * 5;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, relief ? 'rgba(10,10,10,1)' : 'rgba(55,52,48,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  void n;
+  return new THREE.MeshStandardMaterial({ map: tex(pores(false)), bumpMap: tex(pores(true), false), bumpScale: 1.4, roughness: 0.88 });
 }
 
 /** Glazed white bathroom tiles with grey grout. */
@@ -171,16 +185,27 @@ function tiles() {
   return new THREE.MeshPhysicalMaterial({ map: tex(draw(false)), bumpMap: tex(draw(true), false), bumpScale: 2.5, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 });
 }
 
-/** Glossy red lacquer with an iridescent sheen (creative agencies). */
-function lacquer() {
-  return new THREE.MeshPhysicalMaterial({
-    color: '#e0352a', roughness: 0.18, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04,
-    iridescence: 0.9, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520],
-  });
+/** Glossy lacquer for agencies: signal red plus a deep navy as second colour. */
+function lacquer(color: string, seed: number) {
+  const f = fbm(256, seed, 4, 3);
+  const c = new THREE.Color(color);
+  const lo = c.clone().multiplyScalar(0.92), hi = c.clone().lerp(new THREE.Color('#ffffff'), 0.04);
+  const to = (x: THREE.Color) => [x.r * 255, x.g * 255, x.b * 255].map((v) => Math.round(Math.pow(v / 255, 1 / 2.2) * 255)) as [number, number, number];
+  return new THREE.MeshPhysicalMaterial({ map: tex(noiseCanvas(f, 256, to(lo), to(hi), 0.25)), roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.03, ior: 1.5 });
 }
 
 const builders: Record<string, () => THREE.MeshStandardMaterial> = {
-  eiche: oak, stahl: steel, keramik: ceramic, beton: concrete, chrom: tiles, lack: lacquer,
+  eiche: oak, stahl: steel, keramik: ceramic, beton: concrete, chrom: tiles,
+  lack: () => lacquer('#d83a26', 61), 'lack-2': () => lacquer('#1d2a5e', 67),
+};
+
+/** Some branches mix two finishes (e.g. agencies: red and navy) – every n-th plain cube gets the second one. */
+export const SECOND_FINISH: Record<string, { key: string; every: number }> = { lack: { key: 'lack-2', every: 3 } };
+
+/** Colour of the hole light and of the glowing edges, per branch material: [glow, rim]. */
+export const GLOW_COLORS: Record<string, [string, string]> = {
+  eiche: ['#ffb15a', '#f29a45'], stahl: ['#7fbcff', '#5aa6f5'], keramik: ['#4fe0b6', '#2fcf9f'],
+  beton: ['#ffc47a', '#f2a650'], chrom: ['#62b8ff', '#3f9ff0'], lack: ['#ff9a6a', '#ff7f4f'],
 };
 
 export function makeCubeMaterial(key: string): THREE.MeshStandardMaterial {

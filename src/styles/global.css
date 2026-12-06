@@ -15,7 +15,15 @@
   --sans: 'Schibsted Grotesk', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --surface: color-mix(in oklab, #fff 72%, var(--bg));
+  --surface: color-mix(in oklab, var(--bg) 80%, #fff);
+}
+/* derived colours are re-computed on <body>, where the branch theme sets --bg / --ink / --accent */
+body {
+  --muted: color-mix(in oklab, var(--ink) 62%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 14%, var(--bg));
+  --card: color-mix(in oklab, var(--ink) 5%, var(--bg));
+  --glass: color-mix(in oklab, var(--bg) 62%, transparent);
+  --surface: color-mix(in oklab, var(--bg) 80%, #fff);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
