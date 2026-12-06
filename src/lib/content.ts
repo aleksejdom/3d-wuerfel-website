@@ -54,8 +54,11 @@ export async function getContent(): Promise<Content> {
     cache = { at: Date.now(), data };
     return data;
   } catch (err) {
-    console.warn('[content] WordPress nicht erreichbar, nutze Fallback:', (err as Error).message);
-    return cache?.data ?? (fallback as Content);
+    const e = err as Error & { cause?: { code?: string; message?: string } };
+    console.warn('[content] WordPress nicht erreichbar, nutze Fallback:', e.message, e.cause?.code ?? e.cause?.message ?? '');
+    // remember the failure for a while so not every request waits for WordPress
+    cache = { at: Date.now() - TTL + 15_000, data: cache?.data ?? (fallback as Content) };
+    return cache.data;
   }
 }
 
