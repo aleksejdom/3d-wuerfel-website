@@ -1,0 +1,120 @@
+---
+import { servicesFor, type Branch, type Content } from '../lib/content';
+interface Props { content: Content; branch?: Branch }
+const { content, branch } = Astro.props;
+const current = branch ?? content.branches[0];
+const services = servicesFor(content, current);
+const year = new Date().getFullYear();
+---
+<footer class="sf" data-footer>
+  <div class="sf__inner">
+    <div class="sf__top">
+      <div class="sf__claim">
+        <p class="sf__line">3D, das verkauft.</p>
+        <a class="sf__mail" href={`mailto:${content.site.email}`}>{content.site.email} <span aria-hidden="true">↗</span></a>
+      </div>
+      <nav class="sf__cols" aria-label="Fußnavigation">
+        <div class="sf__col sf__col--wide">
+          <p class="sf__label">Leistungen</p>
+          <ul>{services.map((s) => <li><a href={`/${current.slug}/${s.slug}`}>{s.cube.replace(/­/g, '')}</a></li>)}</ul>
+        </div>
+        <div class="sf__col">
+          <p class="sf__label">Branchen</p>
+          <ul>{content.branches.map((b) => <li><a href={`/${b.slug}`} aria-current={b.slug === branch?.slug ? 'page' : undefined}>{b.name}</a></li>)}</ul>
+        </div>
+        <div class="sf__col">
+          <p class="sf__label">Kontakt</p>
+          <ul>
+            <li><a href={`/${current.slug}#kontakt`}>Testrendering anfragen</a></li>
+            <li><a href={`mailto:${content.site.email}`}>E-Mail schreiben</a></li>
+            <li><a href="/">Zu den Würfeln</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <p class="sf__word" aria-hidden="true" data-fit><span>DMW Agency</span></p>
+
+    <div class="sf__bar">
+      <p class="sf__copy">© {year} {content.site.name}. Alle Rechte vorbehalten.</p>
+      <div class="sf__tools">
+        <div class="theme" role="radiogroup" aria-label="Darstellung">
+          <button type="button" role="radio" data-theme-set="system" aria-label="Wie System">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          </button>
+          <button type="button" role="radio" data-theme-set="light" aria-label="Hell">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <button type="button" role="radio" data-theme-set="dark" aria-label="Dunkel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          </button>
+        </div>
+        <a class="sf__top-link" href="#" data-to-top data-no-transition>Nach oben ↑</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .sf { background: #0b0b0b; color: #f4f2ee; padding: clamp(48px, 6vw, 80px) 0 28px; overflow: hidden; }
+  .sf__inner { width: min(1720px, 100% - clamp(32px, 8vw, 200px)); margin-inline: auto; }
+  .sf__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 48px; align-items: start; }
+  .sf__claim { display: flex; flex-direction: column; gap: 22px; }
+  .sf__line { margin: 0; font: 600 clamp(34px, 3.6vw, 56px)/1 var(--head); letter-spacing: -0.045em; }
+  .sf__mail { font: 400 clamp(20px, 1.8vw, 28px)/1.2 var(--head); color: rgb(244 242 238 / .62); text-decoration: none; letter-spacing: -0.01em; transition: color .3s; }
+  .sf__mail:hover { color: #fff; }
+  .sf__cols { display: grid; grid-template-columns: 1.3fr 1fr .8fr; gap: 32px; }
+  .sf__label { margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px solid rgb(255 255 255 / .16); font: 400 13px/1 var(--mono); color: rgb(244 242 238 / .55); }
+  .sf__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .sf__col--wide ul { grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .sf__col a { color: #f4f2ee; text-decoration: none; font-size: 15px; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ease); }
+  .sf__col a:hover, .sf__col a[aria-current] { background-size: 100% 1px; }
+  .sf__word { margin: clamp(40px, 7vw, 110px) 0 clamp(20px, 3vw, 40px); font: 600 18vw/0.82 var(--head); letter-spacing: -0.06em; white-space: nowrap; color: #f4f2ee; overflow: hidden; padding-bottom: .2em; margin-bottom: 0; }
+  .sf__word span { display: inline-block; }
+  .sf__bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .16); font-size: 13px; }
+  .sf__copy { margin: 0; color: rgb(244 242 238 / .7); }
+  .sf__tools { display: flex; align-items: center; gap: 22px; }
+  .theme { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .2); }
+  .theme button { width: 34px; height: 30px; border-radius: 999px; border: 0; background: transparent; color: rgb(244 242 238 / .6); display: grid; place-items: center; transition: background .3s, color .3s; }
+  .theme button[aria-checked='true'] { background: rgb(255 255 255 / .14); color: #fff; }
+  .theme button:hover { color: #fff; }
+  .sf__top-link { font: 400 13px/1 var(--mono); color: #f4f2ee; text-decoration: none; }
+  @media (max-width: 900px) {
+    .sf__top { grid-template-columns: 1fr; }
+    .sf__cols { grid-template-columns: 1fr 1fr; }
+    .sf__col--wide { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { getTheme, setTheme } from '../scripts/theme';
+  gsap.registerPlugin(ScrollTrigger);
+
+  // giant word mark: always exactly as wide as the footer content
+  const word = document.querySelector<HTMLElement>('[data-fit]');
+  const span = word?.querySelector('span');
+  const fit = () => {
+    if (!word || !span) return;
+    word.style.fontSize = '100px';
+    const w = span.getBoundingClientRect().width;
+    word.style.fontSize = `${(100 * word.clientWidth) / w * 0.995}px`;
+    ScrollTrigger.refresh();
+  };
+  document.fonts.ready.then(fit);
+  new ResizeObserver(fit).observe(document.querySelector('[data-footer]')!);
+
+  // letters rise while the footer scrolls in (works in both directions)
+  if (span && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.fromTo(span, { yPercent: 60 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: word, start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  }
+
+  // theme switch
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-set]')];
+  const mark = () => buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeSet === getTheme())));
+  buttons.forEach((b) => b.addEventListener('click', () => { setTheme(b.dataset.themeSet as 'system' | 'light' | 'dark'); mark(); }));
+  mark();
+
+  document.querySelector('[data-to-top]')?.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
+</script>

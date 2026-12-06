@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
 
@@ -98,10 +99,7 @@ const data = {
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <span>© {new Date().getFullYear()} {content.site.name}</span>
-    <a href={`mailto:${content.site.email}`}>{content.site.email}</a>
-  </footer>
+  <SiteFooter content={content} />
 
   <script type="application/json" id="ad3d-data" set:html={JSON.stringify(data)} />
 </Base>
@@ -159,7 +157,6 @@ const data = {
   .service-card:hover { transform: translateY(-4px); border-color: var(--ink); }
   .service-card__title { font: 600 24px/1.1 var(--head); letter-spacing: -0.02em; hyphens: manual; }
   .service-card__text { color: var(--muted); font-size: 15px; }
-  .footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 40px 0 56px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   @media (max-width: 760px) {
     .hero__copy { top: 92px; left: 20px; right: 20px; }
     .hero__copy :global(.lead) { display: none; }
@@ -222,7 +219,7 @@ const data = {
       services: sceneServices,
       material: current.material,
       accent: current.theme.accent,
-      floor: current.theme.bg,
+      floor: getComputedStyle(document.body).getPropertyValue('--bg').trim() || current.theme.bg,
       onHit: go,
       onLostChange: (n) => {
         recallBtn.hidden = n === 0;
@@ -237,6 +234,8 @@ const data = {
     stage.querySelector('.stage__fallback p')!.textContent = 'Animationen sind reduziert – alle Leistungen finden Sie unten.';
   }
 
+  document.addEventListener('ad3d:theme', () => setTimeout(() => scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim()), 50));
+
   document.querySelectorAll<HTMLButtonElement>('[data-branch]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const b = data.branches.find((x) => x.slug === btn.dataset.branch)!;
@@ -246,7 +245,7 @@ const data = {
       applyTheme(b);
       servicesOf(b).forEach((s, i) => Object.assign(sceneServices[i], s));
       scene?.setMaterial(b.material, b.theme.accent);
-      scene?.setFloor(b.theme.bg);
+      scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim() || b.theme.bg);
     }),
   );
 </script>

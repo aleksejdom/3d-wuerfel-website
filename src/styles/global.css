@@ -15,6 +15,7 @@
   --sans: 'Schibsted Grotesk', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
+  --surface: color-mix(in oklab, #fff 72%, var(--bg));
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -47,12 +48,32 @@ body::after {
 
 /* buttons & chips */
 .btn {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px;
-  border-radius: 999px; border: 1px solid var(--ink); background: transparent; text-decoration: none;
-  font-weight: 500; cursor: pointer; transition: transform .3s var(--ease), background .3s, color .3s;
+  --fill: var(--ink); --on: var(--bg);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 24px;
+  border-radius: 999px; border: 1px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none;
+  font: 500 13px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  transition: color .45s cubic-bezier(.7, 0, .2, 1) .05s, border-color .45s;
 }
-.btn:hover { transform: translateY(-2px); }
-.btn--solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* liquid fill: rises from below on hover, drains back on leave */
+.btn::before {
+  content: ''; position: absolute; z-index: -1; left: -30%; width: 160%; height: 260%; top: 100%;
+  border-radius: 46%; background: var(--fill); transform: translate3d(0, 0, 0) rotate(0deg);
+  transition: transform .7s cubic-bezier(.7, 0, .2, 1), border-radius .7s;
+}
+.btn::after { content: '↗'; font-size: 1.05em; letter-spacing: 0; transition: transform .45s cubic-bezier(.7, 0, .2, 1); }
+.btn--down::after { content: '↓'; }
+.btn--noarrow::after { content: none; }
+.btn:hover, .btn:focus-visible { color: var(--on); border-color: var(--fill); }
+.btn:hover::before, .btn:focus-visible::before { transform: translate3d(0, -72%, 0) rotate(8deg); border-radius: 38%; }
+.btn:hover::after { transform: translate(2px, -2px); }
+.btn--solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); --fill: var(--ink); --on: var(--bg); }
+
+/* ink cursor */
+html.has-ink body, html.has-ink :is(a, button, summary, label, .btn, .chip, [role="button"], select, .picker__opt, .sq) { cursor: none; }
+.ink { position: fixed; inset: 0; z-index: 10000; pointer-events: none; mix-blend-mode: difference; opacity: 0; }
+.ink__goo { position: absolute; inset: 0; filter: url(#ink-goo); }
+.ink i { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: #fff; will-change: transform; }
 .chip {
   display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
   border-radius: 999px; border: 1px solid var(--line); background: var(--glass);
@@ -88,3 +109,16 @@ html.pt-cover body::after { content: ''; position: fixed; inset: 0; z-index: 999
 .pt i { background: var(--pt-color); transform-origin: center; will-change: transform; outline: 1px solid var(--pt-color); }
 .pt__label { position: fixed; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 14px; color: var(--pt-ink); font: 600 clamp(22px, 2.6vw, 34px)/1 var(--head); letter-spacing: -0.03em; opacity: 0; }
 .pt__label b { width: 22px; height: 22px; border-radius: 5px; rotate: 45deg; background: var(--pt-ink); }
+
+/* dark mode – overrides the branch theme colours set on <body> */
+html[data-theme='dark'] body {
+  --bg: #121212 !important; --ink: #ECE8E1 !important; --accent-ink: #F3EFE7 !important;
+  --surface: color-mix(in oklab, #fff 6%, #121212);
+  --muted: color-mix(in oklab, #ECE8E1 60%, #121212);
+  --line: color-mix(in oklab, #ECE8E1 16%, #121212);
+  --card: color-mix(in oklab, #ECE8E1 6%, #121212);
+  --glass: color-mix(in oklab, #121212 62%, transparent);
+}
+html[data-theme='dark'] { color-scheme: dark; }
+html[data-theme='dark'] .btn--solid { --fill: var(--ink); --on: #121212; }
+html.theme-anim body, html.theme-anim body * { transition: background-color .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease) !important; }

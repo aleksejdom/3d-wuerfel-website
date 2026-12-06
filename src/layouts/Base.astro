@@ -33,6 +33,14 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
+      // theme before first paint (no flash): system / light / dark
+      try {
+        var tp = localStorage.getItem('ad3d-theme') || 'system';
+        document.documentElement.dataset.theme = tp === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : tp;
+      } catch (e) {}
+    </script>
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
       // keep the page covered until the entering transition takes over (no flash of content)
       try {
         var pt = JSON.parse(sessionStorage.getItem('ad3d-pt') || 'null');
@@ -48,7 +56,9 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
     <slot />
     <script>
       import { initPageTransition } from '../scripts/page-transition';
+      import { initInkCursor } from '../scripts/ink-cursor';
       initPageTransition();
+      initInkCursor();
     </script>
   </body>
 </html>
