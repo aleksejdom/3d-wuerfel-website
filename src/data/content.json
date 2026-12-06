@@ -58,7 +58,7 @@
         },
         "extra": {
           "headline": "Kamerafahrten, die verkaufen.",
-          "text": "Eine Fahrt durch die neue Küche oder die Treppe von unten nach oben: 3D-Animationen für Website, Social Media und Kundentermin.", "cards": [{ "title": "Treppe als Kamerafahrt", "image": "/media/schreiner-treppe.webp", "path": true }, { "title": "Sideboard als Produktfilm", "image": "/media/schreiner-sideboard-film.webp" }, { "title": "Küche als Rundgang", "image": "/media/schreiner-kueche-eiche.webp", "path": true }]
+          "text": "Eine Fahrt durch die neue Küche oder die Treppe von unten nach oben: 3D-Animationen für Website, Social Media und Kundentermin.", "cards": [{"title": "Treppe als Kamerafahrt", "image": "/media/schreiner-treppe.webp", "path": true}, {"title": "Kamerafahrt durch Ihre Werkstatt", "image": "/media/schreiner-werkstatt.webp", "path": true}, {"title": "Küche als Rundgang", "image": "/media/schreiner-kueche-eiche.webp", "path": true}, {"title": "Ankleide als Walk-through", "image": "/media/schreiner-ankleide.webp", "path": true}, {"title": "Medienwand im Dolly-Shot", "image": "/media/schreiner-medienwand.webp", "path": true}, {"title": "Holzbau als Drohnenflug", "image": "/media/schreiner-holzbau-drohne.webp", "path": true}, {"title": "Sideboard als Produktfilm", "image": "/media/schreiner-sideboard-film.webp"}]
         },
         "konzept": {
           "headline": "Von der Skizze zum Bild.",

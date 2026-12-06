@@ -35,7 +35,7 @@ const cards = sec.extra.cards ?? [];
 const chart = [38, 52, 46, 61, 74, 69, 92];
 // one picture per service for the stacked overview cards (falls back to a material gradient)
 const thumbs = [
-  sec.konfigurator.images?.[0], sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, cards[1]?.image,
+  sec.konfigurator.images?.[0], sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => c.title.includes('Sideboard')) ?? cards[1])?.image,
   sec.ar.image, web?.social, cards[0]?.image, sec.konzept.image,
 ];
 const stackHead = [
@@ -351,8 +351,13 @@ const jsonld = [
         </div>
         {cards.length > 1 && (
           <div class="arrows">
-            <button type="button" class="arrow" data-car="-1" aria-label="Zurück">←</button>
-            <button type="button" class="arrow" data-car="1" aria-label="Weiter">→</button>
+            <span class="arrows__count" aria-live="polite"><b data-car-index>01</b> / {String(cards.length).padStart(2, '0')}</span>
+            <button type="button" class="arrow" data-car="-1" aria-label="Vorherige Kamerafahrt">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </button>
+            <button type="button" class="arrow" data-car="1" aria-label="Nächste Kamerafahrt">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
           </div>
         )}
       </header>
@@ -685,9 +690,17 @@ const jsonld = [
   .bento__card--chart.is-in .bars span { height: var(--h); }
 
   /* 07 carousel */
-  .arrows { display: flex; gap: 10px; }
-  .arrow { width: 54px; height: 54px; border-radius: 16px; border: 0; background: var(--ink); color: var(--bg); font-size: 22px; cursor: pointer; transition: transform .2s var(--ease); }
-  .arrow:hover { transform: translateY(-2px); }
+  .arrows { display: flex; align-items: center; gap: 12px; flex: none; }
+  .arrows__count { font: 500 14px/1 var(--mono); color: var(--muted); margin-right: 14px; letter-spacing: .04em; white-space: nowrap; }
+  .arrows__count b { color: var(--ink); font-weight: 500; }
+  .arrow { position: relative; isolation: isolate; overflow: hidden; width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--ink); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: color .45s cubic-bezier(.7, 0, .2, 1), opacity .3s, border-color .3s; }
+  .arrow::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform .55s cubic-bezier(.7, 0, .2, 1); }
+  .arrow:hover:not(:disabled) { color: var(--bg); }
+  .arrow:hover:not(:disabled)::before { transform: scale(1); }
+  .arrow svg { transition: transform .45s cubic-bezier(.7, 0, .2, 1); }
+  .arrow[data-car='1']:hover:not(:disabled) svg { transform: translateX(3px); }
+  .arrow[data-car='-1']:hover:not(:disabled) svg { transform: translateX(-3px); }
+  .arrow:disabled { opacity: .28; cursor: default; }
   .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: min(46%, 640px); gap: clamp(14px, 1.8vw, 26px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; margin-right: calc(-1 * max(24px, (100vw - 1320px) / 2)); padding-right: max(24px, (100vw - 1320px) / 2); }
   .carousel::-webkit-scrollbar { display: none; }
   .carousel[data-drag] { cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -992,7 +1005,13 @@ const jsonld = [
     const cursor = document.querySelector<HTMLElement>('[data-drag-cursor]');
     let down = false, startX = 0, startScroll = 0, lastX = 0, lastT = 0, vel = 0, moved = 0, raf = 0;
     const max = () => track.scrollWidth - track.clientWidth;
+    const counter = document.querySelector('[data-car-index]');
+    const arrowsEl = [...document.querySelectorAll<HTMLButtonElement>('[data-car]')];
     const progress = () => {
+      const step = (slides[1]?.offsetLeft ?? 1) - (slides[0]?.offsetLeft ?? 0);
+      const idx = Math.min(slides.length - 1, Math.round(track.scrollLeft / Math.max(1, step)));
+      if (counter) counter.textContent = String(track.scrollLeft >= max() - 4 ? slides.length : idx + 1).padStart(2, '0');
+      arrowsEl.forEach((a) => (a.disabled = a.dataset.car === '-1' ? track.scrollLeft <= 4 : track.scrollLeft >= max() - 4));
       if (!bar) return;
       const visible = track.clientWidth / track.scrollWidth;
       bar.style.width = `${visible * 100}%`;
@@ -1019,7 +1038,7 @@ const jsonld = [
       track.setPointerCapture(e.pointerId);
     });
     track.addEventListener('pointermove', (e) => {
-      cursor && (cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`);
+      if (cursor) { cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`; }
       if (!down) return;
       const now = performance.now();
       moved = Math.max(moved, Math.abs(e.clientX - startX));
@@ -1041,7 +1060,7 @@ const jsonld = [
     track.addEventListener('click', (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
     track.addEventListener('scroll', progress, { passive: true });
     if (matchMedia('(hover: hover)').matches && cursor) {
-      track.addEventListener('pointerenter', (e) => { cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; cursor.classList.add('is-on'); });
+      track.addEventListener('pointerenter', (e) => { cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`; cursor.classList.add('is-on'); });
       track.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
     }
     new ResizeObserver(progress).observe(track);
@@ -1151,7 +1170,6 @@ const jsonld = [
     if (document.querySelector('.carousel')) {
       gsap.from('.slide', { x: 120, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.12, scrollTrigger: once('.carousel') });
       gsap.from('.slide__path', { strokeDashoffset: 600, duration: 2.2, ease: 'power2.out', delay: 0.5, scrollTrigger: once('.carousel') });
-      gsap.from('.arrow', { scale: 0.5, opacity: 0, duration: 0.6, ease: 'back.out(2)', stagger: 0.08, scrollTrigger: once('.carousel') });
     }
 
     // 08 sketch: wipes in from the left – like a pencil stroke turning into the picture
