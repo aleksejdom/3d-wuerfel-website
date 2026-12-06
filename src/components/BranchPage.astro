@@ -37,6 +37,13 @@ const web = sec.websites.web;
 const cards = sec.extra.cards ?? [];
 const chart = [38, 52, 46, 61, 74, 69, 92];
 const captcha = createChallenge();
+// lead text with an optional phrase that gets underlined while scrolling
+const leadParts = (() => {
+  const h = branch.hero?.highlight;
+  const lead = branch.hero?.lead ?? '';
+  const i = h ? lead.indexOf(h) : -1;
+  return i < 0 ? null : { before: lead.slice(0, i), hl: h!, after: lead.slice(i + h!.length) };
+})();
 const trust = content.site.trust;
 // one picture per service for the stacked overview cards (falls back to a material gradient)
 const thumbs = [
@@ -125,7 +132,7 @@ const jsonld = [
             <p class="xintro__statement">{hero.statement ?? hero.headline}</p>
           </div>
           <div class="xintro__body">
-            <p class="xintro__big" data-split>{hero.lead}</p>
+            <p class="xintro__big" data-split>{leadParts ? <>{leadParts.before}<span class="hl" data-hl>{leadParts.hl}</span>{leadParts.after}</> : hero.lead}</p>
             <div class="intro__actions">
               <a class="btn btn--solid" href="#kontakt">Projekt anfragen</a>
               <a class="btn btn--down" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen</a>
@@ -586,6 +593,8 @@ const jsonld = [
   .xintro__body { display: flex; flex-direction: column; gap: 34px; align-items: flex-start; }
   .xintro__big { margin: 0; font: 500 clamp(30px, 3.6vw, 60px)/1.08 var(--head); letter-spacing: -0.035em; text-wrap: pretty; }
   .xintro .intro__proof { grid-column: auto; }
+  .hl { --hl: var(--accent); background: linear-gradient(var(--hl), var(--hl)) 0 96% / var(--hl-p, 0%) .09em no-repeat; padding-bottom: .04em; }
+  :global(html[data-theme='dark']) .hl { --hl: color-mix(in oklab, var(--accent) 45%, #ffffff); }
   .xintro .intro__actions { margin-top: clamp(24px, 3vw, 44px); }
   .intro__copy .intro__actions { margin-top: 18px; }
   .intro--media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
@@ -1287,6 +1296,11 @@ const jsonld = [
 
     gsap.from('.faq__item', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, scrollTrigger: once('.faq__list') });
     gsap.from('.faq__head .lead, .faq__note, .faq__head .kicker', { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, scrollTrigger: once('.faq__head') });
+
+    // underline the key phrase of the intro text while it scrolls through
+    document.querySelectorAll<HTMLElement>('[data-hl]').forEach((hl) =>
+      gsap.fromTo(hl, { '--hl-p': '0%' }, { '--hl-p': '100%', ease: 'none',
+        scrollTrigger: { trigger: hl, start: 'top 72%', end: 'bottom 48%', scrub: 0.5 } }));
 
     // header: the picture narrows, gets round corners and gives way to the big text below
     const xh = document.querySelector<HTMLElement>('[data-xhero]');

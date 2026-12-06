@@ -43,7 +43,7 @@ export interface Branch {
   /** questions & answers (FAQ section + FAQPage schema) */
   faq?: { q: string; a: string }[];
   /** opening of the branch page */
-  hero?: { kicker: string; headline: string; lead: string; statement?: string; proof?: string[]; image?: string; imageLabel?: string };
+  hero?: { kicker: string; headline: string; lead: string; highlight?: string; statement?: string; proof?: string[]; image?: string; imageLabel?: string };
 }
 
 export interface Content {
