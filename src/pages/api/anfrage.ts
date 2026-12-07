@@ -82,7 +82,7 @@ export const POST: APIRoute = async ({ request }) => {
   const base = env('WP_URL').replace(/\/$/, '');
   if (base) {
     try {
-      const res = await fetch(`${base}/wp-json/ad3d/v1/anfrage`, {
+      const res = await fetch(`${base}/?rest_route=/ad3d/v1/anfrage`, {
         method: 'POST', body: form,
         headers: env('WP_FORM_KEY') ? { 'x-ad3d-key': env('WP_FORM_KEY') } : undefined,
         signal: AbortSignal.timeout(20000),

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AD 3D – Inhalte
  * Description: Branchen, Leistungen und Anfragen für die Astro-3D-Website. Liefert alles über /wp-json/ad3d/v1/content.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Author: Aleksej Domovec
  * Text Domain: ad3d
  */
@@ -114,7 +114,7 @@ function ad3d_render($name, $key, $value, $schema, $depth = 0) {
 		return;
 	}
 	if ($kind === 'objects') {
-		$value = is_array($value) ? $value : [];
+		$value = is_array($value) ? $value : (is_array($schema) ? $schema : []);
 		$tpl = array_map(fn($v) => is_bool($v) ? false : (is_array($v) ? [] : (is_int($v) ? 0 : '')), $schema[0]);
 		echo '<details class="ad3d-sec"><summary>' . $label . ' (' . count($value) . ')</summary>';
 		foreach (array_merge($value, [$tpl]) as $i => $item) {
@@ -290,7 +290,7 @@ function ad3d_rest_content() {
 		$d['name'] = get_the_title($p);
 		$branches[] = $d;
 	}
-	$res = ['branches' => $branches];
+	$res = ['version' => (int) get_option('ad3d_data_version', 0), 'branches' => $branches];
 	$site = get_option('ad3d_site');
 	if ($site) $res['site'] = $site;
 	$services = get_option('ad3d_services');
@@ -357,6 +357,34 @@ add_action('rest_api_init', function () {
 }, 15);
 
 /* ---------------------------------------------------------------- seed on activation */
+/* ---------------------------------------------------------------- data upgrade
+ * Version 0.1 seeded a shorter data set (old name, claim, no quote, branches without page texts).
+ * Once per data version: replace only those old seeds with the current website content, keep anything already edited in the new format. */
+const AD3D_DATA_VERSION = 3;
+function ad3d_upgrade_data() {
+	if ((int) get_option('ad3d_data_version', 0) >= AD3D_DATA_VERSION) return;
+	$data = ad3d_defaults();
+	if (!$data) return;
+	$site = get_option('ad3d_site');
+	if (!is_array($site) || empty($site['trust'])) update_option('ad3d_site', $data['site']);
+	$services = get_option('ad3d_services');
+	if (!is_array($services) || count($services) < count($data['services'] ?? [])) update_option('ad3d_services', $data['services']);
+	foreach ($data['branches'] ?? [] as $i => $b) {
+		$slug = $b['slug']; $name = $b['name'];
+		unset($b['name'], $b['slug']);
+		$post = get_page_by_path($slug, OBJECT, 'ad3d_branche');
+		if (!$post) {
+			$id = wp_insert_post(['post_type' => 'ad3d_branche', 'post_status' => 'publish', 'post_title' => $name, 'post_name' => $slug, 'menu_order' => $i]);
+			if (!is_wp_error($id)) update_post_meta($id, '_ad3d', $b);
+			continue;
+		}
+		$meta = get_post_meta($post->ID, '_ad3d', true);
+		if (!is_array($meta) || empty($meta['hero'])) update_post_meta($post->ID, '_ad3d', $b);
+	}
+	update_option('ad3d_data_version', AD3D_DATA_VERSION);
+}
+add_action('admin_init', 'ad3d_upgrade_data');
+
 register_activation_hook(__FILE__, function () {
 	$file = __DIR__ . '/content.json';
 	if (!file_exists($file)) return;

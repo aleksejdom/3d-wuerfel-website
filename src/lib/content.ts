@@ -79,9 +79,11 @@ export async function getContent(): Promise<Content> {
   if (!base) return fallback as Content;
   if (cache && Date.now() - cache.at < TTL) return cache.data;
   try {
-    const res = await fetch(`${base}/wp-json/ad3d/v1/content`, { signal: AbortSignal.timeout(4000) });
+    const res = await fetch(`${base}/?rest_route=/ad3d/v1/content`, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error(`WP ${res.status}`);
-    const wp = (await res.json()) as Partial<Content>;
+    const wp = (await res.json()) as Partial<Content> & { version?: number };
+    // plugin data older than version 3 is the outdated first seed – never let it override the site
+    if ((wp.version ?? 0) < 3) throw new Error(`Plugin-Daten veraltet (Version ${wp.version ?? 'alt'}) – bitte ad3d-content 0.3 hochladen`);
     const data = merge(fallback as Content, wp);
     cache = { at: Date.now(), data };
     return data;
