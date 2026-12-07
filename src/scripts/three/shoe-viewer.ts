@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 
 /**
- * Running shoe for the Agenturen AR section (/models/schuh.glb, brand marks removed from the texture).
+ * Running shoe for the Agenturen AR section (/models/schuh.glb, scanned model with its 2K photo textures).
  *  - ad3d:material <blau|rot|gruen|lila> → colourway (texture swap, same model)
  *  - ad3d:export → GLB of the current colourway in real size (about 29 cm long)
  */
@@ -68,7 +68,8 @@ export function initShoe(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: 
       m.castShadow = true; m.receiveShadow = true;
       const src = m.material as THREE.MeshStandardMaterial;
       baseTex = src.map; if (baseTex) cache.set('blau', baseTex);
-      mat = new THREE.MeshStandardMaterial({ map: src.map, normalMap: src.normalMap, roughness: 0.72, metalness: 0, envMapIntensity: 0.9 });
+      if (src.map) src.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      mat = new THREE.MeshStandardMaterial({ map: src.map, normalMap: src.normalMap, roughness: 0.62, metalness: 0, envMapIntensity: 0.65 });
       m.material = mat;
     });
     shoe.add(root);
