@@ -56,7 +56,7 @@ const leadParts = (() => {
 const trust = content.site.trust;
 // one picture per service for the stacked overview cards (falls back to a material gradient)
 const thumbs = [
-  sec.konfigurator.images?.[0], sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => /Sideboard|Schnitt/.test(c.title)) ?? cards[1])?.image,
+  sec.konfigurator.images?.[0] ?? sec.konfigurator.image, sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => /Sideboard|Schnitt/.test(c.title)) ?? cards[1])?.image,
   sec.ar.image, web?.social, cards[0]?.image, sec.konzept.image,
 ];
 const stackHead = [

@@ -70,6 +70,9 @@ function attach(box: HTMLElement) {
       box.appendChild(c);
       const tex = new THREE.Texture(img);
       tex.colorSpace = THREE.SRGBColorSpace;
+      // no mipmaps: odd image sizes (e.g. 457 × 461) otherwise fail to upload and render black
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
       tex.needsUpdate = true;
       const pos = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
       mat = new THREE.ShaderMaterial({
