@@ -409,7 +409,7 @@ const jsonld = [
           <p class="lead">{sec.explosion.text}</p>
           <p class="kicker kicker--muted">Scrollen zum Zerlegen</p>
         </header>
-        <div class="viewer viewer--explode" data-viewer data-mode="explode" data-kind={branch.demo} data-material={branch.demo === 'sideboard' ? 'nussbaum' : mat}>
+        <div class="viewer viewer--explode" data-viewer data-mode="explode" data-kind={sec.explosion.model ?? branch.demo} data-material={branch.demo === 'sideboard' ? 'nussbaum' : mat}>
           {(sec.explosion.labels ?? []).map((l, i) => <span class="part-label pill glass" data-label={i}><i></i>{l}</span>)}
         </div>
         <span class="progress" aria-hidden="true"><i></i></span>
@@ -934,6 +934,7 @@ const jsonld = [
   .ear:global(.is-open) .ear__stage .drain__label { opacity: 1; pointer-events: auto; }
   .grip__stage { background: radial-gradient(120% 90% at 60% 30%, #34363b 0%, #1d1e21 70%); }
   .grip .ear__legend button::before { background: #ff6a1a; }
+  .ar__body--split .walkin__group > .kicker { font-size: clamp(9px, 0.62vw, 11px); letter-spacing: .08em; }
   .ar__body--split .villa__toggle { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
   .ear__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .ear__legend button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px/1.2 var(--sans); cursor: pointer; text-align: left; transition: border-color .25s, background .25s; }
@@ -1011,7 +1012,7 @@ const jsonld = [
   .ar { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); gap: clamp(12px, 1.4vw, 22px); }
   .ar__stage { padding: clamp(22px, 3vw, 48px); display: flex; flex-direction: column; gap: 18px; border-radius: clamp(22px, 2.6vw, 36px); }
   .ar__stage .h2 { max-width: none; font-size: clamp(40px, 5.6vw, 92px); }
-  .ar__meta { display: flex; justify-content: space-between; padding-top: 8px; }
+  .ar__meta { display: flex; justify-content: space-between; padding-top: clamp(20px, 2.4vw, 36px); }
   .viewer--soft { border-radius: 26px; background: var(--bg); aspect-ratio: 16 / 9; }
   .badge360 { position: absolute; right: 18px; top: 18px; display: grid; justify-items: center; gap: 4px; padding: 12px 14px; border-radius: 18px; font: 600 15px/1 var(--head); color: var(--accent); pointer-events: none; }
   .ar__side { display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 1.4vw, 22px); }

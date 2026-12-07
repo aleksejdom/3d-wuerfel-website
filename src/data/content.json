@@ -44,10 +44,15 @@
           "text": "Ein Foto vom Raum reicht. Wir setzen den Einbauschrank millimetergenau in die Nische, mit echtem Licht und Schatten.", "imageBefore": "/media/schreiner-raum-vorher.webp", "imageAfter": "/media/schreiner-raum-nachher.webp"
         },
         "explosion": {
-          "headline": "Handwerk, das man sieht.",
-          "text": "Zinkung, Beschläge, Oberflächen: Die Explosionsdarstellung zeigt, was in Ihrer Arbeit steckt.",
-          "labels": ["Massivholz-Zinkung", "Blum Tip-On", "Geölte Oberfläche"]
-        },
+            "headline": "Handwerk, das man sieht.",
+            "text": "Arbeitsplatte, Fronten, Korpus: Die Explosionsdarstellung zerlegt die Einbauküche aus Ulme in ihre Bauteile und zeigt, was in Ihrer Arbeit steckt.",
+            "labels": [
+              "Arbeitsplatte",
+              "Unterschränke",
+              "Oberschränke"
+            ],
+            "model": "kueche"
+          },
         "ar": {
           "headline": "Drehen. Zoomen. Hinstellen.",
           "text": "Ihr Kunde dreht das Möbel im Browser und stellt es per Smartphone in sein Wohnzimmer. Ohne App.", "image": "/media/schreiner-ar-raum.webp"

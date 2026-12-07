@@ -23,6 +23,7 @@ export interface Section {
   images?: string[];
   /** konfigurator: special 3D configurator, e.g. 'dusche' (tile shapes + colours); explosion: 'rinne' (drain in a floor section) */
   kind?: string;
+  model?: string;
   /** a single image (konzept, ar phone photo) */
   image?: string;
   /** carousel cards (extra) */
