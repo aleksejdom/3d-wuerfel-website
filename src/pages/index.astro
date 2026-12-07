@@ -222,17 +222,17 @@ const data = {
     .hero__hint :global([data-hint-text]) { white-space: nowrap; }
     /* branch picker as a compact dropdown: current branch + chevron, tap opens the full list */
     .branchbar {
-      bottom: 16px; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px;
-      border-radius: 26px; overflow: visible; width: max-content; max-width: calc(100% - 24px);
+      bottom: 16px; display: flex; flex-wrap: nowrap; align-items: center; gap: 14px;
+      border-radius: 26px; overflow: visible; width: calc(100% - 32px); max-width: none;
     }
-    .branchbar:global(.is-open) { flex-direction: column; align-items: stretch; padding: 12px 6px 6px; }
+    .branchbar:global(.is-open) { flex-direction: column; align-items: stretch; gap: 2px; padding: 12px 6px 6px; }
     .branchbar:global(.is-open) .branchbar__label { padding: 0 12px 6px; }
     .branchbar__label { padding: 0 4px 0 10px; }
-    .branchbar__btn { padding: 0 12px 0 10px; font-size: 15px; }
+    .branchbar__btn { padding: 0 14px 0 10px; font-size: 15px; flex: 1; min-width: 0; }
     .branchbar__btn:not([aria-pressed='true']) { display: none; }
     .branchbar:global(.is-open) .branchbar__btn { display: inline-flex; }
     .branchbar__btn[aria-pressed='true'] { order: 99; }
-    .branchbar :global(.branchbar__chev) { display: block; margin-left: 2px; transition: rotate .3s var(--ease); }
+    .branchbar :global(.branchbar__chev) { display: block; margin-left: auto; flex: none; transition: rotate .3s var(--ease); }
     .branchbar__btn:not([aria-pressed='true']) :global(.branchbar__chev) { display: none; }
     .branchbar:global(.is-open) .branchbar__btn[aria-pressed='true'] :global(.branchbar__chev) { rotate: 180deg; }
     .toast { bottom: 140px; width: calc(100% - 32px); flex-wrap: wrap; row-gap: 10px; padding: 12px 12px 12px 18px; }
