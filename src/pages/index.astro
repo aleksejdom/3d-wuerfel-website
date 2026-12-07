@@ -1,4 +1,5 @@
 ---
+import LogoMark from '../components/LogoMark.astro';
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -33,7 +34,7 @@ const data = {
 ---
 <Base title={`${content.site.name} – 3D-Visualisierung, Konfiguratoren & AR für Ihre Branche`} branch={first} description={content.site.sub} canonical="/" jsonld={jsonld}>
   <header class="nav glass">
-    <a class="nav__logo" href="/">{content.site.name}</a>
+    <a class="nav__logo" href="/"><LogoMark />{content.site.name}</a>
     <nav class="nav__links" aria-label="Hauptnavigation">
       <a href="#leistungen">Leistungen</a>
       <a href="#branchen">Branchen</a>
