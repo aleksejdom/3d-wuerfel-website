@@ -21,10 +21,27 @@ const frag = /* glsl */ `
   uniform float time;
   varying vec2 vUv;
 
+  uniform float fit;       // 0 = cover (zoomed like the CSS parallax crop), 1 = contain with padding
+  uniform vec2 pad;        // padding as a fraction of the element (contain only)
+  uniform vec3 bg;         // colour around a contained image
+
   vec2 cover(vec2 uv) {
     float rs = res.x / res.y, ri = imgRes.x / imgRes.y;
+    if (fit > 0.5) {
+      vec2 inner = res * (1.0 - 2.0 * pad);
+      float rc = inner.x / inner.y;
+      vec2 scale = rc > ri ? vec2(rc / ri, 1.0) : vec2(1.0, ri / rc);
+      vec2 u = (uv - pad) / (1.0 - 2.0 * pad);
+      return (u - 0.5) * scale + 0.5;
+    }
     vec2 scale = rs > ri ? vec2(1.0, ri / rs) : vec2(rs / ri, 1.0);
+    // the photos sit 116 % tall in their frames (parallax), so their edges never show: match that crop
+    scale *= 0.86;
     return (uv - 0.5) * scale + 0.5 + (focus - 0.5) * (1.0 - scale);
+  }
+  vec4 tex(vec2 uv) {
+    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(bg, 1.0);
+    return texture2D(map, uv);
   }
 
   void main() {
@@ -37,9 +54,9 @@ const frag = /* glsl */ `
     vec2 uv = vUv - (vUv - mouse) * lens * 0.16 + dir * ripple;
     float split = (lens * 0.006 + abs(ripple) * 0.8);
     vec2 cuv = cover(uv);
-    float r = texture2D(map, cover(uv + dir * split)).r;
-    vec4 g = texture2D(map, cuv);
-    float b = texture2D(map, cover(uv - dir * split)).b;
+    float r = tex(cover(uv + dir * split)).r;
+    vec4 g = tex(cuv);
+    float b = tex(cover(uv - dir * split)).b;
     vec3 col = vec3(r, g.g, b);
     col += lens * 0.05;                                        // a touch of light in the lens
     gl_FragColor = vec4(col, 1.0);
@@ -74,13 +91,19 @@ function attach(box: HTMLElement) {
       tex.generateMipmaps = false;
       tex.minFilter = THREE.LinearFilter;
       tex.needsUpdate = true;
-      const pos = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const cs = getComputedStyle(img);
+      const pos = cs.objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const contain = cs.objectFit === 'contain';
+      const bgc = new THREE.Color(cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : '#000');
       mat = new THREE.ShaderMaterial({
         vertexShader: vert, fragmentShader: frag,
         uniforms: {
           map: { value: tex }, mouse: { value: new THREE.Vector2(0.5, 0.5) }, res: { value: new THREE.Vector2(1, 1) },
           imgRes: { value: new THREE.Vector2(img.naturalWidth, img.naturalHeight) },
           focus: { value: new THREE.Vector2(pos[0] || 0.5, 1 - (pos[1] || 0.5)) }, strength: { value: 0 }, time: { value: 0 },
+          fit: { value: contain ? 1 : 0 },
+          pad: { value: new THREE.Vector2(parseFloat(cs.paddingLeft) / box.clientWidth || 0, parseFloat(cs.paddingTop) / box.clientHeight || 0) },
+          bg: { value: new THREE.Vector3(bgc.r, bgc.g, bgc.b) },
         },
       });
       scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));

@@ -433,7 +433,6 @@ const jsonld = [
                   <li><b>3</b>Mit dem Handy um das Modell gehen und von der Seite in die geöffnete Baugruppe schauen</li>
                 </ol>
                 <div class="walkin__group">
-                  <span class="kicker">Parallelgreifer · Messe-Exponat</span>
                   <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Zusammenbauen" data-off="Innenleben zeigen" aria-pressed="false">Innenleben zeigen</button>
                   <button type="button" class="villa__demo" data-villa-demo>Ganze Animation abspielen</button>
                 </div>
@@ -447,7 +446,6 @@ const jsonld = [
                   <li><b>3</b>„Schädeldecke öffnen“ antippen: Die Kalotte klappt nach hinten und gibt das Gehirn frei</li>
                 </ol>
                 <div class="walkin__group">
-                  <span class="kicker">Schädel mit Gehirn · Originalgröße</span>
                   <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Schädeldecke schließen" data-off="Schädeldecke öffnen" aria-pressed="false">Schädeldecke öffnen</button>
                   <button type="button" class="villa__demo" data-villa-demo>Ganze Animation abspielen</button>
                 </div>
@@ -461,7 +459,6 @@ const jsonld = [
                   <li><b>3</b>„Schnitt öffnen“ antippen und ins Innere schauen</li>
                 </ol>
                 <div class="walkin__group">
-                  <span class="kicker">Ohrmodell · etwa 6-fach vergrößert</span>
                   <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Schnitt schließen" data-off="Schnitt öffnen" aria-pressed="false">Schnitt öffnen</button>
                   <button type="button" class="villa__demo" data-villa-demo>Ganze Animation abspielen</button>
                 </div>
@@ -475,7 +472,6 @@ const jsonld = [
                   <li><b>3</b>Um das Modell herumgehen, ein weiterer Tipp schließt das Haus</li>
                 </ol>
                 <div class="walkin__group">
-                  <span class="kicker">Stadtvilla · Flachdach · Holzfassade</span>
                   <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Haus schließen" data-off="Erdgeschoss ansehen" aria-pressed="false">Erdgeschoss ansehen</button>
                   <button type="button" class="villa__demo" data-villa-demo>20-Sekunden-Vorführung abspielen</button>
                 </div>
@@ -1124,6 +1120,9 @@ const jsonld = [
     --steel: repeating-linear-gradient(90deg, rgb(255 255 255 / .05) 0 1px, transparent 1px 3px),
       linear-gradient(120deg, #e3e5e7 0%, #aeb3b8 34%, #eceef0 52%, #9fa4a9 78%, #c9ccd0 100%);
   }
+  /* Metall: the part sits fully inside the tiles, with room around it */
+  :global(body[data-branch='metall']) .mosaic .tile img { object-fit: contain; height: 100% !important; top: 0 !important; transform: none !important; padding: 9%; background: #050505; }
+  :global(body[data-branch='metall']) .mosaic .tile--slim img { padding: 9% 4%; }
   :global(body[data-branch='metall']) :is(.slide, .stack__card--1, .ar__phone-card, .bento__card--green) {
     background: var(--steel); border-color: #c3c7cb; color: #15171A;
   }

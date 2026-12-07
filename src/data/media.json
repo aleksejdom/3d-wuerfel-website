@@ -64,16 +64,23 @@
     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065148_f6bde88a-5b42-432f-a852-aaf149cf11d7.png"
   },
   "metall-ventil-edelstahl": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png"
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
+    "tint": "#c3c9cf"
   },
   "metall-ventil-pulver": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065256_f74c946a-dfa9-46d6-8eed-bf497f96c25d.png"
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
+    "tint": "#2f5876",
+    "brightness": 0.82
   },
   "metall-ventil-eloxal": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065259_6f4cb539-ea5d-42f7-a88f-43d344dff295.png"
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
+    "tint": "#7f97b8",
+    "brightness": 0.95
   },
   "metall-ventil-zink": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065256_dfadf62a-4959-4922-92ea-60c2e62b3638.png"
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
+    "tint": "#a6aeb2",
+    "brightness": 1.05
   },
   "metall-cad": {
     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065151_f7bc2e62-dbab-45da-ad44-5433a757e4e7.png"
