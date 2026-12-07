@@ -117,7 +117,9 @@ function merge(base: Content, wp: Partial<Content>): Content {
   const branches = (fromWp.length ? fromWp.map((b) => b.slug) : slugs).map((slug) => {
     const fb = base.branches.find((x) => x.slug === slug);
     const wb = fromWp.find((x) => x.slug === slug);
-    return fb ? deepMerge(fb, wb) : (wb as Branch);
+    const b = fb ? deepMerge(fb, wb) : (wb as Branch);
+    // WordPress returns titles HTML-encoded ("Schreiner &#038; Holzbau")
+    return { ...b, name: decodeEntities(b.name) };
   });
   const site = deepMerge(base.site, wp.site);
   return {
@@ -146,6 +148,13 @@ function optimizeImages<T>(value: T, base: string, key = ''): T {
     return out as T;
   }
   return value;
+}
+
+function decodeEntities(s: string) {
+  return String(s ?? '')
+    .replace(/&#0*(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&(amp|quot|apos|lt|gt|nbsp);/g, (_, e) => ({ amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: '\u00a0' })[e as 'amp']);
 }
 
 /** The 8 services as seen in a branch: the "extra" slot takes the branch's own name. */

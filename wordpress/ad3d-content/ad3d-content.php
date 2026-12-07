@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AD 3D – Inhalte
  * Description: Branchen, Leistungen und Anfragen für die Astro-3D-Website. Liefert alles über /wp-json/ad3d/v1/content.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Author: Aleksej Domovec
  * Text Domain: ad3d
  */
@@ -287,7 +287,7 @@ function ad3d_rest_content() {
 	foreach ($posts as $p) {
 		$d = ad3d_get($p->ID);
 		$d['slug'] = $p->post_name;
-		$d['name'] = get_the_title($p);
+		$d['name'] = html_entity_decode(get_the_title($p), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 		$branches[] = $d;
 	}
 	$res = ['version' => (int) get_option('ad3d_data_version', 0), 'branches' => $branches];
