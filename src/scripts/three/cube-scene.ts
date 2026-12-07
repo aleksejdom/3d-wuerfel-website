@@ -952,8 +952,7 @@ export async function createCubeScene(opts: SceneOptions) {
       if (performance.now() - inFlight.at > 3200 && !locked) {
         misses++;
         inFlight = null;
-        toast(misses > 1 ? 'Knapp daneben – die Zielhilfe wird stärker.' : 'Knapp daneben – noch ein Versuch?', 3000,
-          b.service ? { label: 'Direkt öffnen', run: () => opts.onHit(b.service!.slug) } : undefined);
+        // a miss only strengthens the aim assist for the next throw – no message
       }
     }
 
