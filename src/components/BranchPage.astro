@@ -8,6 +8,7 @@ import { servicesFor, type Branch, type Content } from '../lib/content';
 import { OPTION_MATERIALS, SWATCH } from '../scripts/three/materials';
 import { TILE_LOOKS } from '../scripts/three/tiles';
 import { DRAIN_PARTS, DRAIN_MODELS } from '../scripts/three/drain-scene';
+import { EAR_PARTS } from '../scripts/three/ear-model';
 
 interface Props { content: Content; branch: Branch; target?: string }
 const { content, branch, target } = Astro.props;
@@ -284,7 +285,41 @@ const jsonld = [
     </section>
 
     <!-- 04 Explosion -->
-    {sec.explosion.kind === 'rinne' ? (
+    {sec.explosion.kind === 'ohr' ? (
+    <section class="sec wrap" id={services[3].slug} data-service={3}>
+      <header class="sec__head">
+        <p class="kicker">{num(3)} — {kicker.explosion}</p>
+        <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        <p class="lead">{sec.explosion.text}</p>
+      </header>
+      <div class="drain ear" data-ear>
+        <div class="drain__stage card ear__stage" data-ear-stage>
+          <ol class="drain__steps" aria-label="Ablauf">
+            <li data-ear-step="1"><b>1</b> Ohrmuschel</li>
+            <li data-ear-step="2"><b>2</b> Ohr öffnen</li>
+            <li data-ear-step="3"><b>3</b> Im Schnitt zusammengesetzt</li>
+          </ol>
+          <button type="button" class="drain__hotspot" data-ear-hotspot aria-label="Ohr im Schnitt öffnen"><i></i><span>Ohr öffnen</span></button>
+          {Object.entries(EAR_PARTS).map(([k, p]) => (
+            <button type="button" class="drain__label pill glass" data-ear-part={k} aria-pressed="false"><i></i>{p.label}</button>
+          ))}
+        </div>
+        <aside class="drain__panel card card--white">
+          <div class="drain__info" aria-live="polite">
+            <h3 data-ear-title>Ein Blick ins Ohr</h3>
+            <p data-ear-text>Tippen Sie auf „Ohr öffnen“: Der Schnitt zeigt Gehörgang, Trommelfell und Gehörknöchelchen, die kurz entlang ihrer Achse auseinanderrücken.</p>
+          </div>
+          <ul class="ear__legend">
+            {Object.entries(EAR_PARTS).map(([k, p]) => <li><button type="button" data-ear-part={k} aria-pressed="false">{p.label}</button></li>)}
+          </ul>
+          <div class="drain__actions">
+            <button type="button" class="btn btn--solid btn--noarrow" data-ear-toggle>Ohr öffnen</button>
+            <button type="button" class="btn btn--noarrow" data-ear-reset disabled>Zur Ohrmuschel</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    ) : sec.explosion.kind === 'rinne' ? (
     <section class="sec wrap" id={services[3].slug} data-service={3}>
       <header class="sec__head">
         <p class="kicker">{num(3)} — {kicker.explosion}</p>
@@ -355,6 +390,20 @@ const jsonld = [
           <h2 class="h2" data-split>{sec.ar.headline}</h2>
           <div class="ar__meta"><span class="kicker">Im Browser</span><span class="kicker">Ohne App</span></div>
           <div class="ar__body ar__body--split">
+            {arKind === 'ohr' && (
+              <div class="walkin villa">
+                <ol class="walkin__steps">
+                  <li><b>1</b>QR-Code scannen und das vergrößerte Ohr auf den Beratungstisch stellen</li>
+                  <li><b>2</b>Von der Seite betrachten und näher herangehen</li>
+                  <li><b>3</b>„Schnitt öffnen“ antippen und ins Innere schauen</li>
+                </ol>
+                <div class="walkin__group">
+                  <span class="kicker">Ohrmodell · etwa 6-fach vergrößert</span>
+                  <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Schnitt schließen" data-off="Schnitt öffnen" aria-pressed="false">Schnitt öffnen</button>
+                  <button type="button" class="villa__demo" data-villa-demo>Ganze Animation abspielen</button>
+                </div>
+              </div>
+            )}
             {arKind === 'villa' && (
               <div class="walkin villa">
                 <ol class="walkin__steps">
@@ -369,7 +418,7 @@ const jsonld = [
                 </div>
               </div>
             )}
-            {arKind !== 'villa' && (
+            {arKind !== 'villa' && arKind !== 'ohr' && (
               <div class="ar__controls">
             {arKind === 'walkin' ? (
               <div class="walkin">
@@ -818,6 +867,13 @@ const jsonld = [
   .drain__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
   .drain__actions .btn:disabled { opacity: .4; pointer-events: none; }
   @media (max-width: 900px) { .drain { grid-template-columns: 1fr; } .drain__steps li { font-size: 11px; } }
+  .ear__stage { aspect-ratio: 16 / 11; }
+  .ear:global(.is-open) .ear__stage .drain__label { opacity: 1; pointer-events: auto; }
+  .ear__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .ear__legend button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px/1.2 var(--sans); cursor: pointer; text-align: left; transition: border-color .25s, background .25s; }
+  .ear__legend button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #2b8f72; }
+  .ear__legend button[aria-pressed='true'] { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, var(--bg)); }
+  .drain__actions .btn[disabled] { opacity: .4; pointer-events: none; }
   /* shower tile configurator */
   .tiles { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
   .tiles__stage { aspect-ratio: 4 / 3; position: relative; }
@@ -1228,6 +1284,15 @@ const jsonld = [
   );
 
   initViewers();
+  const earRoot = document.querySelector<HTMLElement>('[data-ear]');
+  if (earRoot) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('../scripts/three/ear-scene').then((m) => m.initEar(earRoot));
+    }, { rootMargin: '500px' });
+    io.observe(earRoot);
+  }
   const drainRoot = document.querySelector<HTMLElement>('[data-drain]');
   if (drainRoot) {
     const io = new IntersectionObserver(([e]) => {
@@ -1326,7 +1391,7 @@ const jsonld = [
     if (r) { r.value = btn.dataset.glass!; r.dispatchEvent(new Event('input')); }
   }));
   {
-    const villa = document.querySelector<HTMLElement>('#ar-viewer[data-kind="villa"]');
+    const villa = document.querySelector<HTMLElement>('#ar-viewer:is([data-kind="villa"], [data-kind="ohr"])');
     const toggle = document.querySelector<HTMLButtonElement>('[data-villa-toggle]');
     if (villa && toggle) {
       const show = (open: boolean) => { toggle.setAttribute('aria-pressed', String(open)); toggle.textContent = open ? toggle.dataset.on! : toggle.dataset.off!; };

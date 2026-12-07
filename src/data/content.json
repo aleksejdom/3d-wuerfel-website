@@ -337,18 +337,14 @@
             "imageAfter": "/media/medizin-raum-nachher.webp"
           },
           "explosion": {
-            "headline": "Aufbau verständlich zeigen.",
-            "text": "Gehäuse, Display, Sensor und Akku: Die Explosionsdarstellung erklärt Aufbau und Qualität Ihres Geräts, für Vertrieb, Schulung und Gebrauchsanweisung.",
-            "labels": [
-              "Gehäuse",
-              "Display",
-              "Sensor",
-              "Akku"
-            ]
+            "kind": "ohr",
+            "headline": "Ein Blick ins Ohr.",
+            "text": "Die Ohrmuschel im seitlichen Kopfausschnitt. Ein Tipp öffnet den Schnitt: Gehörgang, Trommelfell und Gehörknöchelchen rücken kurz auseinander, ein zweiter Tipp setzt alles wieder zusammen. So zeigt die Ärztin Eltern und Kindern im Gespräch genau die Stelle am Modell."
           },
           "ar": {
-            "headline": "Drehen. Prüfen. Platzieren.",
-            "text": "Geräte im Browser drehen und prüfen, dann per Smartphone in echter Größe in die eigene Praxis stellen. Ohne App.",
+            "kind": "ohr",
+            "headline": "Das Ohr auf dem Beratungstisch.",
+            "text": "QR-Code scannen und das vergrößerte Ohrmodell auf den Tisch stellen: von der Seite betrachten, näher herangehen und mit „Schnitt öffnen“ ins Innere schauen. Trommelfell und die Strukturen dahinter öffnen sich direkt im Raum. Ohne App.",
             "image": "/media/medizin-ar-praxis.webp"
           },
           "websites": {
@@ -448,9 +444,9 @@
           "roomAfter": "Praxisraum mit eingerichteter Behandlungseinheit",
           "roomPill": "Praxisfoto + Rendering",
           "arAlt": "Behandlungseinheit per AR in der Praxis",
-          "arOpen": "In der Praxis ansehen",
-          "arModalTitle": "Ihr Gerät. In echter Größe.",
-          "arModalText": "Mit dem Smartphone scannen: Das Modell öffnet sich in Ihrer Ausführung und lässt sich ohne App in die Praxis stellen.",
+          "arOpen": "Auf den Tisch stellen",
+          "arModalTitle": "Das Ohr. Auf dem Beratungstisch.",
+          "arModalText": "Mit dem Smartphone scannen: Das vergrößerte Ohrmodell lässt sich ohne App auf den Tisch stellen und mit „Schnitt öffnen“ von innen zeigen.",
           "browserHero": "Medizintechnik, die überzeugt.",
           "serpTitle": "Hersteller mit 3D-Produktwelt",
           "placeholder": "z. B. Handgerät, Explosionsdarstellung und Produktbilder für die Messe",
