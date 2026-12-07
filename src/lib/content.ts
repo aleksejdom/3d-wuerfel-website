@@ -84,7 +84,7 @@ export async function getContent(): Promise<Content> {
     const wp = (await res.json()) as Partial<Content> & { version?: number };
     // plugin data older than version 3 is the outdated first seed – never let it override the site
     if ((wp.version ?? 0) < 3) throw new Error(`Plugin-Daten veraltet (Version ${wp.version ?? 'alt'}) – bitte ad3d-content 0.3 hochladen`);
-    const data = merge(fallback as Content, wp);
+    const data = optimizeImages(merge(fallback as Content, wp), base);
     cache = { at: Date.now(), data };
     return data;
   } catch (err) {
@@ -126,6 +126,26 @@ function merge(base: Content, wp: Partial<Content>): Content {
     services: base.services.map((s, i) => deepMerge(s, wp.services?.find((w) => w.key === s.key) ?? wp.services?.[i])),
     branches,
   };
+}
+
+/**
+ * Images uploaded in WordPress are often several MB. Their URLs are routed through /api/img,
+ * which scales them down and serves WebP. The portrait is shown small, so it gets a smaller width.
+ */
+const IMG_RE = /\/wp-content\/uploads\/.+\.(jpe?g|png|webp|avif|tiff?)$/i;
+function optimizeImages<T>(value: T, base: string, key = ''): T {
+  if (typeof value === 'string') {
+    if (!value.startsWith(base) || !IMG_RE.test(value)) return value;
+    const w = key === 'photo' ? 320 : 2000;
+    return `/api/img?u=${encodeURIComponent(value)}&w=${w}` as T;
+  }
+  if (Array.isArray(value)) return value.map((v) => optimizeImages(v, base, key)) as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) out[k] = optimizeImages(v, base, k);
+    return out as T;
+  }
+  return value;
 }
 
 /** The 8 services as seen in a branch: the "extra" slot takes the branch's own name. */
