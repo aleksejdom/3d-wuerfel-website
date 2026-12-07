@@ -766,9 +766,10 @@
             ]
           },
           "ar": {
-            "headline": "Bad konfigurieren. Live ansehen.",
-            "text": "Die Armatur im Browser drehen und per Smartphone in echter Größe am eigenen Waschbecken ansehen. Ohne App.",
-            "image": "/img/sanitaer/ar-waschbecken.webp"
+            "kind": "walkin",
+            "headline": "Die Walk-in-Dusche. Im eigenen Bad.",
+            "text": "Die Dusche in Originalgröße ins eigene Bad stellen, die Glaswand zwischen 80, 100 und 120 cm umschalten und einen Schritt zur Seite gehen: So sieht Ihr Kunde sofort, wie weit das Glas in den Raum ragt und wie offen sich der Einstieg anfühlt. Ohne App.",
+            "image": "/img/sanitaer/schritt-fertig.webp"
           },
           "websites": {
             "headline": "Mehr Bäder. Mehr Aufträge.",
@@ -854,10 +855,10 @@
           "roomBefore": "Kundenfoto vom alten Bad",
           "roomAfter": "Kundenbad mit neuem Waschtisch",
           "roomPill": "Kundenfoto + Rendering",
-          "arAlt": "Armatur per AR am Waschbecken",
-          "arOpen": "Am eigenen Waschbecken ansehen",
-          "arModalTitle": "Ihre Armatur. In echter Größe.",
-          "arModalText": "Mit dem Smartphone scannen: Die Armatur öffnet sich in Ihrer Oberfläche und lässt sich ohne App am eigenen Waschbecken ansehen.",
+          "arAlt": "Walk-in-Dusche per AR im eigenen Bad",
+          "arOpen": "Im eigenen Bad platzieren",
+          "arModalTitle": "Ihre Dusche. In Originalgröße.",
+          "arModalText": "Mit dem Smartphone scannen: Die Walk-in-Dusche öffnet sich mit Ihrer Glasbreite und Ihren Fliesen und lässt sich ohne App im eigenen Bad platzieren.",
           "browserHero": "Ihr neues Bad.",
           "serpTitle": "Badsanierung aus einer Hand",
           "placeholder": "z. B. Badsanierung 8 m², bodengleiche Dusche, Bilder für das Angebot",

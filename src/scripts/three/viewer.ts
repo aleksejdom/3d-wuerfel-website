@@ -112,6 +112,7 @@ export function initViewer(el: HTMLElement) {
   }
 
   if (mode === 'orbit') {
+    if (kind === 'walkin') { camera.position.set(2.6, 1.7, 3.4); center.set(0, 0.95, 0.45); camera.lookAt(center); }
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(center);
     controls.enableDamping = true;

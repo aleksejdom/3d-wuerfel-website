@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeMaterial } from './materials';
-import { lookMaterial, type TileLook } from './tiles';
+import { lookMaterial, TILE_LOOKS, type TileLook } from './tiles';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
@@ -292,6 +292,61 @@ function dusche(): DemoModel {
   return model;
 }
 
+/** Walk-in shower in real size for AR (Sanitär & Bad): virtual back wall, glass panel 80 / 100 / 120 cm with a floor marking where the glass ends. */
+function walkin(): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const W = 1.6, H = 2.1, WALL = 0.06, GX = 0.35; // wall width, height, thickness; glass position (x)
+  let look: TileLook = 'travertin';
+  const tiled: THREE.Mesh[] = [];
+  const chrome = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.08 });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: '#eef6f7', roughness: 0.02, transmission: 0.9, thickness: 0.008, ior: 1.5, transparent: true, opacity: 0.32 });
+  const mark = new THREE.MeshBasicMaterial({ color: '#1c2e4a', transparent: true, opacity: 0.55 });
+  const add = <T extends THREE.Mesh>(m: T) => { m.castShadow = m.receiveShadow = true; g.add(m); parts.push({ mesh: m, base: new THREE.Vector3(), offset: new THREE.Vector3(), skin: false }); return m; };
+  const tilePlane = (w: number, h: number) => {
+    const geo = new THREE.PlaneGeometry(w, h);
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h);
+    const m = add(new THREE.Mesh(geo, lookMaterial(look)));
+    tiled.push(m);
+    return m;
+  };
+  // virtual back wall: slim panel with tiled front
+  add(new THREE.Mesh(new THREE.BoxGeometry(W, H, WALL), new THREE.MeshStandardMaterial({ color: '#f2f0eb', roughness: 0.9 }))).position.set(0, H / 2, -WALL / 2);
+  const front = tilePlane(W, H); front.position.set(0, H / 2, 0.001);
+  // walk-in floor tray (flush, tiled) in front of the wall
+  const floor = tilePlane(W, 1.25); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.004, 0.625);
+  add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.004, 0.05), new THREE.MeshStandardMaterial({ color: '#a9aeb3', metalness: 1, roughness: 0.25 }))).position.set(-0.05, 0.007, 0.09);
+  // glass panel: geometry spans z 0..1 and is scaled to the chosen width
+  const glassGeo = new THREE.BoxGeometry(0.008, H - 0.1, 1); glassGeo.translate(0, (H - 0.1) / 2 + 0.01, 0.5);
+  const glass = add(new THREE.Mesh(glassGeo, glassMat)); glass.position.x = GX;
+  const profGeo = new THREE.BoxGeometry(0.03, H - 0.1, 0.025); profGeo.translate(0, (H - 0.1) / 2 + 0.01, 0.0125);
+  add(new THREE.Mesh(profGeo, chrome)).position.x = GX;
+  const stayGeo = new THREE.CylinderGeometry(0.009, 0.009, 1, 12); stayGeo.rotateX(Math.PI / 2); stayGeo.translate(0, 0, 0.5);
+  const stay = add(new THREE.Mesh(stayGeo, chrome)); stay.position.set(GX, H - 0.16, 0);
+  // floor marking: line under the glass and a short bar where the glass ends
+  const lineGeo = new THREE.PlaneGeometry(0.012, 1); lineGeo.rotateX(-Math.PI / 2); lineGeo.translate(0, 0.006, 0.5);
+  const line = add(new THREE.Mesh(lineGeo, mark)); line.position.x = GX;
+  const endMark = add(new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.014), mark)); endMark.rotation.x = -Math.PI / 2; endMark.position.set(GX, 0.006, 0);
+  // shower system
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.95, 16), chrome)).position.set(-0.25, 1.55, 0.05);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.014, 48), chrome)).position.set(-0.25, 2.0, 0.34);
+  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 12), chrome)); arm.rotation.x = Math.PI / 2; arm.position.set(-0.25, 2.02, 0.19);
+  add(new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.07, 0.07, 3, 0.02), chrome)).position.set(-0.25, 1.05, 0.05);
+  const setGlass = (cm: number) => {
+    const d = cm / 100;
+    glass.scale.z = d; line.scale.z = d; stay.scale.z = Math.min(d * 0.85, 0.9);
+    endMark.position.z = d;
+  };
+  setGlass(100);
+  const model = finish(g, parts);
+  model.size.set(W, H, 1.25);
+  model.setLength = setGlass;
+  model.setTiles = (k) => { look = k as TileLook; tiled.forEach((m) => (m.material = lookMaterial(look))); };
+  model.setMaterial = (k) => { if (k in TILE_LOOKS) model.setTiles!(k); };
+  return model;
+}
+
 /** Solid wood dining table whose length can be changed live (cm). */
 function table(material: THREE.Material): DemoModel {
   const g = new THREE.Group();
@@ -337,5 +392,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : kind === 'armatur' ? armatur(mat) : kind === 'dusche' ? dusche() : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : kind === 'armatur' ? armatur(mat) : kind === 'dusche' ? dusche() : kind === 'walkin' ? walkin() : produkt(mat);
 }
