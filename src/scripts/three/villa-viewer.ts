@@ -14,16 +14,20 @@ export const VILLA_SRC = '/models/stadtvilla.glb';
 const OPEN_FROM = 2, OPEN_TO = 7, LENGTH = 20;
 
 export function initVilla(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
-  camera.fov = 32; camera.near = 0.01; camera.far = 20; camera.updateProjectionMatrix();
+  camera.fov = 32; camera.near = 0.05; camera.far = 8; camera.updateProjectionMatrix();
   camera.position.set(0.74, 0.58, 0.94);
   const target = new THREE.Vector3(0, 0.15, -0.02);
   camera.lookAt(target);
   scene.traverse((o) => {
+    // the shared shadow-catcher plane sits at y = 0, exactly where the lawn plate's top face is:
+    // that coplanar pair z-fights and makes the tree shadows flicker, so drop it below the plate
+    const g = o as THREE.Mesh;
+    if (g.isMesh && (g.material as THREE.Material).type === 'ShadowMaterial') g.position.y = -0.008;
     const l = o as THREE.DirectionalLight;
     if (!l.isDirectionalLight) return;
-    l.position.set(1.2, 2.2, 1.6);
+    l.position.set(-1.3, 2.1, 0.7);
     Object.assign(l.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6, near: 0.5, far: 6 });
-    l.shadow.camera.updateProjectionMatrix(); l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.radius = 3;
+    l.shadow.camera.updateProjectionMatrix(); l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0002; l.shadow.normalBias = 0.0025; l.shadow.radius = 3;
   });
 
   const controls = new OrbitControls(camera, renderer.domElement);
