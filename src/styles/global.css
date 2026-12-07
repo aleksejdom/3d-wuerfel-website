@@ -149,3 +149,5 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 /* Medizin & Dental: dark primary buttons on the calm white/mint page (mint stays for surfaces) */
 html:not([data-theme='dark']) body[data-branch='medizin'] .btn--solid { background: var(--ink); color: var(--bg); border-color: var(--ink); --fill: var(--accent); --on: var(--ink); }
 body[data-branch='medizin'] .hl { --hl: #3DBB95; }
+/* Architektur & Immobilien: warm low sun in the dark CTA */
+body[data-branch='architektur'] .cta { background: radial-gradient(55% 70% at 92% 0%, rgb(255 190 120 / .32), transparent 70%), var(--accent); }

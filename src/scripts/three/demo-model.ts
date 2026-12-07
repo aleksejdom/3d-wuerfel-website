@@ -151,6 +151,51 @@ function geraet(material: THREE.Material): DemoModel {
   return finish(g, parts);
 }
 
+/** House (Architektur & Immobilien): ground floor, upper floor and gable roof lift apart floor by floor. */
+function haus(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], off: [number, number, number], skin = true, label?: number) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.position.set(...pos);
+    g.add(m);
+    parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(...off), skin, label });
+    return m;
+  };
+  const W = 1.4, D = 1.0, FH = 0.5, T = 0.045;
+  const slab = new THREE.MeshStandardMaterial({ color: '#d9d6d0', roughness: 0.9 });
+  const floor = new THREE.MeshStandardMaterial({ color: '#c79d6d', roughness: 0.7 });
+  const furn = new THREE.MeshStandardMaterial({ color: '#efebe4', roughness: 0.8 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: '#2c2c2e', roughness: 0.6, metalness: 0.2 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#9fb3bf', roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.45 });
+  const storey = (y: number, lift: number, label: number) => {
+    const off: [number, number, number] = [0, lift, 0];
+    add(new THREE.BoxGeometry(W, 0.05, D), slab, [0, y + 0.025, 0], off, false, label);
+    add(new THREE.BoxGeometry(W - 2 * T, 0.008, D - 2 * T), floor, [0, y + 0.054, 0], off, false);
+    // back + side walls, front wall with a wide glazed opening
+    add(new THREE.BoxGeometry(W, FH, T), material, [0, y + FH / 2 + 0.05, -D / 2 + T / 2], off);
+    add(new THREE.BoxGeometry(T, FH, D), material, [-W / 2 + T / 2, y + FH / 2 + 0.05, 0], off);
+    add(new THREE.BoxGeometry(T, FH, D), material, [W / 2 - T / 2, y + FH / 2 + 0.05, 0], off);
+    add(new THREE.BoxGeometry(0.34, FH, T), material, [-W / 2 + 0.17, y + FH / 2 + 0.05, D / 2 - T / 2], off);
+    add(new THREE.BoxGeometry(W - 0.34, 0.08, T), material, [0.17, y + FH + 0.01, D / 2 - T / 2], off);
+    add(new THREE.BoxGeometry(W - 0.34, FH - 0.08, 0.01), glass, [0.17, y + (FH - 0.08) / 2 + 0.05, D / 2 - T / 2], off, false);
+    // inner wall + furniture blocks
+    add(new THREE.BoxGeometry(T * 0.7, FH * 0.92, D * 0.55), furn, [0.1, y + FH * 0.46 + 0.05, -D * 0.2], off, false);
+    add(new THREE.BoxGeometry(0.36, 0.1, 0.16), furn, [-0.35, y + 0.11, -0.25], off, false);
+    add(new THREE.BoxGeometry(0.22, 0.09, 0.22), floor, [0.42, y + 0.1, 0.1], off, false);
+  };
+  storey(0, 0, 2);
+  storey(FH + 0.05, 0.45, 1);
+  // gable roof
+  const shape = new THREE.Shape();
+  shape.moveTo(-W / 2 - 0.06, 0); shape.lineTo(W / 2 + 0.06, 0); shape.lineTo(0, 0.42); shape.closePath();
+  const roof = new THREE.ExtrudeGeometry(shape, { depth: D + 0.1, bevelEnabled: false });
+  roof.translate(0, 0, -(D + 0.1) / 2);
+  add(roof, roofMat, [0, 2 * (FH + 0.05), 0], [0, 0.95, 0], false, 0);
+  return finish(g, parts);
+}
+
 /** Solid wood dining table whose length can be changed live (cm). */
 function table(material: THREE.Material): DemoModel {
   const g = new THREE.Group();
@@ -196,5 +241,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : produkt(mat);
 }

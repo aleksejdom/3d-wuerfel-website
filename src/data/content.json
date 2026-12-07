@@ -497,26 +497,211 @@
         ]
       },
     {
-      "slug": "architektur",
-      "name": "Architektur & Immobilien",
-      "short": "Architektur & Immobilien",
-      "material": "beton",
-      "materialLabel": "Sichtbeton",
-      "demo": "produkt",
-      "theme": { "bg": "#E9E7E3", "ink": "#151515", "accent": "#151515", "accentInk": "#E9E7E3" },
-      "extra": { "slug": "virtuelle-rundgaenge", "cube": "Virtuelle Rundgänge", "kurz": "Durch die Wohnung gehen, bevor sie steht." },
-      "sections": {
-        "konfigurator": { "headline": "Fassade wählen. Live.", "text": "Putz, Holz, Klinker oder Beton direkt am Gebäude vergleichen.", "options": ["Putz", "Holz", "Klinker", "Sichtbeton"] },
-        "visualisierung": { "headline": "Vom Plan zum Verkauf.", "text": "Aus Plänen und Massenmodellen werden Bilder für Exposé und Vermarktung.", "formats": ["DWG", "Revit", "ArchiCAD", "PDF-Plan"] },
-        "fotomontage": { "headline": "Der Neubau. Im echten Foto.", "text": "Das Gebäude steht schon auf dem Grundstück." },
-        "explosion": { "headline": "Jedes Geschoss. Auf einen Blick.", "text": "Geschosse auseinandergezogen, Grundrisse sofort lesbar.", "labels": ["Dach", "Obergeschoss", "Erdgeschoss"] },
-        "ar": { "headline": "Durch die Wohnung. Vor dem Bau.", "text": "Interaktive Wohnungen und AR-Modelle auf dem Tisch." },
-        "websites": { "headline": "Projekte, die sich verkaufen.", "text": "Projektwebsites und digitale Exposés.", "points": ["Projektwebsite", "Digitales Exposé", "Flythrough-Video"] },
-        "extra": { "headline": "Licht planen. Räume erleben.", "text": "Virtuelle Rundgänge mit Sonnenstand im Tagesverlauf." },
-        "konzept": { "headline": "Entwurf zum Leben erwecken.", "text": "Aus Skizzen werden Bilder für Bauherren und Wettbewerbe." }
+        "slug": "architektur",
+        "name": "Architektur & Immobilien",
+        "short": "Architektur & Immobilien",
+        "material": "beton",
+        "materialLabel": "Sichtbeton",
+        "demo": "haus",
+        "theme": {
+          "bg": "#E9E7E3",
+          "ink": "#151515",
+          "accent": "#151515",
+          "accentInk": "#E9E7E3"
+        },
+        "extra": {
+          "slug": "virtuelle-rundgaenge",
+          "cube": "Virtuelle Rundgänge",
+          "kurz": "Durch die Wohnung gehen, bevor sie steht."
+        },
+        "sections": {
+          "konfigurator": {
+            "headline": "Fassade wählen. Live.",
+            "text": "Putz, Holz, Klinker oder Sichtbeton: Bauherren vergleichen die Fassade direkt am Gebäude. So fällt die Entscheidung im ersten Termin statt nach drei Bemusterungen.",
+            "options": [
+              "Putz",
+              "Holz",
+              "Klinker",
+              "Sichtbeton"
+            ],
+            "kicker": "Fassade",
+            "images": [
+              "/media/architektur-haus-putz.webp",
+              "/media/architektur-haus-holz.webp",
+              "/media/architektur-haus-klinker.webp",
+              "/media/architektur-haus-beton.webp"
+            ]
+          },
+          "visualisierung": {
+            "headline": "Vom Plan zum Verkauf.",
+            "text": "Aus Plänen und Massenmodellen werden stimmungsvolle Bilder für Exposé, Bauschild, Wettbewerb und Vermarktung.",
+            "formats": [
+              "DWG",
+              "Revit",
+              "ArchiCAD",
+              "SketchUp",
+              "PDF-Plan"
+            ],
+            "imageBefore": "/media/architektur-massenmodell.webp",
+            "imageAfter": "/media/architektur-rendering.webp"
+          },
+          "fotomontage": {
+            "headline": "Der Neubau. Im echten Foto.",
+            "text": "Ein Foto vom Grundstück reicht. Wir setzen den Neubau maßstabsgetreu hinein, mit echtem Licht und Schatten. Ideal für Bauantrag, Nachbarschaft und Vorvermarktung.",
+            "kicker": "Auf dem Grundstück",
+            "imageBefore": "/media/architektur-grundstueck-vorher.webp",
+            "imageAfter": "/media/architektur-grundstueck-nachher.webp"
+          },
+          "explosion": {
+            "headline": "Jedes Geschoss. Auf einen Blick.",
+            "text": "Dach, Obergeschoss, Erdgeschoss: Die Geschosse ziehen sich beim Scrollen auseinander. Grundrisse und Raumbezüge sind sofort lesbar.",
+            "labels": [
+              "Dach",
+              "Obergeschoss",
+              "Erdgeschoss"
+            ],
+            "kicker": "Geschosse"
+          },
+          "ar": {
+            "headline": "Durch die Wohnung. Vor dem Bau.",
+            "text": "Das Gebäude im Browser drehen und per Smartphone als Modell auf den Tisch stellen, beim Kundentermin oder im Verkaufsbüro. Ohne App.",
+            "image": "/media/architektur-ar-modell.webp"
+          },
+          "websites": {
+            "headline": "Projekte, die sich verkaufen.",
+            "text": "Projektwebsites, digitale Exposés und Flythrough-Videos, die Interessenten zu Käufern machen.",
+            "points": [
+              "Projektwebsite mit Wohnungsfinder",
+              "Digitales Exposé",
+              "Flythrough- & Drohnenvideo"
+            ],
+            "web": {
+              "site": "/media/architektur-projekt.webp",
+              "social": "/media/architektur-social.webp",
+              "search": "Neubau Eigentumswohnung",
+              "domain": "wohnen-am-park.de"
+            }
+          },
+          "extra": {
+            "headline": "Licht planen. Räume erleben.",
+            "text": "Virtuelle Rundgänge mit Sonnenstand im Tagesverlauf, Abendstimmungen und Drohnenflüge über das ganze Quartier.",
+            "cards": [
+              {
+                "title": "Sonnenstand im Tagesverlauf",
+                "image": "/media/architektur-sonnenstand.webp"
+              },
+              {
+                "title": "Virtueller Rundgang",
+                "image": "/media/architektur-rundgang.webp",
+                "path": true
+              },
+              {
+                "title": "Quartier als Drohnenflug",
+                "image": "/media/architektur-social.webp",
+                "path": true
+              },
+              {
+                "title": "Abendstimmung zur Blauen Stunde",
+                "image": "/media/architektur-nacht.webp"
+              },
+              {
+                "title": "Penthouse-Terrasse",
+                "image": "/media/architektur-penthouse.webp",
+                "path": true
+              }
+            ]
+          },
+          "konzept": {
+            "headline": "Entwurf zum Leben erwecken.",
+            "text": "Aus Skizze oder Vorentwurf wird ein Bild für Bauherren, Gemeinderat und Wettbewerb.",
+            "image": "/media/architektur-skizze.webp"
+          }
+        },
+        "cta": {
+          "headline": "Ihr Projekt. Verkauft, bevor es steht.",
+          "chips": [
+            "Festpreis",
+            "Innen & außen",
+            "Antwort in 24 h"
+          ]
+        },
+        "pageTheme": {
+          "bg": "#F2F0EC",
+          "ink": "#141414",
+          "accent": "#1D1C1A",
+          "accentInk": "#F2F0EC"
+        },
+        "hero": {
+          "kicker": "Für Architekturbüros, Bauträger & Makler",
+          "headline": "Ihr Projekt verkauft sich, bevor es steht.",
+          "lead": "Aus Plänen, Massenmodell oder Skizze werden fotorealistische Visualisierungen, Rundgänge, Geschossdarstellungen und Projektwebsites. Käufer, Bauherren und Jurys sehen das Gebäude, bevor der erste Spatenstich fällt, und entscheiden schneller.",
+          "highlight": "entscheiden schneller",
+          "statement": "Wir machen Architektur erlebbar, bevor sie gebaut ist.",
+          "proof": [
+            "Aus DWG, Revit & ArchiCAD",
+            "Innen & außen",
+            "Festpreis pro Projekt"
+          ],
+          "image": "/media/architektur-hero.webp",
+          "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne"
+        },
+        "ui": {
+          "subject": "Fassade",
+          "pickerLabel": "Fassade wählen",
+          "roomInsert": "Neubau einsetzen",
+          "roomEmpty": "Grundstück zeigen",
+          "roomBefore": "Foto vom leeren Grundstück",
+          "roomAfter": "Grundstück mit eingesetztem Neubau",
+          "roomPill": "Grundstücksfoto + Rendering",
+          "arAlt": "Gebäudemodell per AR auf dem Tisch",
+          "arOpen": "Auf den Tisch stellen",
+          "arModalTitle": "Ihr Gebäude. Auf dem Tisch.",
+          "arModalText": "Mit dem Smartphone scannen: Das Modell öffnet sich in Ihrer Fassade und lässt sich ohne App auf jeden Tisch stellen.",
+          "browserHero": "Wohnen am Park.",
+          "serpTitle": "Neubauprojekt mit 3D-Rundgang",
+          "placeholder": "z. B. Mehrfamilienhaus, 12 Wohnungen, Außen- und Innenbilder fürs Exposé",
+          "variantsChip": "Ohne Bemusterung",
+          "konzeptChips": [
+            "Skizze",
+            "Vorentwurf",
+            "Grundriss"
+          ]
+        },
+        "faq": [
+          {
+            "q": "Welche Unterlagen brauchen Sie für eine Architekturvisualisierung?",
+            "a": "Am besten Pläne als DWG oder PDF oder ein Modell aus Revit, ArchiCAD oder SketchUp. Dazu Angaben zu Materialien und Fassade, gern mit Referenzbildern. Für eine Fotomontage brauchen wir zusätzlich ein Foto vom Grundstück."
+          },
+          {
+            "q": "Was kostet eine 3D-Visualisierung für ein Bauprojekt?",
+            "a": "Sie bekommen einen Festpreis pro Projekt, sobald wir Ihre Unterlagen gesehen haben. Er hängt von Anzahl der Ansichten, Innen- oder Außenbildern und davon ab, ob ein Rundgang, ein Drohnenflug oder eine Projektwebsite dazukommt."
+          },
+          {
+            "q": "Wie schnell bekomme ich eine Antwort?",
+            "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Den Zeitplan für Entwurf, Korrekturen und finale Bilder legen wir gemeinsam im Angebot fest."
+          },
+          {
+            "q": "Können Sie den Neubau in ein Foto vom Grundstück setzen?",
+            "a": "Ja. Wir setzen das Gebäude maßstabsgetreu und mit passendem Licht in Ihr Foto. Das hilft bei Bauantrag, Nachbarschaftsgesprächen und der Vorvermarktung."
+          },
+          {
+            "q": "Zeigen Sie auch Innenräume und Grundrisse?",
+            "a": "Ja. Neben Außenansichten gibt es Innenvisualisierungen, 3D-Grundrisse, Geschossdarstellungen und virtuelle Rundgänge, auch mit Sonnenstand im Tagesverlauf."
+          },
+          {
+            "q": "Eignen sich die Bilder für Exposé, Bauschild und Portale?",
+            "a": "Ja. Sie erhalten die Bilder in passenden Auflösungen für Exposé, Bauschild, Immobilienportale, Website und Social Media. Die Nutzungsrechte stehen im Angebot."
+          },
+          {
+            "q": "Funktioniert AR auch für ganze Gebäude?",
+            "a": "Ja. Das Gebäude erscheint als Modell auf dem Tisch, zum Beispiel beim Kundentermin, direkt aus dem Browser auf aktuellen iPhones und Android-Geräten, ohne App."
+          },
+          {
+            "q": "Arbeiten Sie deutschlandweit?",
+            "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Architekturbüros, Bauträgern und Maklern in ganz Deutschland, Österreich und der Schweiz."
+          }
+        ]
       },
-      "cta": { "headline": "Ihr Projekt. Verkauft, bevor es steht.", "chips": ["Festpreis", "Innen & außen", "Antwort in 24 h"] }
-    },
     {
       "slug": "sanitaer",
       "name": "Sanitär & Bad",
