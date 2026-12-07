@@ -63,25 +63,6 @@
   "metall-hero": {
     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065148_f6bde88a-5b42-432f-a852-aaf149cf11d7.png"
   },
-  "metall-ventil-edelstahl": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
-    "tint": "#c3c9cf"
-  },
-  "metall-ventil-pulver": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
-    "tint": "#2f5876",
-    "brightness": 0.82
-  },
-  "metall-ventil-eloxal": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
-    "tint": "#7f97b8",
-    "brightness": 0.95
-  },
-  "metall-ventil-zink": {
-    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065144_da0eb830-5841-4ec1-943c-9c795b42d891.png",
-    "tint": "#a6aeb2",
-    "brightness": 1.05
-  },
   "metall-cad": {
     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065151_f7bc2e62-dbab-45da-ad44-5433a757e4e7.png"
   },
@@ -250,5 +231,21 @@
   },
   "sanitaer-waschtisch-nachher": {
     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_080148_ef3a27d3-32ff-4538-8c34-77c507490562.png"
+  },
+  "metall-ventil2-edelstahl": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_183718_3042ebc7-94ac-413a-b466-2c1bee6a9831.png"
+  },
+  "metall-ventil2-pulver": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_183748_fedc8151-6860-4254-b9e5-0559fc7d8a28.png"
+  },
+  "metall-ventil2-eloxal": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_183746_35246046-5257-4777-a9a0-f07569695df7.png"
+  },
+  "metall-ventil2-zink": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_183746_c0396ed6-74b0-47b3-a238-f1cffbb7ac7b.png"
+  },
+  "metall-hero2": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_183745_cd547506-6b93-4a72-b37d-c7c3bc56edd2.png",
+    "width": 2400
   }
 }

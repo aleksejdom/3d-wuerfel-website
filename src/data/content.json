@@ -105,10 +105,10 @@
             ],
             "kicker": "Oberfläche",
             "images": [
-              "/media/metall-ventil-edelstahl.webp",
-              "/media/metall-ventil-pulver.webp",
-              "/media/metall-ventil-eloxal.webp",
-              "/media/metall-ventil-zink.webp"
+              "/media/metall-ventil2-edelstahl.webp",
+              "/media/metall-ventil2-pulver.webp",
+              "/media/metall-ventil2-eloxal.webp",
+              "/media/metall-ventil2-zink.webp"
             ]
           },
           "visualisierung": {
@@ -225,7 +225,7 @@
             "NDA auf Wunsch",
             "Festpreis pro Projekt"
           ],
-          "image": "/media/metall-hero.webp",
+          "image": "/media/metall-hero2.webp",
           "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl"
         },
         "ui": {
