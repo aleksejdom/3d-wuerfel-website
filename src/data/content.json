@@ -54,9 +54,11 @@
             "model": "kueche"
           },
         "ar": {
-          "headline": "Drehen. Zoomen. Hinstellen.",
-          "text": "Ihr Kunde dreht das Möbel im Browser und stellt es per Smartphone in sein Wohnzimmer. Ohne App.", "image": "/media/schreiner-ar-raum.webp"
-        },
+            "headline": "Die Theke. In jeder Länge, in jeder Farbe.",
+            "text": "Empfangstheke mit gerundeten Lamellen: Länge von 1,80 bis 3,60 m einstellen, Holz oder Lackfarbe wählen und die Theke per Smartphone in echter Größe in den Empfangsbereich stellen. Ohne App.",
+            "image": "/media/schreiner-ar-raum.webp",
+            "kind": "theke"
+          },
         "websites": {
           "headline": "Gesehen werden.",
           "text": "Websites mit 3D-Erlebnis, dazu Bilder und Reels für Instagram und Google. Damit Ihre Arbeit gefunden wird.",

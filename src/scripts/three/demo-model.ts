@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makeMaterial } from './materials';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { lookMaterial, TILE_LOOKS, type TileLook } from './tiles';
 import { houseModel } from './house-model';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -379,6 +380,69 @@ function table(material: THREE.Material): DemoModel {
   return model;
 }
 
+/**
+ * Reception counter (Schreiner AR), after the uploaded office scene: a front of vertical round
+ * lamellas between two side cheeks, a raised counter top for visitors and a lower desk behind.
+ * Length 180–360 cm; the lamella count follows the length so the spacing stays the same.
+ * Material keys: woods tint front + tops, lacquer colours tint the front and keep an oak top.
+ */
+function theke(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const H = 1.1, D = 0.7, CH = 0.04, PITCH = 0.032, R = 0.0145;
+  let front = material, top = material;
+  const plinthMat = makeMaterial('schwarzmatt');
+  const mk = (geo: THREE.BufferGeometry, m: THREE.Material, skin = true) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
+    parts.push({ mesh, base: new THREE.Vector3(), offset: new THREE.Vector3(), skin });
+    return mesh;
+  };
+  const lamellas = mk(new THREE.BufferGeometry(), front);
+  const backing = mk(new THREE.BoxGeometry(1, H - 0.1, 0.02), front);
+  const cheeks = [0, 1].map(() => mk(new THREE.BoxGeometry(CH, H, D), front));
+  const counter = mk(new THREE.BoxGeometry(1, 0.04, 0.36), top);
+  const desk = mk(new THREE.BoxGeometry(1, 0.03, D - 0.12), top);
+  const shelf = mk(new THREE.BoxGeometry(1, 0.02, 0.24), top);
+  const plinth = mk(new THREE.BoxGeometry(1, 0.08, D - 0.1), plinthMat, false);
+  let L = 2.6;
+  const setLength = (cm: number) => {
+    L = cm / 100;
+    const inner = L - 2 * CH;
+    const n = Math.floor(inner / PITCH);
+    const start = -((n - 1) * PITCH) / 2;
+    const geos: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < n; i++) {
+      const c = new THREE.CylinderGeometry(R, R, H - 0.1, 14, 1, false, -Math.PI / 2, Math.PI);
+      c.translate(start + i * PITCH, 0, 0);
+      geos.push(c);
+    }
+    lamellas.geometry.dispose();
+    lamellas.geometry = mergeGeometries(geos);
+    lamellas.position.set(0, 0.06 + (H - 0.1) / 2, D / 2 - 0.02);
+    backing.scale.x = inner; backing.position.set(0, 0.06 + (H - 0.1) / 2, D / 2 - 0.03);
+    cheeks.forEach((m, i) => m.position.set((i ? 1 : -1) * (L / 2 - CH / 2), H / 2, 0));
+    counter.scale.x = L + 0.04; counter.position.set(0, H + 0.02, D / 2 - 0.18 + 0.03);
+    desk.scale.x = inner; desk.position.set(0, 0.74, -0.03);
+    shelf.scale.x = inner; shelf.position.set(0, 0.92, D / 2 - 0.17);
+    plinth.scale.x = inner; plinth.position.set(0, 0.04, -0.02);
+  };
+  setLength(260);
+  const model = finish(g, parts);
+  model.size.set(3.6, H + 0.06, D);
+  model.setLength = setLength;
+  const woods = ['eiche', 'nussbaum', 'esche', 'holz'];
+  model.setMaterial = (key: string) => {
+    front = makeMaterial(key);
+    top = woods.includes(key) ? front : makeMaterial('eiche');
+    [lamellas, backing, ...cheeks].forEach((m) => (m.material = front));
+    [counter, desk, shelf].forEach((m) => (m.material = top));
+  };
+  model.setMaterial((material as THREE.Material & { userData: { key?: string } }).userData.key ?? 'eiche');
+  return model;
+}
+
 function finish(g: THREE.Group, parts: Part[]): DemoModel {
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
@@ -393,5 +457,6 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? houseModel(mat) : kind === 'armatur' ? armatur(mat) : kind === 'dusche' ? dusche() : kind === 'walkin' ? walkin() : produkt(mat);
+  mat.userData.key = materialKey;
+  return kind === 'theke' ? theke(mat) : kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? houseModel(mat) : kind === 'armatur' ? armatur(mat) : kind === 'dusche' ? dusche() : kind === 'walkin' ? walkin() : produkt(mat);
 }

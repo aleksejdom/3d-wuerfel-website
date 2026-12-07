@@ -64,6 +64,7 @@ export type MaterialKey =
   | 'beton' | 'putz' | 'holz' | 'klinker'
   | 'chrom' | 'schwarzmatt' | 'messing' | 'edelstahl'
   | 'lack' | 'navy' | 'creme' | 'schwarz'
+  | 'salbei' | 'terracotta'
   | 'neutral';
 
 export function makeMaterial(key: string): THREE.MeshStandardMaterial {
@@ -80,6 +81,8 @@ export function makeMaterial(key: string): THREE.MeshStandardMaterial {
     case 'zink': return new THREE.MeshStandardMaterial({ color: '#a9b0b3', metalness: 0.8, roughness: 0.55, map: noise('zink', '#a9b0b3', '#e8ecee', 9, 6000) });
     case 'keramik': return new THREE.MeshPhysicalMaterial({ color: '#fbfbf8', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 });
     case 'mint': return new THREE.MeshStandardMaterial({ color: '#8fc9b8', roughness: 0.75 });
+    case 'salbei': return new THREE.MeshPhysicalMaterial({ color: '#9aab94', roughness: 0.55, clearcoat: 0.3 });
+    case 'terracotta': return new THREE.MeshPhysicalMaterial({ color: '#b8664a', roughness: 0.6, clearcoat: 0.2 });
     case 'anthrazit': return new THREE.MeshStandardMaterial({ color: '#3a3d40', roughness: 0.75 });
     case 'sand': return new THREE.MeshStandardMaterial({ color: '#d9c7a7', roughness: 0.8 });
     case 'beton': return new THREE.MeshStandardMaterial({ map: noise('beton', '#a9a6a0', '#4d4a45', 13, 14000), roughness: 0.95 });

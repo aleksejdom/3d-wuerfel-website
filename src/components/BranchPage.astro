@@ -16,7 +16,9 @@ const { content, branch, target } = Astro.props;
 const services = servicesFor(content, branch);
 const sec = branch.sections;
 const opts = OPTION_MATERIALS[branch.slug] ?? OPTION_MATERIALS.schreiner;
+const extraLabels: Record<string, string> = { salbei: 'Salbeigrün lackiert', terracotta: 'Terracotta lackiert', anthrazit: 'Anthrazit lackiert' };
 const optSwatch: Record<string, string> = {
+  salbei: '#9aab94', terracotta: '#b8664a',
   eiche: 'linear-gradient(135deg,#dcb88e,#b07f48)', nussbaum: 'linear-gradient(135deg,#7d553b,#3f2516)', esche: 'linear-gradient(135deg,#f1e6d4,#cdb898)',
   lackweiss: '#f6f4f0', stahl: '#c9cdd1', pulver: '#2f4b5e', eloxal: '#7d8fa3', zink: '#a9b0b3', mint: '#8fc9b8', anthrazit: '#3a3d40',
   sand: '#d9c7a7', keramik: '#fbfbf8', putz: '#ebe6dc', holz: '#b88a5a', klinker: '#8f4a33', beton: '#a9a6a0', chrom: '#e9ecef',
@@ -46,6 +48,7 @@ const ui = {
   ...(branch.ui ?? {}),
 };
 const arKind = sec.ar.kind ?? (branch.demo === 'sideboard' ? 'table' : branch.demo);
+const arOpts = arKind === 'theke' ? [...opts, 'salbei', 'terracotta', 'anthrazit'] : opts;
 const walkLooks = ['travertin', 'glasiert', 'terrakotta'] as const;
 const web = sec.websites.web;
 const cards = sec.extra.cards ?? [];
@@ -507,8 +510,8 @@ const jsonld = [
             <div class="walkin__group">
             <span class="kicker">Oberfläche</span>
             <div class="ar__swatches" role="group" aria-label="Oberfläche wählen">
-              {opts.map((o, i) => (
-                <button type="button" class="sq" data-ar-mat={o} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={sec.konfigurator.options?.[i] ?? o} style={`background:${optSwatch[o] ?? '#ddd'}`}></button>
+              {arOpts.map((o, i) => (
+                <button type="button" class="sq" data-ar-mat={o} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={sec.konfigurator.options?.[i] ?? extraLabels[o] ?? o} title={sec.konfigurator.options?.[i] ?? extraLabels[o] ?? o} style={`background:${optSwatch[o] ?? '#ddd'}`}></button>
               ))}
             </div>
             </div>
@@ -517,6 +520,12 @@ const jsonld = [
               <label class="range">
                 <span class="range__row"><span class="kicker">Länge</span><output class="kicker" data-len-out>200 cm</output></span>
                 <input type="range" min="160" max="260" step="10" value="200" data-len />
+              </label>
+            )}
+            {arKind === 'theke' && (
+              <label class="range">
+                <span class="range__row"><span class="kicker">Länge</span><output class="kicker" data-len-out>260 cm</output></span>
+                <input type="range" min="180" max="360" step="10" value="260" data-len />
               </label>
             )}
               </div>
