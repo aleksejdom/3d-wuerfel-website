@@ -152,6 +152,18 @@ function sectionTexture() {
   g.lineCap = 'round';
   g.strokeStyle = '#e1a185'; g.lineWidth = tx(2.2); canalLine(1, DT.d); canalLine(-1, DB.d);
   g.strokeStyle = '#d48d78'; g.lineWidth = tx(0.6); canalLine(1, DT.d); canalLine(-1, DB.d);
+  // internal jugular vein (bulb below the middle ear) and internal carotid artery, drawn flat in the section
+  const vessel = (pts: [number, number][], w: number, fill: string, edge: string, shine: string) => {
+    const path = () => { g.beginPath(); pts.forEach(([y, d], i) => (i ? g.lineTo(tx(d), ty(y)) : g.moveTo(tx(d), ty(y)))); };
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    path(); g.strokeStyle = edge; g.lineWidth = tx(w + 0.5); g.stroke();
+    path(); g.strokeStyle = fill; g.lineWidth = tx(w); g.stroke();
+    g.save(); g.translate(-tx(w * 0.18), 0); path(); g.strokeStyle = shine; g.lineWidth = tx(w * 0.22); g.stroke(); g.restore();
+  };
+  vessel([[-13.5, 31.4], [-16, 31.0], [-24, 30.2], [-BY - 3, 29.6]], 6.4, '#3563a8', '#22457a', 'rgba(140,175,225,.45)');
+  vessel([[-BY - 3, 46.5], [-27, 46.8], [-22.5, 47.4], [-19.8, 49.6], [-18.9, BD + 3]], 4.6, '#b8323a', '#7e1d24', 'rgba(240,150,150,.45)');
+  g.lineCap = 'round';
+
   // mucosa of the middle ear and the tube
   g.strokeStyle = '#d68f87'; g.lineWidth = tx(1.1);
   g.beginPath(); g.moveTo(tx(DT.d), ty(DT.y)); CAVITY.forEach(([y, d]) => g.lineTo(tx(d), ty(y))); g.lineTo(tx(DB.d), ty(DB.y)); g.stroke();
@@ -408,8 +420,6 @@ export function buildEar(): EarModel {
   const bone = new THREE.MeshPhysicalMaterial({ color: '#ecdfc4', roughness: 0.45, clearcoat: 0.3 , side: THREE.DoubleSide });
   const labyrinth = new THREE.MeshPhysicalMaterial({ color: '#a7b2b8', roughness: 0.45, clearcoat: 0.25 , side: THREE.DoubleSide });
   const nerve = new THREE.MeshPhysicalMaterial({ color: '#d8b13a', roughness: 0.5, clearcoat: 0.2 , side: THREE.DoubleSide });
-  const artery = new THREE.MeshPhysicalMaterial({ color: '#b3242f', roughness: 0.35, clearcoat: 0.6 , side: THREE.DoubleSide });
-  const vein = new THREE.MeshPhysicalMaterial({ color: '#2f5fa6', roughness: 0.35, clearcoat: 0.6 , side: THREE.DoubleSide });
 
   const cap = capGeometry();
   const opener = (side: -1 | 1) => {
@@ -517,10 +527,7 @@ export function buildEar(): EarModel {
   inner.add(new THREE.Mesh(vtube([v3(0.3, -0.6, 36.0), v3(0.5, 0.4, 41), v3(0.8, 1.2, 48), v3(1.0, 1.6, BD + 0.5)], (t) => 1.0 + 0.5 * t, 60, 14), nerve));
   inner.add(new THREE.Mesh(vtube([v3(0.3, -0.6, 36.0), v3(0.2, -1.6, 34.8), v3(0.0, -2.3, 33.9)], () => 0.55, 20, 10), nerve));
   inner.add(new THREE.Mesh(vtube([v3(0.4, 0.2, 38), v3(0.4, 1.4, 35.0), v3(0.4, 2.0, 33.4)], () => 0.5, 20, 10), nerve));
-  // internal jugular vein (bulb below the middle ear) and internal carotid artery
-  inner.add(new THREE.Mesh(vtube([v3(0, -12.6, 31.4), v3(0, -15, 31.0), v3(0, -24, 30.2), v3(0, -BY + 0.4, 29.6)], (t) => 3.2 + 0.3 * t, 50, 18), vein));
-  inner.add(ellipsoid(v3(0, -12.6, 31.4), 3.2, 3.2, 3.2, vein));                       // jugular bulb
-  inner.add(new THREE.Mesh(vtube([v3(0, -BY + 0.4, 46.5), v3(0, -27, 46.8), v3(0, -21.6, 47.6), v3(0, -19.2, 50.4), v3(0, -18.6, BD - 0.4)], () => 2.3, 60, 18), artery));
+  // jugular vein and carotid artery are painted flat into the section (see sectionTexture)
 
   model.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   drumG.traverse((o) => ((o as THREE.Mesh).castShadow = false));
