@@ -1,0 +1,68 @@
+---
+import { ChevronDown } from '@lucide/astro';
+import type { Branch } from '../lib/content';
+import { SWATCH } from '../scripts/three/materials';
+
+interface Props { branches: Branch[]; current?: string }
+const { branches, current } = Astro.props;
+---
+<div class="bm" data-bm>
+  <button type="button" class="bm__btn" aria-expanded="false" aria-controls="bm-list" data-bm-btn>
+    Branchen <ChevronDown class="bm__chev" size={16} stroke-width={2} aria-hidden="true" />
+  </button>
+  <ul class="bm__list" id="bm-list" hidden data-bm-list>
+    {branches.map((b) => (
+      <li>
+        <a href={`/${b.slug}`} aria-current={b.slug === current ? 'page' : undefined}>
+          <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>
+          <span>{b.name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .bm { position: relative; }
+  .bm__btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; cursor: pointer; }
+  .bm__btn :global(.bm__chev) { transition: transform .25s ease; }
+  .bm__btn[aria-expanded='true'] :global(.bm__chev) { transform: rotate(180deg); }
+  .bm__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+  .bm__list {
+    position: absolute; top: calc(100% + 18px); left: 50%; translate: -50% 0; z-index: 60;
+    list-style: none; margin: 0; padding: 8px; min-width: 280px;
+    background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 18px 50px -18px rgba(0, 0, 0, .35);
+    animation: bm-in .2s ease-out;
+  }
+  .bm__list[hidden] { display: none; }
+  .bm__list a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; text-decoration: none; color: inherit; white-space: nowrap; transition: background .2s; }
+  .bm__list a:hover, .bm__list a:focus-visible { background: color-mix(in oklab, var(--ink) 8%, transparent); outline: none; }
+  .bm__list a[aria-current='page'] { font-weight: 600; }
+  .bm__list .swatch { width: 18px; height: 18px; }
+  @keyframes bm-in { from { opacity: 0; transform: translateY(-6px); } }
+  @media (max-width: 760px) { .bm { display: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bm]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('[data-bm-btn]')!;
+    const list = root.querySelector<HTMLElement>('[data-bm-list]')!;
+    const links = () => [...list.querySelectorAll<HTMLAnchorElement>('a')];
+    const set = (open: boolean, focusFirst = false) => {
+      btn.setAttribute('aria-expanded', String(open));
+      list.hidden = !open;
+      if (open && focusFirst) links()[0]?.focus();
+    };
+    btn.addEventListener('click', () => set(list.hidden));
+    btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); set(true, true); } });
+    list.addEventListener('keydown', (e) => {
+      const all = links(); const i = all.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); all[(i + 1) % all.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); all[(i - 1 + all.length) % all.length].focus(); }
+      if (e.key === 'Escape') { set(false); btn.focus(); }
+    });
+    document.addEventListener('click', (e) => { if (!root.contains(e.target as Node)) set(false); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) set(false); });
+  });
+</script>

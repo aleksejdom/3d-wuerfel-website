@@ -6,6 +6,7 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import { ChevronDown, Hand, RotateCcw } from '@lucide/astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
+import BranchMenu from '../components/BranchMenu.astro';
 
 const content = await getContent();
 const first = content.branches[0];
@@ -37,7 +38,7 @@ const data = {
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <nav class="nav__links" aria-label="Hauptnavigation">
       <a href="#leistungen">Leistungen</a>
-      <a href="#branchen">Branchen</a>
+      <BranchMenu branches={content.branches} />
       <ThemeToggle />
       <a class="btn btn--solid" href={`/${first.slug}#kontakt`} data-branch-link="kontakt"><span class="nav__long">Projekt </span>anfragen</a>
     </nav>

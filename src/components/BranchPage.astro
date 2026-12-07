@@ -3,6 +3,7 @@ import LogoMark from './LogoMark.astro';
 import Base from '../layouts/Base.astro';
 import SiteFooter from './SiteFooter.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import BranchMenu from './BranchMenu.astro';
 import { createChallenge } from '../lib/captcha';
 import { Box, Check, X, ArrowLeft, ArrowRight, ArrowUpRight, BadgeEuro, Camera, ChevronDown, Clock, Heart, MessageCircle, MoveHorizontal, Rotate3d, Search, Send, ShieldCheck, Upload } from '@lucide/astro';
 import { servicesFor, type Branch, type Content } from '../lib/content';
@@ -128,6 +129,7 @@ const jsonld = [
     <p class="crumb label" aria-live="polite"><a href="/">{branch.short}</a> / <span data-crumb>{services[0].cube}</span></p>
     <nav class="nav__links" aria-label="Hauptnavigation">
       <a href="/">Zu den Würfeln</a>
+      <BranchMenu branches={content.branches} current={branch.slug} />
       <ThemeToggle />
       <a class="btn btn--solid" href="#kontakt"><span class="nav__long">Projekt </span>anfragen</a>
     </nav>
