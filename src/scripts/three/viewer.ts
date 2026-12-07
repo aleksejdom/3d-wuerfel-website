@@ -5,6 +5,7 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { buildDemoModel, type DemoModel } from './demo-model';
+import { initVilla } from './villa-viewer';
 import { makeCubeMaterial } from './cube-materials';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -72,6 +73,7 @@ export function initViewer(el: HTMLElement) {
   const kind = el.dataset.kind || 'sideboard';
   const material = el.dataset.material || 'eiche';
   const { renderer, scene, camera } = baseScene(el);
+  if (kind === 'villa') return runLoop(el, initVilla(el, renderer, scene, camera), () => renderer.render(scene, camera));
   const model = buildDemoModel(kind, material);
   scene.add(model.group);
   const center = frame(camera, model, mode === 'room' ? 2.6 : mode === 'explode' && (kind === 'ventil' || kind === 'geraet' || kind === 'haus' || kind === 'armatur') ? 2.6 : 2.1);
@@ -228,7 +230,11 @@ export function initViewer(el: HTMLElement) {
     };
   }
 
-  // render only while visible
+  runLoop(el, (dt) => tick(dt), () => render());
+}
+
+/** Render only while the viewer is (nearly) visible. */
+function runLoop(el: HTMLElement, tick: (dt: number) => void, render: () => void) {
   let running = false;
   const clock = new THREE.Clock();
   const loop = () => {

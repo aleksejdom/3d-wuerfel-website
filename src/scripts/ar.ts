@@ -3,6 +3,37 @@
  * On phones it opens in AR (WebXR on Android, Quick Look on iPhone, no app); on desktop a QR code
  * opens the same configuration on the phone.
  */
+import { VILLA_SRC } from './three/villa-viewer';
+
+type ModelViewer = HTMLElement & {
+  canActivateAR: boolean; activateAR(): void; play(): void; pause(): void; currentTime: number; paused: boolean;
+};
+
+/**
+ * Tap button inside the AR view for the architect's model: the clip "Vorfuehrung" opens the house
+ * between 2 s and 7 s and closes it between 13 s and 18 s. Until the first tap the full
+ * 20-second presentation loops; afterwards each tap plays one half and stops.
+ */
+function villaButton(mv: ModelViewer) {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ar-villa-btn'; btn.textContent = 'Erdgeschoss ansehen';
+  btn.style.cssText = 'position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:14px 22px;border:0;border-radius:999px;background:#1D1C1A;color:#F2F0EC;font:600 15px/1 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:2';
+  let open = false, stopAt = 0, raf = 0;
+  const watch = () => {
+    if (mv.currentTime >= stopAt) { mv.pause(); mv.currentTime = stopAt; return; }
+    raf = requestAnimationFrame(watch);
+  };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cancelAnimationFrame(raf);
+    open = !open;
+    mv.currentTime = open ? 2 : 13; stopAt = open ? 7 : 18;
+    mv.play(); raf = requestAnimationFrame(watch);
+    btn.textContent = open ? 'Haus schließen' : 'Erdgeschoss ansehen';
+  });
+  mv.appendChild(btn);
+}
+
 export function initAR() {
   const view = document.getElementById('ar-viewer');
   const modal = document.querySelector<HTMLDialogElement>('[data-ar-modal]');
@@ -26,23 +57,33 @@ export function initAR() {
     setTimeout(() => reject(new Error('timeout')), 8000);
   });
 
+  const villa = view.dataset.kind === 'villa';
+
   async function open() {
-    const c = current();
+    const c = villa ? { mat: '', matLabel: 'Stadtvilla · Maßstab ca. 1:30', len: undefined } : current();
     config.textContent = [c.matLabel, c.len ? `${c.len} cm` : ''].filter(Boolean).join(' · ');
     status.textContent = '3D-Modell wird vorbereitet …';
     startBtn.hidden = true; qrBox.hidden = true;
     modal!.showModal();
     try {
-      const [buf] = await Promise.all([exportGlb(), import('@google/model-viewer')]);
-      if (url) URL.revokeObjectURL(url);
-      url = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
+      let src = VILLA_SRC;
+      if (villa) await import('@google/model-viewer');
+      else {
+        const [buf] = await Promise.all([exportGlb(), import('@google/model-viewer')]);
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
+        src = url;
+      }
       stage.innerHTML = '';
-      const mv = document.createElement('model-viewer') as HTMLElement & { canActivateAR: boolean; activateAR(): void };
+      const mv = document.createElement('model-viewer') as ModelViewer;
       Object.entries({
-        src: url, alt: 'Konfigurierter Tisch in 3D', ar: '', 'ar-modes': 'webxr quick-look scene-viewer', 'ar-scale': 'fixed',
+        src, alt: villa ? 'Architektenmodell einer Stadtvilla in 3D' : 'Konfiguriertes Modell in 3D',
+        ...(villa ? { autoplay: '', 'animation-name': 'Vorfuehrung', 'camera-orbit': '30deg 62deg auto' } : {}), ar: '', 'ar-modes': 'webxr quick-look scene-viewer', 'ar-scale': 'fixed',
         'ar-placement': 'floor', 'camera-controls': '', 'auto-rotate': '', 'shadow-intensity': '1', exposure: '1.05',
-        'camera-orbit': '35deg 70deg auto', 'interaction-prompt': 'none',
+        'interaction-prompt': 'none',
       }).forEach(([k, v]) => mv.setAttribute(k, v));
+      if (!mv.hasAttribute('camera-orbit')) mv.setAttribute('camera-orbit', '35deg 70deg auto');
+      if (villa) villaButton(mv);
       // hide model-viewer's own AR button, we use ours
       const slot = document.createElement('span'); slot.slot = 'ar-button'; slot.hidden = true; mv.appendChild(slot);
       stage.appendChild(mv);

@@ -363,7 +363,20 @@ const jsonld = [
         </div>
         <div class="ar__side">
           <div class="card card--white ar__config">
-            {arKind === 'walkin' ? (
+            {arKind === 'villa' ? (
+              <div class="walkin villa">
+                <ol class="walkin__steps">
+                  <li><b>1</b>Handy auf den Tisch richten und das Minihaus platzieren</li>
+                  <li><b>2</b>„Erdgeschoss ansehen“ antippen: Dach und Obergeschoss fahren nach oben</li>
+                  <li><b>3</b>Um das Modell herumgehen, ein weiterer Tipp schließt das Haus</li>
+                </ol>
+                <div class="walkin__group">
+                  <span class="kicker">Stadtvilla · Flachdach · Holzfassade</span>
+                  <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Haus schließen" data-off="Erdgeschoss ansehen" aria-pressed="false">Erdgeschoss ansehen</button>
+                  <button type="button" class="villa__demo" data-villa-demo>20-Sekunden-Vorführung abspielen</button>
+                </div>
+              </div>
+            ) : arKind === 'walkin' ? (
               <div class="walkin">
                 <ol class="walkin__steps">
                   <li><b>1</b>Dusche an einer freien Stelle im Bad platzieren</li>
@@ -763,6 +776,9 @@ const jsonld = [
   .walkin__seg button { border: 0; background: none; padding: 9px 0; border-radius: 999px; font: 500 14px/1 var(--sans); color: var(--muted); cursor: pointer; transition: background .25s, color .25s; }
   .walkin__seg button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
   .walkin__looks { justify-content: flex-start; }
+  .villa__toggle { justify-self: start; }
+  .villa__demo { justify-self: start; border: 0; background: none; padding: 0; font: 500 14px/1.4 var(--sans); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .villa__demo:hover { color: var(--ink); }
   .walkin__look { font-size: 13px; color: var(--muted); }
   /* shower drain section */
   .drain { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
@@ -1288,6 +1304,16 @@ const jsonld = [
     const r = document.querySelector<HTMLInputElement>('[data-len]');
     if (r) { r.value = btn.dataset.glass!; r.dispatchEvent(new Event('input')); }
   }));
+  {
+    const villa = document.querySelector<HTMLElement>('#ar-viewer[data-kind="villa"]');
+    const toggle = document.querySelector<HTMLButtonElement>('[data-villa-toggle]');
+    if (villa && toggle) {
+      const show = (open: boolean) => { toggle.setAttribute('aria-pressed', String(open)); toggle.textContent = open ? toggle.dataset.on! : toggle.dataset.off!; };
+      toggle.addEventListener('click', () => villa.dispatchEvent(new CustomEvent('ad3d:villa', { detail: toggle.getAttribute('aria-pressed') === 'true' ? 'close' : 'open' })));
+      document.querySelector('[data-villa-demo]')?.addEventListener('click', () => villa.dispatchEvent(new CustomEvent('ad3d:villa', { detail: 'demo' })));
+      villa.addEventListener('ad3d:villa-state', ((e: CustomEvent<boolean>) => show(e.detail)) as EventListener);
+    }
+  }
   document.querySelectorAll<HTMLButtonElement>('.walkin__looks [data-ar-mat]').forEach((btn) => btn.addEventListener('click', () => {
     const l = document.querySelector('[data-walk-look]'); if (l) l.textContent = btn.getAttribute('aria-label');
   }));

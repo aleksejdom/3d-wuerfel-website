@@ -563,8 +563,9 @@
             "kicker": "Geschosse"
           },
           "ar": {
-            "headline": "Durch die Wohnung. Vor dem Bau.",
-            "text": "Das Gebäude im Browser drehen und per Smartphone als Modell auf den Tisch stellen, beim Kundentermin oder im Verkaufsbüro. Ohne App.",
+            "kind": "villa",
+            "headline": "Das Architektenmodell. Auf jedem Tisch.",
+            "text": "Eine Stadtvilla als aufklappbares Minimodell: aufs Handy schauen, auf den Tisch stellen, Erdgeschoss ansehen antippen. Dach und Obergeschoss fahren nach oben und geben den möblierten Grundriss mit Küche, Wohnbereich und Terrasse frei. Ohne App.",
             "image": "/media/architektur-ar-modell.webp"
           },
           "websites": {
