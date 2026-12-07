@@ -1290,6 +1290,10 @@ const jsonld = [
     .ar__body--split { grid-template-columns: 1fr; }
     .ar__side:has(> .ar__phone-card--solo) { position: static; }
     .ar__body--split .viewer { order: -1; }
+    /* model first, then the buttons / swatches right below it, the step list last */
+    .ar__body--split > .walkin, .ar__body--split > .ar__controls, .ar__controls > .walkin { display: contents; }
+    .ar__body--split .walkin__steps { order: 2; margin-top: 6px; }
+    .ar__body--split { gap: 16px; }
     .ar__side { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   }
   @media (max-width: 900px) {
