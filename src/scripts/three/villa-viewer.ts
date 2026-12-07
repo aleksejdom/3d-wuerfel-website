@@ -32,7 +32,7 @@ export function initVilla(el: HTMLElement, renderer: THREE.WebGLRenderer, scene:
   controls.enablePan = false;
   controls.autoRotate = true;
   controls.autoRotateSpeed = 0.8;
-  controls.minDistance = 0.55; controls.maxDistance = 2.2;
+  controls.minDistance = 0.8; controls.maxDistance = 2.2;
   controls.maxPolarAngle = Math.PI * 0.46;
   controls.addEventListener('start', () => (controls.autoRotate = false));
 

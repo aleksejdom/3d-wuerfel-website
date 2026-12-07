@@ -419,12 +419,13 @@ const jsonld = [
             )}
           </div>
           )}
-          <div class="card ar__phone-card">
+          <div class={arKind === 'villa' ? 'card ar__phone-card ar__phone-card--solo' : 'card ar__phone-card'}>
             <div class="phone">
               <span class="phone__notch"></span>
               {sec.ar.image ? <img src={sec.ar.image} alt={ui.arAlt} loading="lazy" /> : <span class="phone__fill"></span>}
-              <button type="button" class="phone__btn glass" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>
+              {arKind !== 'villa' && <button type="button" class="phone__btn glass" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>}
             </div>
+            {arKind === 'villa' && <button type="button" class="ar__open-btn" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>}
           </div>
         </div>
       </div>
@@ -894,7 +895,11 @@ const jsonld = [
   .ar__body--villa .villa { align-self: center; gap: 26px; }
   .ar__body--villa .walkin__group { justify-items: start; }
   .ar__body--villa .villa__demo { text-align: left; }
-  .ar__side:has(> :only-child) { grid-template-rows: 1fr; }
+  .ar__side:has(> .ar__phone-card--solo) { grid-template-rows: auto; align-content: start; }
+  .ar__phone-card--solo { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 18px 18px 16px; }
+  .ar__phone-card--solo .phone { width: min(200px, 72%); }
+  .ar__open-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--accent-ink); color: var(--accent); font: 600 14px/1 var(--sans); cursor: pointer; transition: transform .3s var(--ease), opacity .3s; }
+  .ar__open-btn:hover { transform: translateY(-2px); opacity: .92; }
   .ar__body--villa .viewer--soft { aspect-ratio: 4 / 3; }
   .ar__config { padding: 22px; display: flex; flex-direction: column; gap: 22px; border-radius: 28px; }
   .ar__swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -1513,7 +1518,7 @@ const jsonld = [
       gsap.from('.ar__stage, .ar__config, .ar__phone-card', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: once('.ar') });
       gsap.from('.sq', { scale: 0.3, opacity: 0, duration: 0.6, ease: 'back.out(2.5)', stagger: 0.07, delay: 0.5, scrollTrigger: once('.ar') });
       gsap.from('.badge360', { rotate: -120, scale: 0.4, opacity: 0, duration: 1, ease: 'back.out(1.6)', delay: 0.6, scrollTrigger: once('.ar') });
-      gsap.fromTo('.phone', { yPercent: 18, rotate: 4 }, { yPercent: -4, rotate: 0, ease: 'none', scrollTrigger: { trigger: '.ar__phone-card', start: 'top bottom', end: 'bottom 30%', scrub: true } });
+      gsap.fromTo('.ar__phone-card:not(.ar__phone-card--solo) .phone', { yPercent: 18, rotate: 4 }, { yPercent: -4, rotate: 0, ease: 'none', scrollTrigger: { trigger: '.ar__phone-card', start: 'top bottom', end: 'bottom 30%', scrub: true } });
     }
 
     // 06 bento: cards scale up staggered, browser straightens, phone rises, search hit types in
