@@ -14,9 +14,7 @@ const MOVES: Move[] = [
   { test: /countertop/, off: [0, 0.42, 0.06], label: 0 },
   { test: /hob/, off: [0, 0.78, 0.12] },
   { test: /FRANKE/, off: [0, 0.62, 0.1] },
-  { test: /rh-335/, off: [0, 0.9, 0.0] },
   { test: /Oven/, off: [0, 0, 0.95] },
-  { test: /hood/, off: [0, -0.12, 0.7] },
   { test: /skirting/, off: [0, 0.1, -0.08] },
 ];
 

@@ -48,10 +48,12 @@ export function initReception(el: HTMLElement, renderer: THREE.WebGLRenderer, sc
     return t;
   };
   const concrete = new THREE.MeshStandardMaterial({ map: tex('/models/tex/beton.jpg', 0.02), color: '#a39b91', roughness: 0.9 });
-  const canopy = new THREE.MeshStandardMaterial({ map: tex('/models/tex/beton.jpg', 0.02), color: '#8f877e', roughness: 0.9 });
   const solid = new THREE.MeshPhysicalMaterial({ color: '#f1efea', roughness: 0.35, clearcoat: 0.5 });
   const greens = ['#3f6b35', '#56803f', '#2f5a2c', '#6a8f4a'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide }));
   const olive = new THREE.MeshStandardMaterial({ color: '#8a9a5f', roughness: 0.7, side: THREE.DoubleSide });
+  const chrome = new THREE.MeshStandardMaterial({ color: '#d6d8db', metalness: 1, roughness: 0.18 });
+  const leather = new THREE.MeshPhysicalMaterial({ color: '#2f2a27', roughness: 0.55, sheen: 0.3, sheenColor: new THREE.Color('#6b5d55') });
+  const rubber = new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.7 });
   const brass = new THREE.MeshStandardMaterial({ color: '#c8a35c', metalness: 1, roughness: 0.28 });
   let lamella: THREE.Material = makeMaterial('eiche');
 
@@ -82,7 +84,9 @@ export function initReception(el: HTMLElement, renderer: THREE.WebGLRenderer, sc
       if (/Reception_Desk/.test(n)) { m.material = lamella; deskMeshes.push(m); }
       else if (/Reception_Add/.test(n)) { m.material = solid; deskMeshes.push(m); }
       else if (/Wall/.test(n)) m.material = concrete;
-      else if (/Structure/.test(n)) m.material = canopy;
+      else if (/Structure/.test(n)) m.material = chrome;            // office chair frame
+      else if (/Seating/.test(n)) m.material = leather;
+      else if (/Wheel/.test(n)) m.material = rubber;
       else if (/Vase/.test(n)) { m.material = brass; vase = m; }
       else if (/Dried_Branch/.test(n)) { m.material = olive; m.castShadow = false; branches.push(m); }
       else { m.material = greens[gi++ % greens.length]; m.castShadow = false; }

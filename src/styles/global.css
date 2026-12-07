@@ -101,7 +101,7 @@ html.has-ink body, html.has-ink :is(a, button, summary, label, .btn, .chip, [rol
   width: min(1320px, 100% - 32px); justify-content: space-between;
 }
 .nav__logo { display: inline-flex; align-items: center; gap: 10px; color: inherit; }
-.nav__mark { width: 40px; height: auto; fill: currentColor; flex: none; }
+.nav__mark { width: 50px; height: auto; fill: currentColor; flex: none; }
 .nav__logo { font-family: var(--head); font-weight: 600; letter-spacing: -0.02em; font-size: 21px; text-decoration: none; }
 .nav__links { display: flex; gap: 22px; align-items: center; font-size: 15px; }
 .nav__links a { text-decoration: none; }
