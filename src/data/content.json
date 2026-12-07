@@ -722,16 +722,17 @@
         },
         "sections": {
           "konfigurator": {
-            "headline": "Chrom, Schwarz oder Messing?",
-            "image": "/img/sanitaer/armatur.webp",
-            "text": "Chrom, Schwarz matt, Messing gebürstet oder Edelstahl: Ihr Kunde dreht die Armatur und wechselt die Oberfläche live. So ist die Entscheidung im Beratungsgespräch gefallen.",
+            "headline": "Fliesen wählen. Live in der Dusche.",
+            "image": "/img/sanitaer/schritt-armaturen.webp",
+            "kind": "dusche",
+            "text": "Großformat, Metro, Fischgrät, Hexagon oder Mosaik, dazu sechs Farben: Ihr Kunde gestaltet seine Dusche selbst und sieht jede Kombination sofort in 3D. So ist die Entscheidung im Beratungsgespräch gefallen.",
             "options": [
               "Chrom",
               "Schwarz matt",
               "Messing",
               "Edelstahl"
             ],
-            "kicker": "Oberfläche"
+            "kicker": "Fliesen"
           },
           "visualisierung": {
             "headline": "Altes Bad. Neues Bad.",

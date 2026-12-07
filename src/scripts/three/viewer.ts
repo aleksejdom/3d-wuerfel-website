@@ -79,7 +79,27 @@ export function initViewer(el: HTMLElement) {
   let tick: (t: number) => void = () => {};
 
   // drag-to-rotate (konfig) / orbit controls (orbit)
-  if (mode === 'konfig') {
+  if (mode === 'konfig' && kind === 'dusche') {
+    // shower corner: look into the open corner, sway gently, drag to turn within a limited range
+    camera.fov = 40; camera.updateProjectionMatrix();
+    camera.position.set(1.75, 1.5, 3.05);
+    camera.lookAt(-0.05, 1.02, -0.15);
+    let dragging = false, lastX = 0, target = 0, t = 0;
+    el.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', (e) => { if (!dragging) return; target = Math.max(-0.55, Math.min(0.35, target + (e.clientX - lastX) * 0.004)); lastX = e.clientX; });
+    el.addEventListener('pointerup', () => (dragging = false));
+    tick = (dt) => {
+      t += dt;
+      const sway = dragging ? 0 : Math.sin(t * 0.35) * 0.12;
+      model.group.rotation.y += (target + sway - model.group.rotation.y) * 0.06;
+    };
+    el.addEventListener('ad3d:tiles', ((e: CustomEvent<{ pattern: string; color: string }>) => {
+      gsap.fromTo(model.group.scale, { x: 0.985, y: 0.985, z: 0.985 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'back.out(3)' });
+      model.setTiles?.(e.detail.pattern, e.detail.color);
+    }) as EventListener);
+  }
+
+  if (mode === 'konfig' && kind !== 'dusche') {
     let dragging = false, lastX = 0, vel = 0.004;
     el.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', (e) => { if (!dragging) return; vel = (e.clientX - lastX) * 0.004; lastX = e.clientX; });

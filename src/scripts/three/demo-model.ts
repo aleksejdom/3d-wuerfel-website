@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { makeMaterial } from './materials';
+import { tileMaterial, type TilePattern, type TileColor } from './tiles';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
-export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void }
+export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void; setTiles?(pattern: string, color: string): void }
 
 const metal = () => new THREE.MeshStandardMaterial({ color: '#2b2b2b', metalness: 0.9, roughness: 0.35 });
 
@@ -231,6 +232,66 @@ function armatur(material: THREE.Material): DemoModel {
   return finish(g, parts);
 }
 
+/** Walk-in shower corner (Sanitär & Bad): tiled walls and floor whose tile shape and colour can be changed live. */
+function dusche(): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const W = 1.3, D = 1.0, H = 2.2;
+  let tiles = tileMaterial('gross', 'weiss');
+  const tiled: THREE.Mesh[] = [];
+  const chrome = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#e8f1f2', roughness: 0.03, transmission: 0.92, thickness: 0.01, ior: 1.5, transparent: true, opacity: 0.35 });
+  const shell = new THREE.MeshStandardMaterial({ color: '#e9e7e2', roughness: 0.9 });
+  const add = (m: THREE.Mesh, skin = false) => { m.castShadow = m.receiveShadow = true; g.add(m); parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(), skin }); return m; };
+  /** a tiled plane whose UVs are in metres (u along width, v along height) */
+  const tilePlane = (w: number, h: number) => {
+    const geo = new THREE.PlaneGeometry(w, h);
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h);
+    const m = new THREE.Mesh(geo, tiles);
+    tiled.push(m);
+    return add(m);
+  };
+  // carcass
+  add(new THREE.Mesh(new THREE.BoxGeometry(W + 0.12, 0.08, D + 0.06), shell)).position.set(0.06, -0.04, 0);
+  add(new THREE.Mesh(new THREE.BoxGeometry(W + 0.12, H, 0.1), shell)).position.set(0.06, H / 2, -D / 2 - 0.05);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.1, H, D + 0.06), shell)).position.set(-W / 2 - 0.05, H / 2, 0);
+  // tiled surfaces
+  const back = tilePlane(W, H); back.position.set(0, H / 2, -D / 2 + 0.001);
+  const left = tilePlane(D, H); left.rotation.y = Math.PI / 2; left.position.set(-W / 2 + 0.001, H / 2, 0);
+  const floor = tilePlane(W, D); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.002, 0);
+  // linear drain along the back wall
+  add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.006, 0.05), new THREE.MeshStandardMaterial({ color: '#9aa0a6', metalness: 1, roughness: 0.25 }))).position.set(0, 0.005, -D / 2 + 0.08);
+  // glass panel with chrome profile and ceiling stay
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.01, H - 0.2, D * 0.72), glass)).position.set(W / 2 - 0.02, (H - 0.2) / 2 + 0.01, -D / 2 + D * 0.36);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.025, H - 0.2, 0.025), chrome)).position.set(W / 2 - 0.02, (H - 0.2) / 2 + 0.01, -D / 2 + 0.012);
+  const stay = add(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, D * 0.7, 12), chrome));
+  stay.rotation.x = Math.PI / 2; stay.position.set(W / 2 - 0.02, H - 0.2, -D / 2 + D * 0.35);
+  // shower system: thermostat bar, riser, rain head, hand shower
+  const sx = 0.05;
+  add(new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.07, 0.07, 3, 0.02), chrome)).position.set(sx, 1.05, -D / 2 + 0.06);
+  { const k = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), chrome)); k.rotation.z = Math.PI / 2; k.position.set(sx - 0.2, 1.05, -D / 2 + 0.06); }
+  { const k = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), chrome)); k.rotation.z = Math.PI / 2; k.position.set(sx + 0.2, 1.05, -D / 2 + 0.06); }
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.95, 16), chrome)).position.set(sx, 1.55, -D / 2 + 0.06);
+  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 16), chrome));
+  arm.rotation.x = Math.PI / 2; arm.position.set(sx, 2.02, -D / 2 + 0.22);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.015, 48), chrome)).position.set(sx, 2.0, -D / 2 + 0.36);
+  const hand = add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.018, 0.22, 16), chrome));
+  hand.rotation.z = 0.25; hand.position.set(sx + 0.16, 1.32, -D / 2 + 0.08);
+  // niche shelf with two bottles
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.015, 0.11), chrome)).position.set(-W / 2 + 0.3, 1.25, -D / 2 + 0.06);
+  const bottle = new THREE.MeshStandardMaterial({ color: '#5a3a24', roughness: 0.25 });
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.16, 20), bottle)).position.set(-W / 2 + 0.2, 1.34, -D / 2 + 0.06);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.13, 20), new THREE.MeshStandardMaterial({ color: '#efeae2', roughness: 0.4 }))).position.set(-W / 2 + 0.29, 1.325, -D / 2 + 0.06);
+  const model = finish(g, parts);
+  model.setMaterial = () => {};
+  model.setTiles = (pattern, color) => {
+    tiles = tileMaterial(pattern as TilePattern, color as TileColor);
+    tiled.forEach((m) => (m.material = tiles));
+  };
+  return model;
+}
+
 /** Solid wood dining table whose length can be changed live (cm). */
 function table(material: THREE.Material): DemoModel {
   const g = new THREE.Group();
@@ -276,5 +337,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : kind === 'armatur' ? armatur(mat) : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : kind === 'armatur' ? armatur(mat) : kind === 'dusche' ? dusche() : produkt(mat);
 }

@@ -21,6 +21,8 @@ export interface Section {
   kicker?: string;
   /** one image per option (konfigurator) */
   images?: string[];
+  /** konfigurator: special 3D configurator, e.g. 'dusche' (tile shapes + colours) */
+  kind?: string;
   /** a single image (konzept, ar phone photo) */
   image?: string;
   /** carousel cards (extra) */
