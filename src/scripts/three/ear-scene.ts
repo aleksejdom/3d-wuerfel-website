@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gsap } from 'gsap';
-import { buildEar, EAR_PARTS, type EarPart } from './ear-model';
+import { buildEar, EAR_PARTS, EAR_LIFT, S, type EarPart } from './ear-model';
 
 /**
  * "Ein Blick ins Ohr" (Medizin & Dental, section 04).
@@ -39,8 +39,8 @@ export function initEar(root: HTMLElement) {
   scene.add(ear.root);
 
   // dashed explosion axis along the ear canal
-  const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.11, 0, 0.42), new THREE.Vector3(0.11, 0, -0.98)]);
-  const axisMat = new THREE.LineDashedMaterial({ color: '#2b8f72', dashSize: 0.025, gapSize: 0.018, transparent: true, opacity: 0 });
+  const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(EAR_LIFT * S, 0.3 * S, 0.36), new THREE.Vector3(EAR_LIFT * S, 0.3 * S, -0.5)]);
+  const axisMat = new THREE.LineDashedMaterial({ color: '#2b8f72', dashSize: 0.02, gapSize: 0.014, transparent: true, opacity: 0 });
   const axis = new THREE.Line(axisGeo, axisMat);
   axis.computeLineDistances();
   scene.add(axis);
@@ -48,8 +48,8 @@ export function initEar(root: HTMLElement) {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 20);
   const look = new THREE.Vector3();
   const CAM = {
-    ear: { pos: new THREE.Vector3(0.78, 0.26, 2.25), look: new THREE.Vector3(-0.04, 0.0, -0.3) },
-    section: { pos: new THREE.Vector3(1.78, 0.5, 0.02), look: new THREE.Vector3(0.02, 0.0, -0.44) },
+    ear: { pos: new THREE.Vector3(0.95, 0.32, 2.45), look: new THREE.Vector3(-0.12, 0.0, -0.22) },
+    section: { pos: new THREE.Vector3(1.38, 0.24, -0.16), look: new THREE.Vector3(0.0, 0.0, -0.4) },
   };
   camera.position.copy(CAM.ear.pos); look.copy(CAM.ear.look);
 

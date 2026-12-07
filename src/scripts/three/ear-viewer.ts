@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { buildEar, EAR_CLIP } from './ear-model';
+import { buildEar, EAR_CLIP, S } from './ear-model';
 
 /**
  * Ear model for the AR section (Medizin & Dental): enlarged ear on the consultation table.
@@ -14,14 +14,14 @@ export function initEarViewer(el: HTMLElement, renderer: THREE.WebGLRenderer, sc
   const ear = buildEar();
   const root = ear.root;
   root.name = 'Ohrmodell';
-  // ~37 cm wide on the table, standing on its lower face
+  // ~33 cm wide on the table (about 5.5× life size), standing on its lower face
   root.scale.setScalar(0.34);
-  root.children[0].position.set(0, 0.5, 0.45);
+  root.children[0].position.set(0, 36 * S, (55 * S) / 2);
   scene.add(root);
 
   camera.fov = 30; camera.near = 0.02; camera.far = 10; camera.updateProjectionMatrix();
-  camera.position.set(0.6, 0.36, 0.68);
-  const target = new THREE.Vector3(0.02, 0.17, 0);
+  camera.position.set(0.62, 0.38, 0.76);
+  const target = new THREE.Vector3(-0.02, 0.18, 0.02);
   camera.lookAt(target);
   scene.traverse((o) => {
     const l = o as THREE.DirectionalLight;
