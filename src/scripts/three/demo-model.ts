@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { makeMaterial } from './materials';
-import { tileMaterial, type TilePattern, type TileColor } from './tiles';
+import { lookMaterial, type TileLook } from './tiles';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
-export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void; setTiles?(pattern: string, color: string): void }
+export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void; setTiles?(look: string): void }
 
 const metal = () => new THREE.MeshStandardMaterial({ color: '#2b2b2b', metalness: 0.9, roughness: 0.35 });
 
@@ -237,7 +237,7 @@ function dusche(): DemoModel {
   const g = new THREE.Group();
   const parts: Part[] = [];
   const W = 1.3, D = 1.0, H = 2.2;
-  let tiles = tileMaterial('gross', 'weiss');
+  let tiles = lookMaterial('travertin');
   const tiled: THREE.Mesh[] = [];
   const chrome = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#e8f1f2', roughness: 0.03, transmission: 0.92, thickness: 0.01, ior: 1.5, transparent: true, opacity: 0.35 });
@@ -285,8 +285,8 @@ function dusche(): DemoModel {
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.13, 20), new THREE.MeshStandardMaterial({ color: '#efeae2', roughness: 0.4 }))).position.set(-W / 2 + 0.29, 1.325, -D / 2 + 0.06);
   const model = finish(g, parts);
   model.setMaterial = () => {};
-  model.setTiles = (pattern, color) => {
-    tiles = tileMaterial(pattern as TilePattern, color as TileColor);
+  model.setTiles = (look) => {
+    tiles = lookMaterial(look as TileLook);
     tiled.forEach((m) => (m.material = tiles));
   };
   return model;

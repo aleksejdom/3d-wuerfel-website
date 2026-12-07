@@ -725,7 +725,7 @@
             "headline": "Fliesen wählen. Live in der Dusche.",
             "image": "/img/sanitaer/schritt-armaturen.webp",
             "kind": "dusche",
-            "text": "Großformat, Metro, Fischgrät, Hexagon oder Mosaik, dazu sechs Farben: Ihr Kunde gestaltet seine Dusche selbst und sieht jede Kombination sofort in 3D. So ist die Entscheidung im Beratungsgespräch gefallen.",
+            "text": "Travertin, glasierte Fliese, Rillenrelief, Terrakotta oder Terrazzo: Ihr Kunde wählt den Fliesenlook und sieht seine Dusche sofort in 3D. So ist die Entscheidung im Beratungsgespräch gefallen.",
             "options": [
               "Chrom",
               "Schwarz matt",
@@ -755,8 +755,10 @@
             "imageAfter": "/media/sanitaer-waschtisch-nachher.webp"
           },
           "explosion": {
-            "headline": "Was hinter der Wand steckt.",
-            "text": "Blende, Kartusche und Unterputz-Körper: Die Explosionsdarstellung zeigt, was hinter der Wand steckt und warum sich Qualität lohnt.",
+            "kind": "rinne",
+            "kicker": "Im Schnitt",
+            "headline": "Was unter der Fliese steckt.",
+            "text": "Die Duschrinne im Bodenschnitt: Rinnenkörper, Geruchsverschluss, Haarsieb und Abdeckung, dazu alle Bodenschichten. Klicken Sie auf die Rinne und schauen Sie unter die Fliesen.",
             "labels": [
               "Blende",
               "Kartusche",

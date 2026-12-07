@@ -6,7 +6,8 @@ import { createChallenge } from '../lib/captcha';
 import { Box, Check, X, ArrowLeft, ArrowRight, ArrowUpRight, BadgeEuro, Camera, ChevronDown, Clock, Heart, MessageCircle, MoveHorizontal, Rotate3d, Search, Send, ShieldCheck, Upload } from '@lucide/astro';
 import { servicesFor, type Branch, type Content } from '../lib/content';
 import { OPTION_MATERIALS, SWATCH } from '../scripts/three/materials';
-import { TILE_PATTERNS, TILE_COLORS } from '../scripts/three/tiles';
+import { TILE_LOOKS } from '../scripts/three/tiles';
+import { DRAIN_PARTS, DRAIN_MODELS } from '../scripts/three/drain-scene';
 
 interface Props { content: Content; branch: Branch; target?: string }
 const { content, branch, target } = Astro.props;
@@ -195,27 +196,17 @@ const jsonld = [
         </div>
       ) : sec.konfigurator.kind === 'dusche' ? (
         <div class="tiles">
-          <div class="viewer card tiles__stage" data-viewer data-mode="konfig" data-kind="dusche" data-material="weiss" id="konfig-viewer">
+          <div class="viewer card tiles__stage" data-viewer data-mode="konfig" data-kind="dusche" data-material="travertin" id="konfig-viewer">
             <span class="viewer__hint chip">Ziehen zum Drehen</span>
-            <span class="pill glass tiles__now" data-tile-now>Großformat · Weiß</span>
+            <span class="pill glass tiles__now" data-tile-now>Travertinoptik in Sand</span>
           </div>
           <div class="tiles__panel card card--white" data-tile-panel>
             <div class="tiles__group">
-              <p class="kicker">Form</p>
-              <div class="tiles__shapes" role="group" aria-label="Fliesenform wählen">
-                {Object.entries(TILE_PATTERNS).map(([k, p], i) => (
-                  <button type="button" class="tiles__shape" data-tile-pattern={k} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    <span class={`tiles__icon tiles__icon--${k}`} aria-hidden="true"></span>{p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div class="tiles__group">
-              <p class="kicker">Farbe</p>
-              <div class="tiles__colors" role="group" aria-label="Fliesenfarbe wählen">
-                {Object.entries(TILE_COLORS).map(([k, c], i) => (
-                  <button type="button" class="tiles__color" data-tile-color={k} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.label} title={c.label}>
-                    <span style={`background:${c.hex}`}></span>
+              <p class="kicker">Fliesenlook</p>
+              <div class="tiles__looks" role="group" aria-label="Fliesenlook wählen">
+                {Object.entries(TILE_LOOKS).map(([k, l], i) => (
+                  <button type="button" class="tiles__look" data-tile-look={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    <span class="tiles__swatch" style={`background:${l.swatch}`} aria-hidden="true"></span>{l.label}
                   </button>
                 ))}
               </div>
@@ -292,6 +283,53 @@ const jsonld = [
     </section>
 
     <!-- 04 Explosion -->
+    {sec.explosion.kind === 'rinne' ? (
+    <section class="sec wrap" id={services[3].slug} data-service={3}>
+      <header class="sec__head">
+        <p class="kicker">{num(3)} — {kicker.explosion}</p>
+        <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        <p class="lead">{sec.explosion.text}</p>
+      </header>
+      <div class="drain" data-drain>
+        <div class="drain__stage card" data-drain-stage>
+          <ol class="drain__steps" aria-label="Ablauf">
+            <li data-drain-step="1"><b>1</b> Fertige Dusche</li>
+            <li data-drain-step="2"><b>2</b> Blick unter die Fliesen</li>
+            <li data-drain-step="3"><b>3</b> Zusammenbau</li>
+          </ol>
+          <button type="button" class="drain__hotspot" data-drain-hotspot aria-label="Duschrinne im Schnitt ansehen"><i></i><span>Duschrinne ansehen</span></button>
+          {Object.entries(DRAIN_PARTS).map(([k, p]) => (
+            <button type="button" class="drain__label pill glass" data-drain-part={k} aria-pressed="false"><i></i>{p.label}</button>
+          ))}
+          {[['fliese', 'Fliese'], ['abdichtung', 'Abdichtung'], ['estrich', 'Estrich'], ['daemmung', 'Trittschalldämmung'], ['decke', 'Rohdecke']].map(([k, l]) => (
+            <span class="drain__layer" data-drain-layer={k}>{l}</span>
+          ))}
+        </div>
+        <aside class="drain__panel card card--white">
+          <div class="drain__group">
+            <p class="kicker">Modell</p>
+            <div class="drain__models">
+              {Object.entries(DRAIN_MODELS).map(([k, m], i) => (
+                <button type="button" class="tiles__shape" data-drain-model={k} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>
+              ))}
+            </div>
+          </div>
+          <div class="drain__info" aria-live="polite">
+            <h3 data-drain-title>Klicken Sie auf die Rinne</h3>
+            <p data-drain-text>Der Hotspot führt Sie auf Bodenhöhe und öffnet den Boden im Schnitt.</p>
+          </div>
+          <label class="range drain__range">
+            <span class="range__row"><span class="kicker">Auseinander</span><span class="kicker">Montiert</span></span>
+            <input type="range" min="0" max="100" value="0" data-drain-range disabled aria-label="Zusammenbau" />
+          </label>
+          <div class="drain__actions">
+            <button type="button" class="btn btn--solid btn--noarrow" data-drain-clean disabled>Reinigung zeigen</button>
+            <button type="button" class="btn btn--noarrow" data-drain-reset>Von vorn</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    ) : (
     <section class="sec sec--tall" id={services[3].slug} data-service={3} data-explode-section>
       <div class="sticky wrap">
         <header class="sec__head">
@@ -306,6 +344,7 @@ const jsonld = [
         <span class="progress" aria-hidden="true"><i></i></span>
       </div>
     </section>
+    )}
 
     <!-- 05 3D & AR -->
     <section class="sec wrap" id={services[4].slug} data-service={4}>
@@ -687,6 +726,36 @@ const jsonld = [
   .picker__opt[aria-pressed='true'] .picker__dot { outline-color: var(--accent); }
   .picker__opt:hover .picker__dot { scale: 1.05; }
   .picker__chip { grid-column: 1 / -1; background: color-mix(in oklab, #fff 70%, transparent); margin-top: 6px; }
+  /* shower drain section */
+  .drain { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  .drain__stage { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: linear-gradient(180deg, color-mix(in oklab, var(--ink) 4%, var(--bg)), color-mix(in oklab, var(--ink) 10%, var(--bg))); }
+  .drain__stage :global(canvas) { display: block; width: 100% !important; height: 100% !important; cursor: pointer; }
+  .drain__steps { position: absolute; left: 18px; top: 18px; display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; z-index: 2; flex-wrap: wrap; }
+  .drain__steps li { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 999px; font-size: 13px; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(10px); color: var(--muted); transition: color .3s, background .3s; }
+  .drain__steps b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 11px/1 var(--mono); background: var(--line); color: var(--ink); }
+  .drain__steps li:global(.is-on) { color: var(--ink); }
+  .drain__steps li:global(.is-on) b { background: var(--accent); color: var(--accent-ink); }
+  .drain__hotspot { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; margin: -14px 0 0 -14px; border: 0; background: none; padding: 0; cursor: pointer; transition: opacity .4s; }
+  .drain__hotspot i { position: relative; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 25%, transparent); }
+  .drain__hotspot i::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--accent); animation: drainPulse 1.8s ease-out infinite; }
+  .drain__hotspot span { padding: 8px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 500 13px/1 var(--sans); white-space: nowrap; }
+  .drain__hotspot:global(.is-hidden) { opacity: 0; pointer-events: none; }
+  @keyframes drainPulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+  .drain__label { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; margin: -16px 0 0 0; padding: 7px 12px; font-size: 13px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s, background .25s, color .25s; border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
+  .drain__label i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .drain__label[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .drain__label[aria-pressed='true'] i { background: var(--accent-ink); }
+  .drain__layer { position: absolute; left: 0; top: 0; z-index: 2; margin: -9px 0 0 14px; font: 500 11px/1 var(--mono); letter-spacing: .04em; color: var(--ink); background: color-mix(in oklab, var(--bg) 85%, transparent); padding: 4px 7px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .5s; white-space: nowrap; }
+  .drain:global(.is-open) .drain__label, .drain:global(.is-open) .drain__layer { opacity: 1; pointer-events: auto; }
+  .drain:global(.is-open) .drain__layer { pointer-events: none; }
+  .drain__panel { padding: clamp(22px, 2.4vw, 34px); display: flex; flex-direction: column; gap: 24px; border-radius: clamp(22px, 2.6vw, 36px); }
+  .drain__models { display: grid; gap: 8px; }
+  .drain__info h3 { font: 600 clamp(20px, 1.7vw, 26px)/1.15 var(--head); letter-spacing: -0.02em; margin: 0 0 8px; }
+  .drain__info p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .drain__range input:disabled { opacity: .35; cursor: not-allowed; }
+  .drain__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+  .drain__actions .btn:disabled { opacity: .4; pointer-events: none; }
+  @media (max-width: 900px) { .drain { grid-template-columns: 1fr; } .drain__steps li { font-size: 11px; } }
   /* shower tile configurator */
   .tiles { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
   .tiles__stage { aspect-ratio: 4 / 3; position: relative; }
@@ -703,6 +772,13 @@ const jsonld = [
   .tiles__icon--fisch { --pat: repeating-linear-gradient(45deg, transparent 0 4px, var(--ink) 4px 5px), repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in oklab, var(--ink) 50%, transparent) 4px 5px); }
   .tiles__icon--hexagon { --pat: radial-gradient(circle at 50% 50%, transparent 55%, var(--ink) 57% 64%, transparent 66%); --ps: 9px 9px; }
   .tiles__icon--mosaik { --pat: linear-gradient(transparent 80%, var(--ink) 80%), linear-gradient(90deg, transparent 80%, var(--ink) 80%); --ps: 5px 5px; }
+  .tiles__looks { display: grid; }
+  .tiles__look { display: flex; align-items: center; gap: 14px; padding: 14px 4px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: 500 15px/1.3 var(--sans); text-align: left; cursor: pointer; transition: color .25s, padding .3s var(--ease); }
+  .tiles__look:last-child { border-bottom: 1px solid var(--line); }
+  .tiles__look:hover { padding-left: 10px; }
+  .tiles__look[aria-pressed='true'] { font-weight: 600; padding-left: 10px; }
+  .tiles__swatch { width: 38px; height: 38px; flex: none; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1), 0 4px 10px rgb(0 0 0 / .1); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .25s; }
+  .tiles__look[aria-pressed='true'] .tiles__swatch { outline-color: var(--ink); }
   .tiles__colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .tiles__color { aspect-ratio: 1; border-radius: 50%; padding: 4px; border: 2px solid transparent; background: none; cursor: pointer; transition: border-color .25s, scale .25s; }
   .tiles__color span { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12), 0 4px 10px rgb(0 0 0 / .1); }
@@ -1077,6 +1153,15 @@ const jsonld = [
   );
 
   initViewers();
+  const drainRoot = document.querySelector<HTMLElement>('[data-drain]');
+  if (drainRoot) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('../scripts/three/drain-scene').then((m) => m.initDrain(drainRoot));
+    }, { rootMargin: '500px' });
+    io.observe(drainRoot);
+  }
   initHoverShaders();
   initAR();
 
@@ -1089,23 +1174,13 @@ const jsonld = [
     }),
   );
   const konfig = document.getElementById('konfig-viewer');
-  // 01 shower tiles: shape + colour
+  // 01 shower tiles: one look = format + material + surface
   {
-    const sel = { pattern: 'gross', color: 'weiss' };
     const now = document.querySelector<HTMLElement>('[data-tile-now]');
-    const apply = () => {
-      konfig?.dispatchEvent(new CustomEvent('ad3d:tiles', { detail: { ...sel } }));
-      const p = document.querySelector<HTMLElement>(`[data-tile-pattern="${sel.pattern}"]`);
-      const c = document.querySelector<HTMLElement>(`[data-tile-color="${sel.color}"]`);
-      if (now) now.textContent = `${p?.textContent?.trim() ?? ''} · ${c?.getAttribute('aria-label') ?? ''}`;
-    };
-    document.querySelectorAll<HTMLButtonElement>('[data-tile-pattern]').forEach((btn) => btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-tile-pattern]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      sel.pattern = btn.dataset.tilePattern!; apply();
-    }));
-    document.querySelectorAll<HTMLButtonElement>('[data-tile-color]').forEach((btn) => btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-tile-color]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      sel.color = btn.dataset.tileColor!; apply();
+    document.querySelectorAll<HTMLButtonElement>('[data-tile-look]').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tile-look]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      konfig?.dispatchEvent(new CustomEvent('ad3d:tiles', { detail: btn.dataset.tileLook }));
+      if (now) now.textContent = btn.textContent?.trim() ?? '';
     }));
   }
   document.querySelectorAll<HTMLButtonElement>('[data-mat]').forEach((btn) =>

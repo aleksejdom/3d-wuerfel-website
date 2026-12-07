@@ -93,9 +93,9 @@ export function initViewer(el: HTMLElement) {
       const sway = dragging ? 0 : Math.sin(t * 0.35) * 0.12;
       model.group.rotation.y += (target + sway - model.group.rotation.y) * 0.06;
     };
-    el.addEventListener('ad3d:tiles', ((e: CustomEvent<{ pattern: string; color: string }>) => {
+    el.addEventListener('ad3d:tiles', ((e: CustomEvent<string>) => {
       gsap.fromTo(model.group.scale, { x: 0.985, y: 0.985, z: 0.985 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'back.out(3)' });
-      model.setTiles?.(e.detail.pattern, e.detail.color);
+      model.setTiles?.(e.detail);
     }) as EventListener);
   }
 
