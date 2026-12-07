@@ -6,7 +6,7 @@
   --ink: #1B1A17;
   --accent: #1F3A2E;
   --accent-ink: #F3EFE7;
-  --muted: color-mix(in oklab, var(--ink) 62%, var(--bg));
+  --muted: color-mix(in oklab, var(--ink) 70%, var(--bg));
   --line: color-mix(in oklab, var(--ink) 14%, var(--bg));
   --card: color-mix(in oklab, var(--ink) 4%, var(--bg));
   --glass: color-mix(in oklab, var(--bg) 62%, transparent);
@@ -19,7 +19,7 @@
 }
 /* derived colours are re-computed on <body>, where the branch theme sets --bg / --ink / --accent */
 body {
-  --muted: color-mix(in oklab, var(--ink) 62%, var(--bg));
+  --muted: color-mix(in oklab, var(--ink) 70%, var(--bg));
   --line: color-mix(in oklab, var(--ink) 14%, var(--bg));
   --card: color-mix(in oklab, var(--ink) 5%, var(--bg));
   --glass: color-mix(in oklab, var(--bg) 62%, transparent);
@@ -40,6 +40,12 @@ img, video, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+/* browser surfaces carry the branch palette too */
+::selection { background: var(--accent); color: var(--accent-ink); }
+html { accent-color: var(--accent); }
+input, textarea { caret-color: var(--accent); }
+a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.arrows__count, .cubenav__count, [data-car-index], output { font-variant-numeric: tabular-nums; }
 
 h1, h2, h3 { font-family: var(--head); font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin: 0; }
 .display { font-size: clamp(44px, 7vw, 104px); }
@@ -123,9 +129,9 @@ html.pt-cover body::after { content: ''; position: fixed; inset: 0; z-index: 999
 
 /* dark mode – overrides the branch theme colours set on <body> */
 html[data-theme='dark'] body {
-  --bg: #121212 !important; --ink: #ECE8E1 !important; --accent-ink: #F3EFE7 !important;
+  --bg: #121212 !important; --ink: #ECE8E1 !important;
   --surface: color-mix(in oklab, #fff 6%, #121212);
-  --muted: color-mix(in oklab, #ECE8E1 60%, #121212);
+  --muted: color-mix(in oklab, #ECE8E1 70%, #121212);
   --line: color-mix(in oklab, #ECE8E1 16%, #121212);
   --card: color-mix(in oklab, #ECE8E1 6%, #121212);
   --glass: color-mix(in oklab, #121212 62%, transparent);

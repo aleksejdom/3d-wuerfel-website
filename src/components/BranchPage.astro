@@ -349,7 +349,7 @@ const jsonld = [
             <li data-ear-step="2"><b>2</b> Ohr öffnen</li>
             <li data-ear-step="3"><b>3</b> Im Schnitt zusammengesetzt</li>
           </ol>
-          <button type="button" class="drain__hotspot" data-ear-hotspot aria-label="Ohr im Schnitt öffnen"><i></i><span>Ohr öffnen</span></button>
+          <button type="button" class="drain__hotspot" data-ear-hotspot ><i></i><span>Ohr öffnen</span></button>
           {Object.entries(EAR_PARTS).map(([k, p]) => (
             <button type="button" class="drain__label pill glass" data-ear-part={k} aria-pressed="false"><i></i>{p.label}</button>
           ))}
@@ -383,7 +383,7 @@ const jsonld = [
             <li data-drain-step="2"><b>2</b> Blick unter die Fliesen</li>
             <li data-drain-step="3"><b>3</b> Zusammenbau</li>
           </ol>
-          <button type="button" class="drain__hotspot" data-drain-hotspot aria-label="Duschrinne im Schnitt ansehen"><i></i><span>Duschrinne ansehen</span></button>
+          <button type="button" class="drain__hotspot" data-drain-hotspot ><i></i><span>Duschrinne ansehen</span></button>
           {Object.entries(DRAIN_PARTS).map(([k, p]) => (
             <button type="button" class="drain__label pill glass" data-drain-part={k} aria-pressed="false"><i></i>{p.label}</button>
           ))}
@@ -624,7 +624,7 @@ const jsonld = [
         )}
       </header>
       {cards.length ? (
-        <div class="carousel" data-carousel data-drag>
+        <div class="carousel" data-carousel data-drag tabindex="0" role="region" aria-label={`${sec.extra.headline} – Beispiele`}>
           {cards.map((c) => (
             <figure class="slide">
               <div class="slide__img media" data-fx>
@@ -738,7 +738,7 @@ const jsonld = [
           {trust && (
             <aside class="proof" aria-label="Warum DMW Agency">
               <figure class="proof__person">
-                <span class="proof__avatar" aria-hidden="true">{trust.person.initials}</span>
+                <img class="proof__avatar" src="/img/aleksej.webp" alt={trust.person.name} width="88" height="88" loading="lazy" />
                 <blockquote>„{trust.person.quote}“</blockquote>
                 <figcaption><strong>{trust.person.name}</strong><span>{trust.person.role}</span></figcaption>
               </figure>
@@ -793,6 +793,22 @@ const jsonld = [
     ))}
     <span class="cubenav__count label" data-count>0/8</span>
   </nav>
+
+  <!-- phone: thumb dial in the bottom-right corner instead of the cube bar -->
+  <div class="dial" data-dial>
+    <div class="dial__bg" aria-hidden="true"></div>
+    <nav class="dial__wheel" id="dial-menu" aria-label="Leistungen" data-dial-wheel>
+      {services.map((s, i) => (
+        <a href={`#${s.slug}`} class="dial__item" data-dial-item={i} style={`--i:${i}`} tabindex="-1"><span>{s.cube.replace(/­/g, '')}</span></a>
+      ))}
+    </nav>
+    <p class="dial__hint" aria-hidden="true">Drehen &amp; antippen</p>
+  </div>
+  <button type="button" class="dial__fab" data-dial-toggle aria-expanded="false" aria-controls="dial-menu">
+    <span class="vh" data-dial-label>Leistungen öffnen, Abschnitt</span>
+    <span class="dial__count" data-dial-count>1/8</span>
+    <X class="dial__x" size={24} stroke-width={2} aria-hidden="true" />
+  </button>
 
   <dialog class="ar-modal" data-ar-modal aria-labelledby="ar-title">
     <div class="ar-modal__inner">
@@ -862,7 +878,7 @@ const jsonld = [
   .intro__actions .btn { min-height: 52px; padding: 0 26px; font-size: 13.5px; }
   .intro__proof { list-style: none; margin: 8px 0 0; padding: 22px 0 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 12px 44px; border-top: 1px solid var(--line); grid-column: 1 / -1; font: 500 14px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .intro__proof li::before { content: '✦'; color: var(--accent); margin-right: 10px; }
-  @media (max-width: 760px) { .intro__proof { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .intro__proof { grid-template-columns: 1fr; } .proof__person { grid-template-columns: 72px 1fr; gap: 6px 16px; } .proof__avatar { width: 72px; height: 72px; } }
 
   .sec { padding: clamp(80px, 10vw, 140px) 0 0; scroll-margin-top: 70px; display: flex; flex-direction: column; gap: clamp(28px, 3.5vw, 48px); }
   .sec__head { display: flex; flex-direction: column; gap: clamp(14px, 1.6vw, 22px); align-items: flex-start; }
@@ -911,8 +927,6 @@ const jsonld = [
   .walkin__seg button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
   .walkin__looks { justify-content: flex-start; }
   .villa__toggle { justify-self: start; }
-  .villa__demo { justify-self: start; border: 0; background: none; padding: 0; font: 500 14px/1.4 var(--sans); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .villa__demo:hover { color: var(--ink); }
   .walkin__look { font-size: 13px; color: var(--muted); }
   /* shower drain section */
   .drain { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
@@ -1038,7 +1052,6 @@ const jsonld = [
   .ar__body--split { display: grid; grid-template-columns: minmax(230px, 0.62fr) minmax(0, 2fr); gap: clamp(18px, 2.4vw, 36px); align-items: center; }
   .ar__body--split > .walkin, .ar__controls { align-self: center; display: grid; gap: 26px; }
   .ar__controls .walkin { gap: 26px; }
-  .ar__body--split .villa__demo { text-align: left; }
   .ar__side:has(> .ar__phone-card--solo) { grid-template-rows: auto; align-content: start; align-self: start; position: sticky; top: 100px; }
   .ar__phone-card--solo { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 18px 18px 16px; }
   .ar__phone-card--solo .phone { width: min(200px, 72%); }
@@ -1084,24 +1097,25 @@ const jsonld = [
   .bento__card--green li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid color-mix(in oklab, var(--accent-ink) 18%, transparent); font: 500 clamp(16px, 1.25vw, 18px)/1.35 var(--head); letter-spacing: -0.01em; }
   .bento__card--green li:first-child { border-top: 0; padding-top: 6px; }
   .bento__card--green li :global(svg) { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: color-mix(in oklab, var(--accent-ink) 14%, transparent); }
-  .bento__card--green .kicker { opacity: .7; margin-bottom: 6px; }
+  .bento__card--green .kicker { margin-bottom: 6px; }
   .browser { flex: 1; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 24px 50px rgb(0 0 0 / .14); display: flex; flex-direction: column; transform: perspective(1400px) rotateY(-7deg) rotateX(3deg); transform-origin: left center; }
-  .browser__bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: #f1eee9; font: 500 12px var(--mono); color: var(--muted); }
+  .browser__bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: #f1eee9; font: 500 12px var(--mono); color: #5f5c57; }
   .browser__bar i { width: 9px; height: 9px; border-radius: 50%; background: #d4cfc7; }
   .browser__bar span { margin-left: 10px; padding: 3px 12px; border-radius: 6px; background: #fff; }
   .browser__page { position: relative; flex: 1; min-height: 260px; }
   .browser__page img, .browser__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: linear-gradient(135deg, #d9c5a8, #a8885f); }
   .browser__nav { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 10px 16px; background: rgb(255 255 255 / .9); font-size: 12px; text-transform: capitalize; }
-  .browser__nav span { color: var(--muted); text-transform: none; }
+  .browser__nav { color: #1b1a17; }
+  .browser__nav span { color: #5f5c57; text-transform: none; }
   .browser__hero { position: absolute; left: 7%; bottom: 12%; color: #fff; font: 600 clamp(20px, 2.4vw, 34px)/1 var(--head); letter-spacing: -0.03em; text-shadow: 0 2px 20px rgb(0 0 0 / .35); display: flex; flex-direction: column; gap: 12px; }
-  .browser__hero small { font: 500 12px var(--sans); background: var(--accent); width: fit-content; padding: 7px 12px; border-radius: 6px; letter-spacing: 0; }
+  .browser__hero small { font: 500 12px var(--sans); background: var(--accent); color: var(--accent-ink); text-shadow: none; width: fit-content; padding: 7px 12px; border-radius: 6px; letter-spacing: 0; }
   .serp { background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 14px 30px rgb(0 0 0 / .08); font-family: system-ui, sans-serif; margin-right: -40px; }
-  .serp__q { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid #e3e3e3; font-size: 13px; }
-  .serp__q b { font: 700 16px/1 system-ui; color: var(--muted); }
+  .serp__q { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid #e3e3e3; font-size: 13px; color: #202124; }
+  .serp__q b { font: 700 16px/1 system-ui; color: #5f6368; }
   .serp__hit { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
   .serp__hit small { color: #4d5156; }
   .serp__hit strong { color: #1a0dab; font-weight: 500; font-size: 15px; }
-  .serp__hit em { font-style: normal; color: #e8a400; }
+  .serp__hit em { font-style: normal; color: #8a5a00; }
   .serp__line { height: 8px; border-radius: 4px; background: #eceae6; }
   .serp__line--s { width: 60%; }
   .mini-phone { position: relative; align-self: center; width: 46%; aspect-ratio: 9 / 18; border-radius: 22px; border: 5px solid #1d1b1f; overflow: hidden; background: #1d1b1f; margin-bottom: -60px; box-shadow: 0 16px 30px rgb(0 0 0 / .2); }
@@ -1154,6 +1168,8 @@ const jsonld = [
   }
   :global(body[data-branch='metall']) .cta .btn--light { background: #FF6A1A; border-color: #FF6A1A; color: #141517; --fill: #EEEBE6; --on: #141517; }
   :global(body[data-branch='metall']) .proof__spots i { background: #FF6A1A; }
+  :global(body[data-branch='metall']) .stack__card--1 .stack__link:hover { background: #15171A; color: #EEEBE6; border-color: #15171A; }
+  :global(body[data-branch='agenturen']) .ar__open-btn { color: #B42D1A; }
   .slide { margin: 0; scroll-snap-align: start; background: var(--accent); color: var(--accent-ink); border-radius: clamp(24px, 2.6vw, 38px); padding: 12px 12px 0; display: flex; flex-direction: column; }
   .slide__img { aspect-ratio: 4 / 3; border-radius: clamp(18px, 2vw, 28px); }
   .slide__img img { animation: kenburns 14s ease-in-out infinite alternate; }
@@ -1179,6 +1195,7 @@ const jsonld = [
   .stack__card { --dim: 0; }
   .stack__card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: var(--dim); pointer-events: none; }
   .stack__card--1 { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .stack__card--1 :is(.stack__head, .stack__text) { opacity: 1; }
   .stack__card--2 { background: color-mix(in oklab, var(--ink) 7%, var(--bg)); }
   .stack__copy { display: flex; flex-direction: column; gap: 14px; padding: clamp(8px, 1.6vw, 22px); min-width: 0; }
   .stack__title { font-size: clamp(34px, 4.4vw, 70px); letter-spacing: -0.045em; line-height: .95; hyphens: manual; }
@@ -1197,7 +1214,7 @@ const jsonld = [
   .faq__head .kicker { color: color-mix(in oklab, var(--accent) 40%, var(--bg)); }
   .faq__head .h2 { font-size: clamp(40px, 4.6vw, 72px); letter-spacing: -0.045em; line-height: .98; }
   .faq__head .lead { color: color-mix(in oklab, var(--bg) 70%, transparent); margin: 0; }
-  .faq__note { margin: 6px 0 0; padding-left: 18px; border-left: 2px solid color-mix(in oklab, var(--bg) 30%, transparent); font-size: 14px; color: color-mix(in oklab, var(--bg) 62%, transparent); max-width: 44ch; }
+  .faq__note { margin: 6px 0 0; padding-left: 18px; border-left: 2px solid color-mix(in oklab, var(--bg) 30%, transparent); font-size: 14px; color: color-mix(in oklab, var(--bg) 78%, transparent); max-width: 44ch; }
   .faq__note a { color: var(--bg); }
   .faq__list { border-top: 1px solid color-mix(in oklab, var(--bg) 16%, transparent); }
   .faq__item { border-bottom: 1px solid color-mix(in oklab, var(--bg) 16%, transparent); }
@@ -1222,8 +1239,8 @@ const jsonld = [
   .chip--dark { display: inline-flex; gap: 8px; align-items: center; background: color-mix(in oklab, var(--accent-ink) 10%, transparent); border-color: color-mix(in oklab, var(--accent-ink) 22%, transparent); color: var(--accent-ink); padding: 9px 16px; }
   .cta__grid { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 3vw, 40px); text-align: left; margin-top: clamp(36px, 5vw, 72px); align-items: start; }
   .proof { display: flex; flex-direction: column; gap: 18px; }
-  .proof__person { margin: 0; padding: 26px; border-radius: 26px; background: color-mix(in oklab, var(--accent-ink) 8%, transparent); border: 1px solid color-mix(in oklab, var(--accent-ink) 16%, transparent); display: grid; grid-template-columns: 56px 1fr; gap: 6px 16px; }
-  .proof__avatar { grid-row: span 2; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-ink); color: var(--accent); font: 600 18px/1 var(--head); letter-spacing: -0.02em; }
+  .proof__person { margin: 0; padding: 26px; border-radius: 26px; background: color-mix(in oklab, var(--accent-ink) 8%, transparent); border: 1px solid color-mix(in oklab, var(--accent-ink) 16%, transparent); display: grid; grid-template-columns: 88px 1fr; gap: 6px 20px; }
+  .proof__avatar { grid-row: span 2; align-self: start; aspect-ratio: 1; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; object-position: 50% 40%; background: var(--accent-ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-ink) 70%, transparent); }
   .proof__person blockquote { margin: 0; font: 500 clamp(17px, 1.4vw, 20px)/1.35 var(--head); letter-spacing: -0.015em; }
   .proof__person figcaption { grid-column: 2; display: flex; flex-direction: column; gap: 4px; font-size: 14px; margin-top: 18px; }
   .proof__person figcaption strong { font: 600 clamp(18px, 1.4vw, 20px)/1.2 var(--head); letter-spacing: -0.02em; }
@@ -1322,6 +1339,7 @@ const jsonld = [
     .cubenav { top: auto; bottom: 12px; right: 50%; translate: 50% 0; flex-direction: row; border-radius: 999px; padding: 4px 10px; }
     .cubenav__item { width: 34px; }
     .cubenav__text { display: none; }
+    .cubenav { display: none; }
     .intro { padding-top: 130px; }
     .progress { display: none; }
     .faq__inner, .cta__grid { grid-template-columns: 1fr; }
@@ -1346,7 +1364,7 @@ const jsonld = [
     .drain__steps li { font-size: 12px; padding: 5px 10px 5px 5px; white-space: nowrap; }
     .drain__steps li:not(:global(.is-on)), .drain__steps li:global(.is-on):has(+ li:global(.is-on)) { font-size: 0; gap: 0; padding: 5px; }
     .drain__label, .drain__layer, .drain:global(.is-open) .drain__label, .drain:global(.is-open) .drain__layer, .ear:global(.is-open) .ear__stage .drain__label { display: none; }
-    .drain__hotspot span { display: none; }
+    .drain__hotspot span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; }
     /* the controls sit on the model: parts as chips at the top, actions at the bottom, explanation below */
     .drain { gap: 14px; }
     .drain__stage, .ear__stage { grid-row: 1; grid-column: 1; aspect-ratio: 4 / 5; }
@@ -1361,6 +1379,48 @@ const jsonld = [
     .drain__actions .btn:not(.btn--solid) { background: color-mix(in oklab, var(--bg) 80%, transparent); backdrop-filter: blur(10px); }
     .drain__info { padding: 4px 4px 0; }
     .drain__group { padding: 0 4px; }
+  }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .grip .drain__info p { color: color-mix(in oklab, var(--ink) 80%, transparent); }
+  /* thumb dial (phone only) */
+  .dial, .dial__fab { display: none; }
+  @media (max-width: 760px) {
+    .dial__fab {
+      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 61; width: 60px; height: 60px; border-radius: 50%;
+      display: grid; place-items: center; border: 0; cursor: pointer; background: var(--ink); color: var(--bg);
+      box-shadow: 0 10px 28px rgb(0 0 0 / .28), 0 2px 6px rgb(0 0 0 / .18); transition: scale .3s var(--ease), background .3s;
+    }
+    .dial__fab:active { scale: .94; }
+    .dial__count { font: 600 14px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; transition: opacity .2s, scale .3s var(--ease); }
+    .dial__fab :global(.dial__x) { position: absolute; opacity: 0; scale: .5; rotate: -90deg; transition: opacity .2s, scale .35s var(--ease), rotate .35s var(--ease); }
+    .dial__fab[aria-expanded='true'] .dial__count { opacity: 0; scale: .5; }
+    .dial__fab[aria-expanded='true'] :global(.dial__x) { opacity: 1; scale: 1; rotate: 0deg; }
+    .dial { display: block; position: fixed; inset: 0; z-index: 60; pointer-events: none; touch-action: none; }
+    .dial:global(.is-open) { pointer-events: auto; }
+    .dial__bg {
+      position: absolute; inset: 0; background: color-mix(in oklab, var(--bg) 72%, transparent); backdrop-filter: blur(12px) saturate(.8); -webkit-backdrop-filter: blur(12px) saturate(.8);
+      clip-path: circle(0 at calc(100% - 46px) calc(100% - 46px)); transition: clip-path .55s cubic-bezier(.2, .8, .2, 1);
+    }
+    .dial:global(.is-open) .dial__bg { clip-path: circle(150% at calc(100% - 46px) calc(100% - 46px)); }
+    .dial__bg::after {
+      content: ''; position: absolute; right: calc(46px - 330px); bottom: calc(46px - 330px); width: 660px; height: 660px; border-radius: 50%;
+      background: radial-gradient(closest-side, color-mix(in oklab, var(--bg) 97%, transparent) 62%, color-mix(in oklab, var(--bg) 0%, transparent) 100%);
+    }
+    .dial__wheel { position: absolute; right: 46px; bottom: calc(46px + env(safe-area-inset-bottom)); width: 0; height: 0; }
+    .dial__item {
+      --a: calc(var(--base, 0deg) + var(--i) * var(--step, 17deg) + var(--rot, 0deg));
+      position: absolute; right: 0; top: -22px; height: 44px; display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 58px; transform-origin: 100% 50%; transform: rotate(var(--a)); white-space: nowrap; text-decoration: none;
+      color: var(--ink); font: 500 17px/1 var(--head); letter-spacing: -0.01em; opacity: 0; transition: opacity .35s var(--ease);
+    }
+    .dial__item span { display: inline-block; padding: 8px 4px; transition: scale .3s var(--ease), color .3s, font-weight .3s; transform-origin: 100% 50%; }
+    .dial:global(.is-open) .dial__item { transition-delay: calc(var(--i) * 25ms); }
+    .dial__item:global(.is-focus) span { font-weight: 700; scale: 1.14; }
+    .dial__item:global(.is-current) span::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+    .dial__wheel:global(.is-snapping) .dial__item { transition: transform .35s var(--ease), opacity .35s var(--ease); }
+    .dial__hint { position: absolute; left: 20px; bottom: calc(38px + env(safe-area-inset-bottom)); margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); opacity: 0; transition: opacity .3s .3s; }
+    .dial:global(.is-open) .dial__hint { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .dial__bg, .dial__item, .dial__fab :global(*) { transition: none !important; } }
   }
 </style>
 
@@ -1529,7 +1589,6 @@ const jsonld = [
     if (villa && toggle) {
       const show = (open: boolean) => { toggle.setAttribute('aria-pressed', String(open)); toggle.textContent = open ? toggle.dataset.on! : toggle.dataset.off!; };
       toggle.addEventListener('click', () => villa.dispatchEvent(new CustomEvent('ad3d:villa', { detail: toggle.getAttribute('aria-pressed') === 'true' ? 'close' : 'open' })));
-      document.querySelector('[data-villa-demo]')?.addEventListener('click', () => villa.dispatchEvent(new CustomEvent('ad3d:villa', { detail: 'demo' })));
       villa.addEventListener('ad3d:villa-state', ((e: CustomEvent<boolean>) => show(e.detail)) as EventListener);
     }
   }
@@ -1654,12 +1713,14 @@ const jsonld = [
       const hero = el.dataset.split === 'hero';
       SplitText.create(el, {
         type: hero ? 'lines,words' : 'words', mask: hero ? 'lines' : undefined, linesClass: 'split-line', autoSplit: true,
+        // headings get an aria-label with the full text; paragraphs keep their words readable (aria-label is not allowed on <p>)
+        aria: /^H[1-6]$/.test(el.tagName) ? 'auto' : 'none',
         onSplit: (self) => {
           gsap.set(el, { visibility: 'visible' });
           if (hero) {
             return gsap.from(self.words, { yPercent: 115, rotate: 4, duration: 1.1, ease: 'expo.out', stagger: 0.07, delay: 0.15 });
           }
-          return gsap.fromTo(self.words, { opacity: 0.16 }, {
+          return gsap.fromTo(self.words, { opacity: 0.52 }, {
             opacity: 1, ease: 'none', stagger: 0.5,
             scrollTrigger: { trigger: el, start: 'top 88%', end: 'bottom 42%', scrub: 0.4 },
           });
@@ -1792,7 +1853,9 @@ const jsonld = [
   const seen = new Set<number>(JSON.parse(localStorage.getItem(key) || '[]'));
   const items = [...document.querySelectorAll<HTMLElement>('[data-nav]')];
   const crumb = document.querySelector('[data-crumb]')!;
+  let current = 0;
   const render = (active?: number) => {
+    if (active !== undefined) { current = active; dialCurrent(active); }
     items.forEach((it, i) => { it.classList.toggle('is-seen', seen.has(i)); it.classList.toggle('is-active', i === active); });
     document.querySelector('[data-count]')!.textContent = `${seen.size}/8`;
   };
@@ -1808,6 +1871,80 @@ const jsonld = [
     });
   }, { rootMargin: '-45% 0px -45% 0px' });
   document.querySelectorAll('[data-service]').forEach((s) => io.observe(s));
+
+  // phone thumb dial: labels sit on an arc around the button; drag with the thumb to turn, tap a label to jump
+  function dialCurrent(i: number) {
+    document.querySelectorAll<HTMLElement>('[data-dial-item]').forEach((it, k) => it.classList.toggle('is-current', k === i));
+    const c = document.querySelector('[data-dial-count]'); if (c) c.textContent = `${i + 1}/8`;
+  }
+  {
+    const dial = document.querySelector<HTMLElement>('[data-dial]')!;
+    const wheel = dial.querySelector<HTMLElement>('[data-dial-wheel]')!;
+    const fab = document.querySelector<HTMLButtonElement>('[data-dial-toggle]')!;
+    const dItems = [...wheel.querySelectorAll<HTMLAnchorElement>('[data-dial-item]')];
+    const STEP = 17, FOCUS = 45;                       // degrees between labels; the focused label sits on the diagonal
+    let rot = 0, open = false;
+    const focusOf = () => Math.round(-rot / STEP);
+    const paint = () => {
+      const f = Math.min(dItems.length - 1, Math.max(0, focusOf()));
+      dItems.forEach((it, k) => {
+        const a = FOCUS + k * STEP + rot;
+        it.style.setProperty('--a', `${a}deg`);
+        it.style.transform = `rotate(${a}deg)`;
+        const d = Math.abs(a - FOCUS) / STEP;
+        it.style.opacity = open ? String(a < -12 || a > 102 ? 0 : Math.max(0.18, 1 - d * 0.26)) : '0';
+        it.style.pointerEvents = open && a > -12 && a < 102 ? 'auto' : 'none';
+        it.classList.toggle('is-focus', k === f);
+        it.tabIndex = open ? 0 : -1;
+      });
+    };
+    const snapTo = (k: number) => { rot = -Math.min(dItems.length - 1, Math.max(0, k)) * STEP; wheel.classList.add('is-snapping'); paint(); setTimeout(() => wheel.classList.remove('is-snapping'), 380); };
+    const setOpen = (v: boolean) => {
+      open = v; dial.classList.toggle('is-open', v);
+      fab.setAttribute('aria-expanded', String(v)); fab.querySelector('[data-dial-label]')!.textContent = v ? 'Leistungen schließen, Abschnitt' : 'Leistungen öffnen, Abschnitt';
+      if (v) snapTo(current); else paint();
+      if (v) setTimeout(() => dItems[current]?.focus({ preventScroll: true }), 300);
+    };
+    fab.addEventListener('click', () => setOpen(!open));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); fab.focus(); } });
+    dial.addEventListener('keydown', (e) => {
+      if (!open || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault(); const k = focusOf() + (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? 1 : -1); snapTo(k); dItems[Math.min(dItems.length - 1, Math.max(0, k))].focus({ preventScroll: true });
+    });
+    // drag to turn: angle of the thumb around the button centre
+    const centre = () => { const r = fab.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const angle = (x: number, y: number) => { const c = centre(); return (Math.atan2(c.y - y, c.x - x) * 180) / Math.PI; };
+    let drag: { a: number; rot: number; moved: number; id: number } | null = null;
+    let draggedAt = 0;
+    dial.addEventListener('pointerdown', (e) => {
+      if (!open) return;
+      drag = { a: angle(e.clientX, e.clientY), rot, moved: 0, id: e.pointerId };
+    });
+    dial.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      let d = angle(e.clientX, e.clientY) - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360;
+      drag.moved = Math.max(drag.moved, Math.abs(d));
+      if (drag.moved < 3) return;
+      dial.setPointerCapture(e.pointerId);
+      const min = -(dItems.length - 1) * STEP - 10, max = 10;
+      rot = Math.min(max, Math.max(min, drag.rot + d));
+      paint();
+    });
+    const end = (e: PointerEvent) => {
+      if (!drag) return;
+      const wasDrag = drag.moved >= 3; drag = null;
+      if (wasDrag) { draggedAt = performance.now(); snapTo(focusOf()); return; }
+      const hit = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-dial-item]');
+      if (!hit) setOpen(false);
+    };
+    dial.addEventListener('pointerup', end);
+    dial.addEventListener('pointercancel', () => { if (drag) { drag = null; snapTo(focusOf()); } });
+    dItems.forEach((it) => it.addEventListener('click', (e) => {
+      if (!open || performance.now() - draggedAt < 250) { e.preventDefault(); return; }
+      setOpen(false);
+    }));
+    paint();
+  }
   render();
 
   // contact form

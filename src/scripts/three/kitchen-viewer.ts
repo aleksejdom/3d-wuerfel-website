@@ -12,6 +12,7 @@ export const KITCHEN_SRC = '/models/kueche.glb';
 type Move = { test: RegExp; off: [number, number, number]; label?: number };
 const MOVES: Move[] = [
   { test: /countertop/, off: [0, 0.42, 0.06], label: 0 },
+  { test: /rh-335/, off: [0, 0.42, 0.06] },          // tap sits on the worktop and travels with it
   { test: /hob/, off: [0, 0.78, 0.12] },
   { test: /FRANKE/, off: [0, 0.62, 0.1] },
   { test: /Oven/, off: [0, 0, 0.95] },
