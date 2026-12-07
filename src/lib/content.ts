@@ -97,7 +97,8 @@ export async function getContent(): Promise<Content> {
 function merge(base: Content, wp: Partial<Content>): Content {
   const branches = wp.branches?.length ? wp.branches : base.branches;
   return {
-    site: { ...base.site, ...(wp.site ?? {}) },
+    // the contact address is fixed by the site (WordPress may still hold an older one)
+    site: { ...base.site, ...(wp.site ?? {}), email: base.site.email },
     services: wp.services?.length ? wp.services : base.services,
     branches: branches.map((b) => {
       const fb = base.branches.find((x) => x.slug === b.slug);
