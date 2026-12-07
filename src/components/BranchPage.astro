@@ -947,6 +947,7 @@ const jsonld = [
   .drain__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
   .drain__actions .btn:disabled { opacity: .4; pointer-events: none; }
   @media (max-width: 900px) { .drain { grid-template-columns: 1fr; } .drain__steps li { font-size: 11px; } }
+
   .ear__stage { aspect-ratio: 16 / 11; }
   .ear:global(.is-open) .ear__stage .drain__label { opacity: 1; pointer-events: auto; }
   .grip__stage { background: radial-gradient(120% 90% at 60% 30%, #34363b 0%, #1d1e21 70%); }
@@ -1303,7 +1304,11 @@ const jsonld = [
     .mosaic { grid-template-columns: 1fr; height: auto; }
     .tile--main { aspect-ratio: 4 / 3; }
     .tile--slim { display: none; }
-    .tile--panel { min-height: 300px; }
+    .tile--panel { min-height: 0; padding: 14px; }
+    .tile--panel .picker { position: relative; inset: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; padding: 18px 10px 16px; border-radius: 20px; align-items: start; }
+    .tile--panel .picker__opt { gap: 8px; font-size: 12.5px; padding: 2px; text-align: center; line-height: 1.2; min-width: 0; width: 100%; hyphens: auto; overflow-wrap: anywhere; }
+    .tile--panel .picker__dot { width: clamp(44px, 13vw, 56px); outline-offset: 3px; }
+    .tile--panel .picker__chip { justify-self: center; margin-top: 2px; }
     .compare--wide { aspect-ratio: 4 / 3; }
     .compare__handle i { height: 80px; }
     .room__pill--a { left: 12px; top: 12px; }
@@ -1332,6 +1337,29 @@ const jsonld = [
     .serp { margin-right: 0; }
     .mini-phone { width: 52%; }
     .cta__cube { width: 220px; height: 200px; }
+  }
+  @media (max-width: 760px) {
+    /* phone: square stage, steps collapse to numbers (only the current step keeps its text), no floating labels – the legend below names the parts */
+    .drain__stage, .ear__stage { aspect-ratio: 1 / 1; }
+    .drain__steps { left: 12px; top: 12px; right: 12px; flex-wrap: nowrap; gap: 4px; }
+    .drain__steps li { font-size: 12px; padding: 5px 10px 5px 5px; white-space: nowrap; }
+    .drain__steps li:not(:global(.is-on)), .drain__steps li:global(.is-on):has(+ li:global(.is-on)) { font-size: 0; gap: 0; padding: 5px; }
+    .drain__label, .drain__layer, .drain:global(.is-open) .drain__label, .drain:global(.is-open) .drain__layer, .ear:global(.is-open) .ear__stage .drain__label { display: none; }
+    .drain__hotspot span { display: none; }
+    /* the controls sit on the model: parts as chips at the top, actions at the bottom, explanation below */
+    .drain { gap: 14px; }
+    .drain__stage, .ear__stage { grid-row: 1; grid-column: 1; aspect-ratio: 4 / 5; }
+    .drain__panel { display: contents; }
+    .drain__panel > * { grid-column: 1; }
+    .ear__legend, .drain__range { grid-row: 1; align-self: start; z-index: 4; margin: 54px 12px 0; }
+    .ear__legend { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ear__legend button { width: auto; padding: 7px 12px; border-radius: 999px; font-size: 13px; gap: 8px; background: color-mix(in oklab, var(--bg) 78%, transparent); backdrop-filter: blur(10px); }
+    .drain__range { padding: 10px 14px; border-radius: 16px; background: color-mix(in oklab, var(--bg) 78%, transparent); backdrop-filter: blur(10px); }
+    .drain__actions { grid-row: 1; align-self: end; z-index: 4; margin: 0 12px 12px; gap: 8px; }
+    .drain__actions .btn { min-height: 40px; padding: 0 16px; font-size: 12px; }
+    .drain__actions .btn:not(.btn--solid) { background: color-mix(in oklab, var(--bg) 80%, transparent); backdrop-filter: blur(10px); }
+    .drain__info { padding: 4px 4px 0; }
+    .drain__group { padding: 0 4px; }
   }
 </style>
 
@@ -1647,7 +1675,8 @@ const jsonld = [
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     // plays when the element enters (scrolling down or back up) and rewinds when it leaves on either side
-    const once = (trigger: Element | string, start = 'top 82%') => ({ trigger, start, end: 'bottom 8%', toggleActions: 'play reverse play reverse' });
+    // reveal on the way in (down or back up) and stay visible – content never fades out while it is still on screen
+    const once = (trigger: Element | string, start = 'top 82%') => ({ trigger, start, end: 'bottom 8%', toggleActions: 'play none play none' });
     const clipUp = { clipPath: 'inset(100% 0% 0% 0% round 36px)' };
     const clipOpen = { clipPath: 'inset(0% 0% 0% 0% round 36px)', duration: 1.3, ease: 'expo.inOut' };
 
