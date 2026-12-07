@@ -124,7 +124,7 @@ const jsonld = [
 <Base title={`${title} – ${content.site.name}`} branch={branch} description={hero.lead} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('split-on');</script>
   <header class="nav glass">
-    <a class="nav__logo" href="/"><LogoMark />{content.site.name}</a>
+    <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <p class="crumb label" aria-live="polite"><a href="/">{branch.short}</a> / <span data-crumb>{services[0].cube}</span></p>
     <nav class="nav__links" aria-label="Hauptnavigation">
       <a href="/">Zu den Würfeln</a>
