@@ -1129,9 +1129,6 @@ const jsonld = [
     --steel: repeating-linear-gradient(90deg, rgb(255 255 255 / .05) 0 1px, transparent 1px 3px),
       linear-gradient(120deg, #e3e5e7 0%, #aeb3b8 34%, #eceef0 52%, #9fa4a9 78%, #c9ccd0 100%);
   }
-  /* Metall: the part sits fully inside the tiles, with room around it */
-  :global(body[data-branch='metall']) .mosaic .tile img { object-fit: contain; height: 100% !important; top: 0 !important; transform: none !important; padding: 9%; background: #050505; }
-  :global(body[data-branch='metall']) .mosaic .tile--slim img { padding: 9% 4%; }
   :global(body[data-branch='metall']) :is(.slide, .stack__card--1, .ar__phone-card, .bento__card--green) {
     background: var(--steel); border-color: #c3c7cb; color: #15171A;
   }
