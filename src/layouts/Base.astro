@@ -32,6 +32,7 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {branch?.font === 'serif' && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" />}
     <script is:inline>
       // theme before first paint (no flash): system / light / dark
       try {
@@ -52,7 +53,7 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
       } catch (e) {}
     </script>
   </head>
-  <body style={style} data-branch={branch?.slug}>
+  <body style={style} data-branch={branch?.slug} class={branch?.font === 'serif' ? 'font-serif' : undefined}>
     <slot />
     <script>
       import { initPageTransition } from '../scripts/page-transition';

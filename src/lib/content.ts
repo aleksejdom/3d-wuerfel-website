@@ -16,7 +16,6 @@ export interface Section {
   imageBefore?: string;
   imageAfter?: string;
   video?: string;
-  model?: string;
   /** small label above the headline, e.g. "Material" */
   kicker?: string;
   /** one image per option (konfigurator) */
@@ -26,6 +25,8 @@ export interface Section {
   model?: string;
   /** a single image (konzept, ar phone photo) */
   image?: string;
+  /** fotomontage: several scenes for the same product (tabs switch the "after" photo) */
+  scenes?: { label: string; image: string }[];
   /** carousel cards (extra) */
   cards?: { title: string; image: string; path?: boolean }[];
   /** websites bento */
@@ -42,6 +43,8 @@ export interface Branch {
   theme: { bg: string; ink: string; accent: string; accentInk: string };
   /** optional page colours (branch page) – the home cube scene keeps `theme` */
   pageTheme?: { bg: string; ink: string; accent: string; accentInk: string };
+  /** 'serif' sets editorial serif headlines for the branch page */
+  font?: string;
   /** branch-specific wording of the page modules (falls back to furniture wording) */
   ui?: Partial<Record<'subject' | 'pickerLabel' | 'roomInsert' | 'roomEmpty' | 'roomBefore' | 'roomAfter' | 'roomPill' | 'arAlt' | 'arOpen' | 'arModalTitle' | 'arModalText' | 'browserHero' | 'serpTitle' | 'placeholder' | 'variantsChip' | 'compareBefore' | 'compareAfter', string>> & { konzeptChips?: string[] };
   extra: { slug: string; cube: string; kurz: string };

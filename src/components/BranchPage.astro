@@ -24,6 +24,7 @@ const optSwatch: Record<string, string> = {
   lackweiss: '#f6f4f0', stahl: '#c9cdd1', pulver: '#2f4b5e', eloxal: '#7d8fa3', zink: '#a9b0b3', mint: '#8fc9b8', anthrazit: '#3a3d40',
   sand: '#d9c7a7', keramik: '#fbfbf8', putz: '#ebe6dc', holz: '#b88a5a', klinker: '#8f4a33', beton: '#a9a6a0', chrom: '#e9ecef',
   schwarzmatt: '#1c1c1e', messing: '#c9a45c', edelstahl: '#c9cdd1', lack: '#d8352a', navy: '#1c2e4a', creme: '#efe6d2', schwarz: '#111111',
+  blau: '#4f9be0', rot: '#e04848', gruen: '#4fae6a', lila: '#8a5ad8',
 };
 const num = (i: number) => String(i + 1).padStart(2, '0');
 const title = target ? `${services.find((s) => s.slug === target)?.cube.replace(/­/g, '') ?? '3D'} für ${branch.name}` : `3D für ${branch.name}`;
@@ -49,7 +50,10 @@ const ui = {
   ...(branch.ui ?? {}),
 };
 const arKind = sec.ar.kind ?? (branch.demo === 'sideboard' ? 'table' : branch.demo);
-const arOpts = arKind === 'theke' || arKind === 'empfang' ? [...opts, 'salbei', 'terracotta', 'anthrazit'] : opts;
+const shoeLabels: Record<string, string> = { blau: 'Blau', rot: 'Rot', gruen: 'Grün', lila: 'Lila' };
+const arOpts = arKind === 'schuh' ? Object.keys(shoeLabels) : arKind === 'theke' || arKind === 'empfang' ? [...opts, 'salbei', 'terracotta', 'anthrazit'] : opts;
+const arLabel = (o: string, i: number) => arKind === 'schuh' ? shoeLabels[o] : sec.konfigurator.options?.[i] ?? extraLabels[o] ?? o;
+const scenes = sec.fotomontage.scenes ?? [];
 const walkLooks = ['travertin', 'glasiert', 'terrakotta'] as const;
 const web = sec.websites.web;
 const cards = sec.extra.cards ?? [];
@@ -273,11 +277,18 @@ const jsonld = [
         <h2 class="h2 h2--stack" data-split>{sec.fotomontage.headline}</h2>
         <p class="lead">{sec.fotomontage.text}</p>
         <button type="button" class="btn btn--solid btn--noarrow" data-room-toggle data-on={ui.roomEmpty} data-off={ui.roomInsert}>{ui.roomInsert}</button>
+        {scenes.length > 0 && (
+          <div class="scenes" role="group" aria-label="Szene wählen">
+            {scenes.map((s, i) => <button type="button" class="chip chip--line scenes__btn" data-scene-btn={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
+          </div>
+        )}
       </header>
       {sec.fotomontage.imageBefore && sec.fotomontage.imageAfter ? (
         <figure class="room media" data-room>
           <img src={sec.fotomontage.imageBefore} alt={ui.roomBefore} loading="lazy" />
-          <img class="room__after" src={sec.fotomontage.imageAfter} alt={ui.roomAfter} loading="lazy" />
+          {scenes.length
+            ? scenes.map((s, i) => <img class={`room__after${i === 0 ? ' is-scene' : ''}`} data-scene={i} data-scene-label={s.label} src={s.image} alt={`${ui.roomAfter}: ${s.label}`} loading="lazy" />)
+            : <img class="room__after" src={sec.fotomontage.imageAfter} alt={ui.roomAfter} loading="lazy" />}
           <span class="pill glass room__pill room__pill--a">{ui.roomPill}</span>
           <span class="pill glass room__pill room__pill--b" data-room-label>Vorher</span>
           <button type="button" class="switch glass" data-room-switch role="switch" aria-checked="false" aria-label="Vorher / Nachher umschalten"><span></span></button>
@@ -509,10 +520,10 @@ const jsonld = [
               </div>
             ) : (
             <div class="walkin__group">
-            <span class="kicker">Oberfläche</span>
-            <div class="ar__swatches" role="group" aria-label="Oberfläche wählen">
+            <span class="kicker">{arKind === 'schuh' ? 'Farbe' : 'Oberfläche'}</span>
+            <div class="ar__swatches" role="group" aria-label={arKind === 'schuh' ? 'Farbe wählen' : 'Oberfläche wählen'}>
               {arOpts.map((o, i) => (
-                <button type="button" class="sq" data-ar-mat={o} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={sec.konfigurator.options?.[i] ?? extraLabels[o] ?? o} title={sec.konfigurator.options?.[i] ?? extraLabels[o] ?? o} style={`background:${optSwatch[o] ?? '#ddd'}`}></button>
+                <button type="button" class="sq" data-ar-mat={o} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={arLabel(o, i)} title={arLabel(o, i)} style={`background:${optSwatch[o] ?? '#ddd'}`}></button>
               ))}
             </div>
             </div>
@@ -531,7 +542,7 @@ const jsonld = [
             )}
               </div>
             )}
-          <div class="viewer viewer--soft" data-viewer data-mode="orbit" data-kind={arKind} data-material={arKind === 'walkin' ? 'travertin' : opts[0]} id="ar-viewer">
+          <div class="viewer viewer--soft" data-viewer data-mode="orbit" data-kind={arKind} data-material={arKind === 'walkin' ? 'travertin' : arOpts[0]} id="ar-viewer">
             <span class="badge360 glass" aria-hidden="true">
               <Rotate3d size={30} stroke-width={1.6} />
               360°
@@ -998,6 +1009,10 @@ const jsonld = [
   .room img { border-radius: inherit; }
   .room__after { opacity: 0; transition: opacity .9s var(--ease); }
   .room.is-after .room__after { opacity: 1; }
+  .room.is-after .room__after[data-scene]:not(.is-scene) { opacity: 0; }
+  .scenes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .scenes__btn { cursor: pointer; background: none; color: inherit; font: inherit; transition: background .3s, color .3s, border-color .3s; }
+  .scenes__btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .room__pill { position: absolute; z-index: 2; }
   .room__pill--a { left: -6%; top: 16%; }
   .room__pill--b { left: -4%; bottom: 10%; }
@@ -1032,6 +1047,7 @@ const jsonld = [
   .ar__open-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--accent-ink); color: var(--accent); font: 600 14px/1 var(--sans); cursor: pointer; transition: transform .3s var(--ease), opacity .3s; }
   .ar__open-btn:hover { transform: translateY(-2px); opacity: .92; }
   .ar__body--split .viewer--soft { aspect-ratio: 4 / 3; }
+  .viewer--soft[data-kind='schuh'] { background: radial-gradient(120% 90% at 50% 30%, #eef0f4 0%, #cfd4dd 62%, #b7bdc9 100%); }
   .ar__config { padding: 22px; display: flex; flex-direction: column; gap: 22px; border-radius: 28px; }
   .ar__swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .sq { aspect-ratio: 1; border-radius: 14px; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); outline: 3px solid transparent; outline-offset: 2px; transition: outline-color .3s; }
@@ -1444,13 +1460,19 @@ const jsonld = [
     if (room) {
       room.classList.toggle('is-after', v);
       roomSwitch?.setAttribute('aria-checked', String(v));
-      room.querySelector('[data-room-label]')!.textContent = v ? 'Nachher' : 'Vorher';
+      const sc = room.querySelector<HTMLElement>('.room__after.is-scene');
+      room.querySelector('[data-room-label]')!.textContent = v ? (sc?.dataset.sceneLabel ?? 'Nachher') : 'Vorher';
     } else {
       document.getElementById('room-viewer')?.dispatchEvent(new CustomEvent('ad3d:toggle'));
     }
     if (roomBtn) roomBtn.textContent = (v ? roomBtn.dataset.on : roomBtn.dataset.off) ?? '';
   };
   roomBtn?.addEventListener('click', () => setRoom(!after));
+  document.querySelectorAll<HTMLButtonElement>('[data-scene-btn]').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-scene-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    room?.querySelectorAll<HTMLElement>('[data-scene]').forEach((img) => img.classList.toggle('is-scene', img.dataset.scene === btn.dataset.sceneBtn));
+    setRoom(true);
+  }));
   roomSwitch?.addEventListener('click', () => setRoom(!after));
   if (room) new IntersectionObserver(([e], o) => { if (e.intersectionRatio > 0.6) { o.disconnect(); setTimeout(() => !after && setRoom(true), 900); } }, { threshold: 0.6 }).observe(room);
   if (!room && !document.getElementById('room-viewer')) roomBtn?.remove();

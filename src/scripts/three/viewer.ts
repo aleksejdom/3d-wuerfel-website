@@ -11,6 +11,8 @@ import { initSkull } from './skull-viewer';
 import { initGripViewer } from './grip-viewer';
 import { initKitchen } from './kitchen-viewer';
 import { initReception } from './reception-viewer';
+import { initShoe } from './shoe-viewer';
+import { initEarbuds } from './earbuds-viewer';
 import { makeCubeMaterial } from './cube-materials';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -83,6 +85,8 @@ export function initViewer(el: HTMLElement) {
   if (kind === 'kueche') return runLoop(el, initKitchen(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'greifer') return runLoop(el, initGripViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'schaedel') return runLoop(el, initSkull(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'schuh') return runLoop(el, initShoe(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'earbuds') return runLoop(el, initEarbuds(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'ohr') return runLoop(el, initEarViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
   const model = buildDemoModel(kind, material);
   scene.add(model.group);
