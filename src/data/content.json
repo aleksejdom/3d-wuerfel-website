@@ -17,8 +17,8 @@
           "text": "Zwei Minuten: kurz beschreiben, was Sie zeigen möchten."
         },
         {
-          "title": "Festpreis in 24 h",
-          "text": "Sie bekommen eine Rückmeldung mit klarem Festpreis."
+          "title": "Angebot in 24 h",
+          "text": "Sie bekommen eine Rückmeldung mit einem fairen Angebot."
         },
         {
           "title": "Erstes Bild",
@@ -97,7 +97,7 @@
         },
         {
           "q": "Was kostet eine 3D-Visualisierung für Schreiner?",
-          "a": "Sie bekommen einen Festpreis pro Projekt, nachdem wir Ihre Daten gesehen haben. Der Preis hängt von der Anzahl der Ansichten, dem Detailgrad und davon ab, ob zusätzlich eine Animation oder ein Konfigurator dazukommt. Ihr erstes Testrendering gibt es zum Kennenlernpreis."
+          "a": "Sie bekommen ein faires Angebot pro Projekt, nachdem wir Ihre Daten gesehen haben. Der Preis hängt von der Anzahl der Ansichten, dem Detailgrad und davon ab, ob zusätzlich eine Animation oder ein Konfigurator dazukommt. Ihr erstes Testrendering gibt es zum Kennenlernpreis."
         },
         {
           "q": "Wie schnell bekomme ich eine Antwort und die ersten Bilder?",
@@ -105,7 +105,7 @@
         },
         {
           "q": "Wie läuft ein Projekt ab?",
-          "a": "Sie schicken CAD-Datei oder Skizze. Wir melden uns mit einem Festpreis. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen durch und bekommen die finalen Bilder, Filme oder Modelle für Angebot, Website und Social Media."
+          "a": "Sie schicken CAD-Datei oder Skizze. Wir melden uns mit einem fairen Angebot. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen durch und bekommen die finalen Bilder, Filme oder Modelle für Angebot, Website und Social Media."
         },
         {
           "q": "Kann mein Kunde Holzart und Maße selbst ändern?",
@@ -131,7 +131,8 @@
         "proof": [
           "Aus SketchUp, imos & Palette CAD",
           "Fotorealistisch ab Skizze",
-          "Festpreis pro Projekt"
+          "Faire Preise",
+          "Direkter Ansprechpartner"
         ],
         "highlight": "Ja und ändert weniger nach",
         "statement": "Wir machen Ihr Handwerk sichtbar, bevor der Auftrag unterschrieben ist.",
@@ -267,7 +268,8 @@
         "headline": "Ihr erstes Rendering. Zum Kennenlernpreis.",
         "chips": [
           "Antwort in 24 h",
-          "Festpreis",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
           "Ohne Risiko"
         ]
       }
@@ -401,7 +403,8 @@
         "headline": "Ihr Bauteil. Fotorealistisch.",
         "chips": [
           "NDA auf Wunsch",
-          "Festpreis",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
           "Antwort in 24 h"
         ]
       },
@@ -420,7 +423,8 @@
         "proof": [
           "Aus STEP, SolidWorks & Inventor",
           "NDA auf Wunsch",
-          "Festpreis pro Projekt"
+          "Faire Preise",
+          "Direkter Ansprechpartner"
         ],
         "image": "/media/metall-hero2.webp",
         "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl"
@@ -458,7 +462,7 @@
         },
         {
           "q": "Was kostet eine 3D-Visualisierung für Maschinenbau?",
-          "a": "Sie bekommen einen Festpreis pro Projekt, sobald wir Ihre Daten gesehen haben. Der Preis hängt von der Komplexität der Baugruppe, der Anzahl der Ansichten und davon ab, ob eine Animation, ein Explosionsfilm oder ein AR-Modell dazukommt."
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Ihre Daten gesehen haben. Der Preis hängt von der Komplexität der Baugruppe, der Anzahl der Ansichten und davon ab, ob eine Animation, ein Explosionsfilm oder ein AR-Modell dazukommt."
         },
         {
           "q": "Wie schnell bekomme ich erste Bilder?",
@@ -612,7 +616,8 @@
         "headline": "Ihr Produkt. Klar und hochwertig gezeigt.",
         "chips": [
           "Diskret",
-          "Festpreis",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
           "Antwort in 24 h"
         ]
       },
@@ -631,7 +636,8 @@
         "proof": [
           "Aus STEP, SolidWorks & Fusion",
           "Diskret & auf Wunsch mit NDA",
-          "Festpreis pro Projekt"
+          "Faire Preise",
+          "Direkter Ansprechpartner"
         ],
         "image": "/media/medizin-hero.webp",
         "imageLabel": "3D-Rendering · Behandlungsraum mit Dentaleinheit"
@@ -669,7 +675,7 @@
         },
         {
           "q": "Was kostet eine 3D-Visualisierung für Medizin & Dental?",
-          "a": "Sie bekommen einen Festpreis pro Projekt, sobald wir Ihre Daten gesehen haben. Er hängt von der Komplexität, der Anzahl der Ansichten und davon ab, ob Animation, Explosionsdarstellung, AR-Modell oder Rundgang dazukommen."
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Ihre Daten gesehen haben. Es hängt von der Komplexität, der Anzahl der Ansichten und davon ab, ob Animation, Explosionsdarstellung, AR-Modell oder Rundgang dazukommen."
         },
         {
           "q": "Wie schnell bekomme ich eine Antwort?",
@@ -818,7 +824,8 @@
       "cta": {
         "headline": "Ihr Projekt. Verkauft, bevor es steht.",
         "chips": [
-          "Festpreis",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
           "Innen & außen",
           "Antwort in 24 h"
         ]
@@ -838,7 +845,8 @@
         "proof": [
           "Aus DWG, Revit & ArchiCAD",
           "Innen & außen",
-          "Festpreis pro Projekt"
+          "Faire Preise",
+          "Direkter Ansprechpartner"
         ],
         "image": "/media/architektur-hero.webp",
         "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne"
@@ -872,7 +880,7 @@
         },
         {
           "q": "Was kostet eine 3D-Visualisierung für ein Bauprojekt?",
-          "a": "Sie bekommen einen Festpreis pro Projekt, sobald wir Ihre Unterlagen gesehen haben. Er hängt von Anzahl der Ansichten, Innen- oder Außenbildern und davon ab, ob ein Rundgang, ein Drohnenflug oder eine Projektwebsite dazukommt."
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Ihre Unterlagen gesehen haben. Es hängt von Anzahl der Ansichten, Innen- oder Außenbildern und davon ab, ob ein Rundgang, ein Drohnenflug oder eine Projektwebsite dazukommt."
         },
         {
           "q": "Wie schnell bekomme ich eine Antwort?",
@@ -1020,7 +1028,8 @@
       "cta": {
         "headline": "Das Traumbad Ihres Kunden. Vor dem ersten Fliesenschnitt.",
         "chips": [
-          "Festpreis",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
           "Ohne Risiko",
           "Antwort in 24 h"
         ]
@@ -1040,7 +1049,8 @@
         "proof": [
           "Aus Foto, Grundriss oder Skizze",
           "Armaturen in echter Größe per AR",
-          "Festpreis pro Projekt"
+          "Faire Preise",
+          "Direkter Ansprechpartner"
         ],
         "image": "/img/sanitaer/hero.webp",
         "imageLabel": "3D-Badplanung · Doppelwaschtisch in Navy"
@@ -1076,7 +1086,7 @@
         },
         {
           "q": "Was kostet eine Badvisualisierung?",
-          "a": "Sie bekommen einen Festpreis pro Projekt, sobald wir Fotos und Maße gesehen haben. Er hängt von der Anzahl der Ansichten und davon ab, ob ein Rundgang, ein Reel oder ein Armaturen-Konfigurator dazukommt."
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Fotos und Maße gesehen haben. Es hängt von der Anzahl der Ansichten und davon ab, ob ein Rundgang, ein Reel oder ein Armaturen-Konfigurator dazukommt."
         },
         {
           "q": "Wie schnell bekomme ich eine Antwort?",
@@ -1271,7 +1281,8 @@
         "proof": [
           "White Label & NDA",
           "Aus Dieline, CAD & Foto",
-          "Festpreis pro Projekt"
+          "Faire Preise",
+          "Direkter Ansprechpartner"
         ],
         "image": "/media/agenturen-hero.webp",
         "imageLabel": "3D-Rendering · Serum mit Faltschachtel"
@@ -1315,11 +1326,11 @@
         },
         {
           "q": "Was kostet ein Packshot oder eine Kampagne?",
-          "a": "Sie bekommen einen Festpreis pro Projekt, nachdem wir Briefing und Daten gesehen haben. Er hängt von Modellaufwand, Anzahl der Varianten und Szenen sowie davon ab, ob Animation, AR oder eine WebGL-Seite dazukommt. So können Sie sauber an Ihren Kunden weiterkalkulieren."
+          "a": "Sie bekommen ein faires Angebot pro Projekt, nachdem wir Briefing und Daten gesehen haben. Es hängt von Modellaufwand, Anzahl der Varianten und Szenen sowie davon ab, ob Animation, AR oder eine WebGL-Seite dazukommt. So können Sie sauber an Ihren Kunden weiterkalkulieren."
         },
         {
           "q": "Wie läuft die Zusammenarbeit ab?",
-          "a": "Sie briefen uns, wir melden uns mit Festpreis und Zeitplan. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen Ihres Kunden gesammelt weiter und bekommen die finalen Dateien. Sie haben dabei immer denselben Ansprechpartner."
+          "a": "Sie briefen uns, wir melden uns mit einem fairen Angebot und Zeitplan. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen Ihres Kunden gesammelt weiter und bekommen die finalen Dateien. Sie haben dabei immer denselben Ansprechpartner."
         },
         {
           "q": "In welchen Formaten liefern Sie?",

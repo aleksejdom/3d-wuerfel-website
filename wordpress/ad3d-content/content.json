@@ -4,7 +4,7 @@
     "claim": "Verkaufen Sie, was noch nicht gebaut ist.",
     "sub": "Wir machen Ihr Produkt konfigurierbar, fotorealistisch, im echten Raum, in Einzelteilen, per AR beim Kunden und live auf Ihrer Website erlebbar – schon bevor es gebaut ist.",
     "email": "mail@digital-3d.de",
-    "trust": {"person": {"name": "Aleksej Domowets", "initials": "AD", "role": "3D-Artist & Digital Designer · Stuttgart", "quote": "Sie sprechen von der ersten Skizze bis zum fertigen Bild direkt mit mir – ohne Agentur-Pingpong. Ich verstehe CAD-Daten, Werkstatt und Marketing gleichermaßen."}, "steps": [{"title": "Anfrage senden", "text": "Zwei Minuten: kurz beschreiben, was Sie zeigen möchten."}, {"title": "Festpreis in 24 h", "text": "Sie bekommen eine Rückmeldung mit klarem Festpreis."}, {"title": "Erstes Bild", "text": "Sie sehen das Ergebnis und entscheiden ohne Risiko."}], "pilot": {"title": "Pilotprogramm", "text": "Die ersten 5 Betriebe pro Branche erhalten ihr erstes Rendering zum Kennenlernpreis – im Tausch gegen ein ehrliches Feedback und die Erlaubnis, das Projekt als Referenz zu zeigen.", "free": 5, "total": 5}}
+    "trust": {"person": {"name": "Aleksej Domowets", "initials": "AD", "role": "3D-Artist & Digital Designer · Stuttgart", "quote": "Sie sprechen von der ersten Skizze bis zum fertigen Bild direkt mit mir – ohne Agentur-Pingpong. Ich verstehe CAD-Daten, Werkstatt und Marketing gleichermaßen."}, "steps": [{"title": "Anfrage senden", "text": "Zwei Minuten: kurz beschreiben, was Sie zeigen möchten."}, {"title": "Angebot in 24 h", "text": "Sie bekommen eine Rückmeldung mit einem fairen Angebot."}, {"title": "Erstes Bild", "text": "Sie sehen das Ergebnis und entscheiden ohne Risiko."}], "pilot": {"title": "Pilotprogramm", "text": "Die ersten 5 Betriebe pro Branche erhalten ihr erstes Rendering zum Kennenlernpreis – im Tausch gegen ein ehrliches Feedback und die Erlaubnis, das Projekt als Referenz zu zeigen.", "free": 5, "total": 5}}
   },
   "services": [
     { "key": "konfigurator", "slug": "3d-konfigurator", "cube": "3D-Konfigurator", "kurz": "Jede Ausführung zeigen, ohne sie zu bauen." },
@@ -23,8 +23,8 @@
       "short": "Schreiner & Holzbau",
       "material": "eiche",
       "materialLabel": "Eiche geölt",
-      "faq": [{"q": "Welche Daten brauchen Sie für ein 3D-Rendering?", "a": "Am besten den Export aus Ihrer CAD-Software, zum Beispiel aus SketchUp, imos, Palette CAD oder als DWG bzw. STEP. Eine Handskizze mit Maßen und ein paar Fotos vom Raum reichen aber auch. Dazu kommen Angaben zu Holzart, Oberfläche und Beschlägen."}, {"q": "Was kostet eine 3D-Visualisierung für Schreiner?", "a": "Sie bekommen einen Festpreis pro Projekt, nachdem wir Ihre Daten gesehen haben. Der Preis hängt von der Anzahl der Ansichten, dem Detailgrad und davon ab, ob zusätzlich eine Animation oder ein Konfigurator dazukommt. Ihr erstes Testrendering gibt es zum Kennenlernpreis."}, {"q": "Wie schnell bekomme ich eine Antwort und die ersten Bilder?", "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Der genaue Zeitplan für Entwurf, Korrekturrunde und finale Bilder steht im Angebot und richtet sich nach dem Umfang."}, {"q": "Wie läuft ein Projekt ab?", "a": "Sie schicken CAD-Datei oder Skizze. Wir melden uns mit einem Festpreis. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen durch und bekommen die finalen Bilder, Filme oder Modelle für Angebot, Website und Social Media."}, {"q": "Kann mein Kunde Holzart und Maße selbst ändern?", "a": "Ja. Mit einem 3D-Konfigurator auf Ihrer Website wechselt Ihr Kunde Holzart, Oberfläche oder Länge live am Möbel. Das funktioniert im Browser auf Computer und Smartphone, ohne App."}, {"q": "Funktioniert Augmented Reality ohne App?", "a": "Ja. Auf aktuellen iPhones und Android-Smartphones öffnet sich das 3D-Modell direkt aus dem Browser und lässt sich in echter Größe ins eigene Zimmer stellen."}, {"q": "Darf ich die Bilder für Website, Google und Social Media nutzen?", "a": "Ja, die Bilder sind für Ihre eigene Werbung gedacht: Angebot, Website, Google-Unternehmensprofil, Instagram, Katalog und Messe. Die genauen Nutzungsrechte stehen im Angebot."}, {"q": "Arbeiten Sie nur mit Betrieben in der Nähe?", "a": "Nein. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Schreinereien und Holzbau-Betrieben in ganz Deutschland, Österreich und der Schweiz."}],
-      "hero": { "kicker": "Für Schreinereien & Holzbau-Betriebe", "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.", "lead": "Aus Ihren CAD-Daten oder einer Skizze werden fotorealistische Bilder, Konfiguratoren und Filme. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.", "proof": ["Aus SketchUp, imos & Palette CAD", "Erste Bilder in 48 h", "Festpreis pro Projekt"], "statement": "Wir machen Ihr Handwerk sichtbar, bevor der Auftrag unterschrieben ist.", "image": "/media/schreiner-hero.webp", "imageLabel": "3D-Rendering · Küche in Räuchereiche" },
+      "faq": [{"q": "Welche Daten brauchen Sie für ein 3D-Rendering?", "a": "Am besten den Export aus Ihrer CAD-Software, zum Beispiel aus SketchUp, imos, Palette CAD oder als DWG bzw. STEP. Eine Handskizze mit Maßen und ein paar Fotos vom Raum reichen aber auch. Dazu kommen Angaben zu Holzart, Oberfläche und Beschlägen."}, {"q": "Was kostet eine 3D-Visualisierung für Schreiner?", "a": "Sie bekommen ein faires Angebot pro Projekt, nachdem wir Ihre Daten gesehen haben. Der Preis hängt von der Anzahl der Ansichten, dem Detailgrad und davon ab, ob zusätzlich eine Animation oder ein Konfigurator dazukommt. Ihr erstes Testrendering gibt es zum Kennenlernpreis."}, {"q": "Wie schnell bekomme ich eine Antwort und die ersten Bilder?", "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Der genaue Zeitplan für Entwurf, Korrekturrunde und finale Bilder steht im Angebot und richtet sich nach dem Umfang."}, {"q": "Wie läuft ein Projekt ab?", "a": "Sie schicken CAD-Datei oder Skizze. Wir melden uns mit einem fairen Angebot. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen durch und bekommen die finalen Bilder, Filme oder Modelle für Angebot, Website und Social Media."}, {"q": "Kann mein Kunde Holzart und Maße selbst ändern?", "a": "Ja. Mit einem 3D-Konfigurator auf Ihrer Website wechselt Ihr Kunde Holzart, Oberfläche oder Länge live am Möbel. Das funktioniert im Browser auf Computer und Smartphone, ohne App."}, {"q": "Funktioniert Augmented Reality ohne App?", "a": "Ja. Auf aktuellen iPhones und Android-Smartphones öffnet sich das 3D-Modell direkt aus dem Browser und lässt sich in echter Größe ins eigene Zimmer stellen."}, {"q": "Darf ich die Bilder für Website, Google und Social Media nutzen?", "a": "Ja, die Bilder sind für Ihre eigene Werbung gedacht: Angebot, Website, Google-Unternehmensprofil, Instagram, Katalog und Messe. Die genauen Nutzungsrechte stehen im Angebot."}, {"q": "Arbeiten Sie nur mit Betrieben in der Nähe?", "a": "Nein. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Schreinereien und Holzbau-Betrieben in ganz Deutschland, Österreich und der Schweiz."}],
+      "hero": { "kicker": "Für Schreinereien & Holzbau-Betriebe", "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.", "lead": "Aus Ihren CAD-Daten oder einer Skizze werden fotorealistische Bilder, Konfiguratoren und Filme. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.", "proof": ["Aus SketchUp, imos & Palette CAD", "Erste Bilder in 48 h", "Faire Preise", "Direkter Ansprechpartner"], "statement": "Wir machen Ihr Handwerk sichtbar, bevor der Auftrag unterschrieben ist.", "image": "/media/schreiner-hero.webp", "imageLabel": "3D-Rendering · Küche in Räuchereiche" },
       "demo": "sideboard",
       "theme": { "bg": "#F3EFE7", "ink": "#1B1A17", "accent": "#1F3A2E", "accentInk": "#F3EFE7" },
       "extra": { "slug": "3d-animationen", "cube": "3D-Animationen", "kurz": "Kamerafahrten und Produktfilme für Social Media." },
@@ -66,7 +66,7 @@
           "text": "Eine Handskizze oder ein Foto mit Maßen genügt. Wir machen daraus eine Visualisierung, mit der Sie den Auftrag holen.", "image": "/media/schreiner-skizze.webp"
         }
       },
-      "cta": { "headline": "Ihr erstes Rendering. Zum Kennenlernpreis.", "chips": ["Antwort in 24 h", "Festpreis", "Ohne Risiko"] }
+      "cta": { "headline": "Ihr erstes Rendering. Zum Kennenlernpreis.", "chips": ["Antwort in 24 h", "Faire Preise", "Ohne Risiko"] }
     },
     {
       "slug": "metall",
@@ -87,7 +87,7 @@
         "extra": { "headline": "Funktion zeigen. Messe gewinnen.", "text": "Schnittansichten und Durchfluss-Animationen erklären, was Text nicht schafft." },
         "konzept": { "headline": "Prototyp vor dem Bau.", "text": "Aus Skizze oder Lastenheft wird ein Bild für Kunden und Investoren." }
       },
-      "cta": { "headline": "Ihr Bauteil. Fotorealistisch. In 48 Stunden.", "chips": ["NDA auf Wunsch", "Festpreis", "Antwort in 24 h"] }
+      "cta": { "headline": "Ihr Bauteil. Fotorealistisch. In 48 Stunden.", "chips": ["NDA auf Wunsch", "Faire Preise", "Antwort in 24 h"] }
     },
     {
       "slug": "medizin",
@@ -108,7 +108,7 @@
         "extra": { "headline": "Praxis planen. Messe bespielen.", "text": "Virtuelle Rundgänge durch Praxis und Messestand." },
         "konzept": { "headline": "Ihre Praxisidee als Bild.", "text": "Aus Grundriss und Wünschen wird eine Visualisierung." }
       },
-      "cta": { "headline": "Ihr Produkt. Klar und hochwertig gezeigt.", "chips": ["Diskret", "Festpreis", "Antwort in 24 h"] }
+      "cta": { "headline": "Ihr Produkt. Klar und hochwertig gezeigt.", "chips": ["Diskret", "Faire Preise", "Antwort in 24 h"] }
     },
     {
       "slug": "architektur",
@@ -129,7 +129,7 @@
         "extra": { "headline": "Licht planen. Räume erleben.", "text": "Virtuelle Rundgänge mit Sonnenstand im Tagesverlauf." },
         "konzept": { "headline": "Entwurf zum Leben erwecken.", "text": "Aus Skizzen werden Bilder für Bauherren und Wettbewerbe." }
       },
-      "cta": { "headline": "Ihr Projekt. Verkauft, bevor es steht.", "chips": ["Festpreis", "Innen & außen", "Antwort in 24 h"] }
+      "cta": { "headline": "Ihr Projekt. Verkauft, bevor es steht.", "chips": ["Faire Preise", "Innen & außen", "Antwort in 24 h"] }
     },
     {
       "slug": "sanitaer",
@@ -150,7 +150,7 @@
         "extra": { "headline": "Badplanung in 4 Schritten.", "text": "Vom Grundriss bis zum fertigen Bad in 3D." },
         "konzept": { "headline": "Traumbad visualisieren.", "text": "Wünsche und Maße genügen für das erste Bild." }
       },
-      "cta": { "headline": "Das Traumbad Ihres Kunden. In 48 Stunden.", "chips": ["Festpreis", "Ohne Risiko", "Antwort in 24 h"] }
+      "cta": { "headline": "Das Traumbad Ihres Kunden. In 48 Stunden.", "chips": ["Faire Preise", "Ohne Risiko", "Antwort in 24 h"] }
     },
     {
       "slug": "agenturen",
