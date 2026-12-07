@@ -196,6 +196,41 @@ function haus(material: THREE.Material): DemoModel {
   return finish(g, parts);
 }
 
+/** Concealed basin mixer (Sanitär & Bad): cover plate, lever and spout in the chosen finish, cartridge and in-wall body behind it. */
+function armatur(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], off: [number, number, number], skin = true, label?: number, rot?: [number, number, number]) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.position.set(...pos);
+    if (rot) m.rotation.set(...rot);
+    g.add(m);
+    parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(...off), skin, label });
+  };
+  const ceramic = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#b08a4a', metalness: 0.9, roughness: 0.4 });
+  const plastic = new THREE.MeshStandardMaterial({ color: '#3a3f45', roughness: 0.5 });
+  const Y = 0.52, X90: [number, number, number] = [Math.PI / 2, 0, 0];
+  // basin
+  add(new RoundedBoxGeometry(0.78, 0.14, 0.46, 4, 0.05), ceramic, [0, 0.07, 0.05], [0, -0.35, 0.1], false);
+  add(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 24), plastic, [0, 0.145, 0.08], [0, -0.35, 0.1], false);
+  // in-wall body with pipe stubs
+  add(new THREE.BoxGeometry(0.3, 0.3, 0.16), brass, [0, Y, -0.12], [0, 0, -0.42], false, 2);
+  add(new THREE.CylinderGeometry(0.025, 0.025, 0.18, 16), brass, [-0.08, Y - 0.24, -0.12], [0, 0, -0.42], false);
+  add(new THREE.CylinderGeometry(0.025, 0.025, 0.18, 16), brass, [0.08, Y - 0.24, -0.12], [0, 0, -0.42], false);
+  // cartridge
+  add(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 32), plastic, [0, Y, -0.01], [0, 0, 0.14], false, 1, X90);
+  add(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 16), brass, [0, Y, 0.08], [0, 0, 0.12], false, undefined, X90);
+  // cover plate, lever, spout
+  add(new RoundedBoxGeometry(0.34, 0.34, 0.02, 3, 0.008), material, [0, Y, 0.02], [0, 0, 0.42], true, 0);
+  add(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 32), material, [0, Y, 0.06], [0, 0, 0.62], true, undefined, X90);
+  add(new RoundedBoxGeometry(0.04, 0.17, 0.035, 2, 0.012), material, [0, Y + 0.08, 0.1], [0, 0, 0.62]);
+  add(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 24), material, [0, Y - 0.22, 0.14], [0, 0.05, 0.5], true, undefined, X90);
+  add(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 24), material, [0, Y - 0.22, 0.02], [0, 0.05, 0.5], true, undefined, X90);
+  return finish(g, parts);
+}
+
 /** Solid wood dining table whose length can be changed live (cm). */
 function table(material: THREE.Material): DemoModel {
   const g = new THREE.Group();
@@ -241,5 +276,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : kind === 'armatur' ? armatur(mat) : produkt(mat);
 }

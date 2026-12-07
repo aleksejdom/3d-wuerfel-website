@@ -38,7 +38,7 @@ const ui = {
   arAlt: 'Möbel per AR im Wohnzimmer', arOpen: 'Im eigenen Raum ansehen', arModalTitle: 'Ihr Möbel. In echter Größe.',
   arModalText: 'Mit dem Smartphone scannen: Das Möbel öffnet sich in Ihrer Ausführung und lässt sich ohne App in den Raum stellen.',
   browserHero: 'Möbel nach Maß.', serpTitle: 'Maßgefertigt aus der Region', placeholder: 'z. B. Einbauküche in Eiche, Bilder für Angebot und Website',
-  variantsChip: 'Jede Variante sofort', konzeptChips: ['Handskizze', 'Foto mit Maßen', 'Aufmaß'],
+  variantsChip: 'Jede Variante sofort', compareBefore: 'CAD-Export', compareAfter: 'Rendering', konzeptChips: ['Handskizze', 'Foto mit Maßen', 'Aufmaß'],
   ...(branch.ui ?? {}),
 };
 const arKind = branch.demo === 'sideboard' ? 'table' : branch.demo;
@@ -218,15 +218,15 @@ const jsonld = [
         <div class="compare compare--wide media" data-compare-img>
           <img src={sec.visualisierung.imageAfter} alt="Fertiges Rendering" loading="lazy" />
           <img class="compare__before" src={sec.visualisierung.imageBefore} alt="CAD-Export" loading="lazy" />
-          <span class="compare__tag compare__tag--l chip">CAD-Export</span>
-          <span class="compare__tag compare__tag--r chip">Rendering</span>
+          <span class="compare__tag compare__tag--l chip">{ui.compareBefore}</span>
+          <span class="compare__tag compare__tag--r chip">{ui.compareAfter}</span>
           <span class="compare__handle" aria-hidden="true"><i></i></span>
           <input type="range" min="0" max="100" value="50" aria-label="Vorher-nachher-Regler" />
         </div>
       ) : (
         <div class="viewer compare compare--wide card" data-viewer data-mode="compare" data-style="cad" data-kind={branch.demo} data-material={mat}>
-          <span class="compare__tag compare__tag--l chip">CAD-Export</span>
-          <span class="compare__tag compare__tag--r chip">Rendering</span>
+          <span class="compare__tag compare__tag--l chip">{ui.compareBefore}</span>
+          <span class="compare__tag compare__tag--r chip">{ui.compareAfter}</span>
           <span class="compare__handle" aria-hidden="true"><i></i></span>
           <input type="range" min="0" max="100" value="50" aria-label="Vorher-nachher-Regler" />
         </div>
