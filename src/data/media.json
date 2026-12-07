@@ -122,5 +122,49 @@
   },
   "metall-produktfilm": {
     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_065300_b8b87d21-b4d7-4b5a-b8b7-aa0b90c920dc.png"
+  },
+  "medizin-hero": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071345_e7d58ede-7789-45f4-a204-a8c2ca95880c.png"
+  },
+  "medizin-stuhl-mint": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071343_3f288f6d-45df-413e-8ad6-38b32f9e9060.png"
+  },
+  "medizin-cad": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071344_6b7c4b4b-92a9-4379-a5ce-bff13dc03c64.png"
+  },
+  "medizin-raum-vorher": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071347_488fe1a5-c9b9-4c1f-a03a-9053a3368646.png"
+  },
+  "medizin-ar-praxis": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071345_b7a7dd15-a203-499d-9849-972a165930ed.png",
+    "width": 900
+  },
+  "medizin-social": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071344_2fbffaf1-df4c-46e5-a9dd-4bbcc4565326.png",
+    "width": 900
+  },
+  "medizin-katalog": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071343_d9873196-d018-4836-b059-8b5a7064e537.png"
+  },
+  "medizin-rundgang": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071347_97c9b763-e724-40eb-8a19-c88dac040aa4.png"
+  },
+  "medizin-messestand": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071346_8aea9e49-cfc8-4819-b757-31850f7fee1a.png"
+  },
+  "medizin-implantat": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071344_d5d1e9e7-128f-4d55-8be7-a5b279f315d6.png"
+  },
+  "medizin-dvt": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071347_f452cabe-e6cf-44f0-aac8-669c9f98b687.png"
+  },
+  "medizin-skizze": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071348_35877bee-cb29-4b0a-bcc7-72d2013e5d4e.png"
+  },
+  "medizin-labor": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071516_fdd880a5-ba52-4d57-befe-bbde62c57aac.png"
+  },
+  "medizin-op": {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3L9W1eMH3xtSZfquqdmoru1fQfq/hf_20261207_071516_4ae955bf-02c9-45a7-b804-71c689dccc0b.png"
   }
 }

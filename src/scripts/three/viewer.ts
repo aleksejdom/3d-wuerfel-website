@@ -74,7 +74,7 @@ export function initViewer(el: HTMLElement) {
   const { renderer, scene, camera } = baseScene(el);
   const model = buildDemoModel(kind, material);
   scene.add(model.group);
-  const center = frame(camera, model, mode === 'room' ? 2.6 : mode === 'explode' && kind === 'ventil' ? 2.6 : 2.1);
+  const center = frame(camera, model, mode === 'room' ? 2.6 : mode === 'explode' && (kind === 'ventil' || kind === 'geraet') ? 2.6 : 2.1);
   let render = () => renderer.render(scene, camera);
   let tick: (t: number) => void = () => {};
 

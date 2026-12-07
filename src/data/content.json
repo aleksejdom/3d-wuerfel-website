@@ -282,26 +282,206 @@
         ]
       },
     {
-      "slug": "medizin",
-      "name": "Medizin & Dental",
-      "short": "Medizin & Dental",
-      "material": "keramik",
-      "materialLabel": "Weiße Keramik",
-      "demo": "produkt",
-      "theme": { "bg": "#F7FAF9", "ink": "#17201D", "accent": "#2F7D6B", "accentInk": "#F7FAF9" },
-      "extra": { "slug": "virtuelle-rundgaenge", "cube": "Virtuelle Rundgänge", "kurz": "Die neue Praxis begehen, bevor umgebaut wird." },
-      "sections": {
-        "konfigurator": { "headline": "Jede Variante. Ohne Prototyp.", "text": "Polster, Farben und Ausführungen live wechseln.", "options": ["Mint", "Anthrazit", "Sand", "Weiß"] },
-        "visualisierung": { "headline": "Aus CAD wird Vertrauen.", "text": "Medizinprodukte klar und hochwertig präsentiert.", "formats": ["STEP", "SolidWorks", "Fusion", "Skizze"] },
-        "fotomontage": { "headline": "Die neue Praxis. Vor dem Umbau.", "text": "Der leere Raum wird im Foto eingerichtet." },
-        "explosion": { "headline": "Aufbau verständlich zeigen.", "text": "Gehäuse, Sensorik und Akku übersichtlich zerlegt.", "labels": ["Gehäuse", "Sensor", "Akku"] },
-        "ar": { "headline": "Drehen. Prüfen. Platzieren.", "text": "Geräte im Browser ansehen und per AR in die eigene Praxis stellen." },
-        "websites": { "headline": "Seriös sichtbar.", "text": "Ruhige, klare Websites für Hersteller und Praxen.", "points": ["Hersteller-Websites", "Praxis-Websites", "Produktvideos"] },
-        "extra": { "headline": "Praxis planen. Messe bespielen.", "text": "Virtuelle Rundgänge durch Praxis und Messestand." },
-        "konzept": { "headline": "Ihre Praxisidee als Bild.", "text": "Aus Grundriss und Wünschen wird eine Visualisierung." }
+        "slug": "medizin",
+        "name": "Medizin & Dental",
+        "short": "Medizin & Dental",
+        "material": "keramik",
+        "materialLabel": "Weiße Keramik",
+        "demo": "geraet",
+        "theme": {
+          "bg": "#F7FAF9",
+          "ink": "#17201D",
+          "accent": "#2F7D6B",
+          "accentInk": "#F7FAF9"
+        },
+        "extra": {
+          "slug": "virtuelle-rundgaenge",
+          "cube": "Virtuelle Rundgänge",
+          "kurz": "Die neue Praxis begehen, bevor umgebaut wird."
+        },
+        "sections": {
+          "konfigurator": {
+            "headline": "Jede Variante. Ohne Prototyp.",
+            "text": "Mint, Anthrazit, Sand oder Weiß: Polster, Lackierung und Ausführung wechseln live am Produkt. Ihr Vertrieb zeigt jede Variante, ohne einen Prototyp zu bauen.",
+            "options": [
+              "Mint",
+              "Anthrazit",
+              "Sand",
+              "Weiß"
+            ],
+            "kicker": "Ausführung"
+          },
+          "visualisierung": {
+            "headline": "Aus CAD wird Vertrauen.",
+            "text": "Aus Ihren Konstruktionsdaten werden ruhige, hochwertige Produktbilder für Katalog, Website, Zulassungsunterlagen und Messe.",
+            "formats": [
+              "STEP",
+              "SolidWorks",
+              "Fusion",
+              "Creo",
+              "Skizze"
+            ]
+          },
+          "fotomontage": {
+            "headline": "Die neue Praxis. Vor dem Umbau.",
+            "text": "Ein Foto vom leeren Raum reicht. Wir richten die neue Praxis darin ein, mit Behandlungseinheit, Schränken und Licht. So sehen Sie das Ergebnis, bevor der Umbau beginnt."
+          },
+          "explosion": {
+            "headline": "Aufbau verständlich zeigen.",
+            "text": "Gehäuse, Display, Sensor und Akku: Die Explosionsdarstellung erklärt Aufbau und Qualität Ihres Geräts, für Vertrieb, Schulung und Gebrauchsanweisung.",
+            "labels": [
+              "Gehäuse",
+              "Display",
+              "Sensor",
+              "Akku"
+            ]
+          },
+          "ar": {
+            "headline": "Drehen. Prüfen. Platzieren.",
+            "text": "Geräte im Browser drehen und prüfen, dann per Smartphone in echter Größe in die eigene Praxis stellen. Ohne App.",
+            "image": "/media/medizin-ar-praxis.webp"
+          },
+          "websites": {
+            "headline": "Seriös sichtbar.",
+            "text": "Ruhige, klare Websites für Hersteller und Praxen, dazu Produktvideos und Content, der Vertrauen schafft.",
+            "points": [
+              "Hersteller- & Praxis-Websites",
+              "Produkt- & Anwendungsvideos",
+              "Technische SEO für Ihre Produkte"
+            ],
+            "web": {
+              "site": "/media/medizin-katalog.webp",
+              "social": "/media/medizin-social.webp",
+              "search": "Medizintechnik Hersteller",
+              "domain": "medtech-mustermann.de"
+            }
+          },
+          "extra": {
+            "headline": "Praxis planen. Messe bespielen.",
+            "text": "Virtuelle Rundgänge durch Praxis und Messestand, dazu Animationen, die Anwendung und Wirkprinzip erklären.",
+            "kicker": "Mehr für Medizin & Dental",
+            "cards": [
+              {
+                "title": "Praxis-Rundgang",
+                "image": "/media/medizin-rundgang.webp",
+                "path": true
+              },
+              {
+                "title": "Messestand vorab erleben",
+                "image": "/media/medizin-messestand.webp",
+                "path": true
+              },
+              {
+                "title": "Implantat als Schnittanimation",
+                "image": "/media/medizin-implantat.webp"
+              },
+              {
+                "title": "DVT-Gerät als Produktfilm",
+                "image": "/media/medizin-dvt.webp"
+              },
+              {
+                "title": "Zahnlabor als Kamerafahrt",
+                "image": "/media/medizin-labor.webp",
+                "path": true
+              },
+              {
+                "title": "OP-Saal im Walk-through",
+                "image": "/media/medizin-op.webp",
+                "path": true
+              }
+            ]
+          },
+          "konzept": {
+            "headline": "Ihre Praxisidee als Bild.",
+            "text": "Aus Grundriss, Skizze und Ihren Wünschen wird eine Visualisierung der neuen Praxis, für Planung, Bank und Team.",
+            "image": "/media/medizin-skizze.webp"
+          }
+        },
+        "cta": {
+          "headline": "Ihr Produkt. Klar und hochwertig gezeigt.",
+          "chips": [
+            "Diskret",
+            "Festpreis",
+            "Antwort in 24 h"
+          ]
+        },
+        "pageTheme": {
+          "bg": "#F4F8F6",
+          "ink": "#101A17",
+          "accent": "#A8E6D1",
+          "accentInk": "#0F1B17"
+        },
+        "hero": {
+          "kicker": "Für Medizintechnik, Dental & Praxen",
+          "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
+          "lead": "Aus CAD-Daten, Grundriss oder Skizze werden fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und Praxis-Rundgänge. Ihre Kunden sehen jedes Detail, bevor produziert oder umgebaut wird, und entscheiden mit Vertrauen.",
+          "highlight": "entscheiden mit Vertrauen",
+          "statement": "Wir machen Medizintechnik und Praxisräume verständlich, bevor sie gebaut werden.",
+          "proof": [
+            "Aus STEP, SolidWorks & Fusion",
+            "Diskret & auf Wunsch mit NDA",
+            "Festpreis pro Projekt"
+          ],
+          "image": "/media/medizin-hero.webp",
+          "imageLabel": "3D-Rendering · Behandlungsraum mit Dentaleinheit"
+        },
+        "ui": {
+          "subject": "Behandlungsstuhl",
+          "pickerLabel": "Ausführung wählen",
+          "roomInsert": "Praxis einrichten",
+          "roomEmpty": "Leeren Raum zeigen",
+          "roomBefore": "Foto vom leeren Praxisraum",
+          "roomAfter": "Praxisraum mit eingerichteter Behandlungseinheit",
+          "roomPill": "Praxisfoto + Rendering",
+          "arAlt": "Behandlungseinheit per AR in der Praxis",
+          "arOpen": "In der Praxis ansehen",
+          "arModalTitle": "Ihr Gerät. In echter Größe.",
+          "arModalText": "Mit dem Smartphone scannen: Das Modell öffnet sich in Ihrer Ausführung und lässt sich ohne App in die Praxis stellen.",
+          "browserHero": "Medizintechnik, die überzeugt.",
+          "serpTitle": "Hersteller mit 3D-Produktwelt",
+          "placeholder": "z. B. Handgerät, Explosionsdarstellung und Produktbilder für die Messe",
+          "variantsChip": "Ohne Prototyp",
+          "konzeptChips": [
+            "Grundriss",
+            "Skizze",
+            "Wunschliste"
+          ]
+        },
+        "faq": [
+          {
+            "q": "Welche Daten brauchen Sie für eine Medizinprodukt-Visualisierung?",
+            "a": "Am besten einen CAD-Export als STEP, aus SolidWorks, Fusion oder Creo. Für Praxisplanungen reichen Grundriss, Fotos vom Raum und Ihre Wünsche zu Einrichtung und Farben."
+          },
+          {
+            "q": "Wie gehen Sie mit vertraulichen Entwicklungsdaten um?",
+            "a": "Diskret. Auf Wunsch unterschreiben wir vor dem Datenaustausch eine Geheimhaltungsvereinbarung (NDA). Ihre Daten werden nur für Ihr Projekt verwendet und nicht weitergegeben."
+          },
+          {
+            "q": "Was kostet eine 3D-Visualisierung für Medizin & Dental?",
+            "a": "Sie bekommen einen Festpreis pro Projekt, sobald wir Ihre Daten gesehen haben. Er hängt von der Komplexität, der Anzahl der Ansichten und davon ab, ob Animation, Explosionsdarstellung, AR-Modell oder Rundgang dazukommen."
+          },
+          {
+            "q": "Wie schnell bekomme ich eine Antwort?",
+            "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Den Zeitplan für Entwurf, Korrekturen und finale Ergebnisse legen wir gemeinsam im Angebot fest."
+          },
+          {
+            "q": "Können Sie eine neue Praxis vor dem Umbau visualisieren?",
+            "a": "Ja. Aus Grundriss oder Foto vom leeren Raum entsteht ein fotorealistisches Bild oder ein virtueller Rundgang. So können Sie Raumaufteilung, Farben und Möbel prüfen, bevor die Handwerker anfangen."
+          },
+          {
+            "q": "Brauche ich einen Prototyp für Produktbilder?",
+            "a": "Nein. Alle Farben, Polster und Ausführungen entstehen direkt aus den CAD-Daten. So haben Sie Bilder für Katalog, Website und Messe, bevor das erste Gerät produziert ist."
+          },
+          {
+            "q": "Funktioniert AR auch für große Geräte wie Behandlungseinheiten?",
+            "a": "Ja. Das Modell lässt sich in echter Größe in die Praxis stellen, direkt aus dem Browser auf aktuellen iPhones und Android-Geräten, ohne App."
+          },
+          {
+            "q": "Arbeiten Sie deutschlandweit?",
+            "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Herstellern, Dentallaboren und Praxen in ganz Deutschland, Österreich und der Schweiz."
+          }
+        ]
       },
-      "cta": { "headline": "Ihr Produkt. Klar und hochwertig gezeigt.", "chips": ["Diskret", "Festpreis", "Antwort in 24 h"] }
-    },
     {
       "slug": "architektur",
       "name": "Architektur & Immobilien",

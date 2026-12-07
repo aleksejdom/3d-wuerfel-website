@@ -145,3 +145,7 @@ html, body { overflow-x: clip; }
 /* hide the page scrollbar (scrolling itself stays fully usable) */
 html { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Medizin & Dental: dark primary buttons on the calm white/mint page (mint stays for surfaces) */
+html:not([data-theme='dark']) body[data-branch='medizin'] .btn--solid { background: var(--ink); color: var(--bg); border-color: var(--ink); --fill: var(--accent); --on: var(--ink); }
+body[data-branch='medizin'] .hl { --hl: #3DBB95; }

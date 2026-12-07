@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makeMaterial } from './materials';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
 export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void }
@@ -116,6 +117,40 @@ function ventil(material: THREE.Material): DemoModel {
   return finish(g, parts);
 }
 
+/** Handheld medical device (Medizin & Dental): shell, battery, board, sensor, front frame and display explode forwards. */
+function geraet(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], off: [number, number, number], skin = true, label?: number, rot?: [number, number, number]) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.position.set(...pos);
+    if (rot) m.rotation.set(...rot);
+    g.add(m);
+    parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(...off), skin, label });
+  };
+  const W = 0.62, H = 1.0;
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#0d1114', roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03 });
+  const board = new THREE.MeshStandardMaterial({ color: '#2f6b4f', roughness: 0.55, metalness: 0.15 });
+  const chip = new THREE.MeshStandardMaterial({ color: '#1d1f21', roughness: 0.4, metalness: 0.3 });
+  const cell = new THREE.MeshStandardMaterial({ color: '#c9ced2', roughness: 0.3, metalness: 0.85 });
+  // back shell
+  add(new RoundedBoxGeometry(W, H, 0.1, 4, 0.045), material, [0, H / 2, -0.05], [-0.12, 0, -0.62], true, 0);
+  // battery
+  add(new RoundedBoxGeometry(0.36, 0.4, 0.045, 2, 0.01), cell, [0, 0.3, 0.01], [0.42, -0.12, -0.32], false, 3);
+  // circuit board with chips
+  add(new THREE.BoxGeometry(0.5, 0.82, 0.016), board, [0, H / 2 + 0.02, 0.04], [0.08, 0, -0.1], false);
+  add(new THREE.BoxGeometry(0.12, 0.12, 0.018), chip, [-0.08, 0.66, 0.056], [0.08, 0, -0.1], false);
+  add(new THREE.BoxGeometry(0.08, 0.05, 0.018), chip, [0.12, 0.5, 0.056], [0.08, 0, -0.1], false);
+  // sensor module at the top
+  add(new THREE.CylinderGeometry(0.075, 0.075, 0.07, 32), material, [0, H - 0.08, 0.05], [0.34, 0.3, 0.12], true, 2, [Math.PI / 2, 0, 0]);
+  add(new THREE.CylinderGeometry(0.045, 0.045, 0.075, 32), glass, [0, H - 0.08, 0.055], [0.34, 0.3, 0.12], false, undefined, [Math.PI / 2, 0, 0]);
+  // front frame and display
+  add(new RoundedBoxGeometry(W, H, 0.05, 4, 0.024), material, [0, H / 2, 0.085], [0, 0, 0.36]);
+  add(new RoundedBoxGeometry(0.48, 0.6, 0.014, 2, 0.006), glass, [0, 0.55, 0.115], [0.05, 0.05, 0.7], false, 1);
+  return finish(g, parts);
+}
+
 /** Solid wood dining table whose length can be changed live (cm). */
 function table(material: THREE.Material): DemoModel {
   const g = new THREE.Group();
@@ -161,5 +196,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : produkt(mat);
 }
