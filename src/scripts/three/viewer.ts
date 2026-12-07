@@ -188,6 +188,13 @@ export function initViewer(el: HTMLElement) {
     });
   }
 
+  if (mode === 'explode' && kind === 'haus') {
+    // look into the rooms from above, like an architectural cutaway
+    camera.fov = 30; camera.updateProjectionMatrix();
+    camera.position.set(1.55, 2.25, 1.95);
+    camera.lookAt(0, 0.56, 0);
+    model.setCutaway?.(true);
+  }
   if (mode === 'explode') {
     const labels = [...el.querySelectorAll<HTMLElement>('[data-label]')];
     const state = { p: 0 };

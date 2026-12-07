@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { makeMaterial } from './materials';
 import { lookMaterial, TILE_LOOKS, type TileLook } from './tiles';
+import { houseModel } from './house-model';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
-export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void; setTiles?(look: string): void }
+export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void; setTiles?(look: string): void; setCutaway?(on: boolean): void }
 
 const metal = () => new THREE.MeshStandardMaterial({ color: '#2b2b2b', metalness: 0.9, roughness: 0.35 });
 
@@ -392,5 +393,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? haus(mat) : kind === 'armatur' ? armatur(mat) : kind === 'dusche' ? dusche() : kind === 'walkin' ? walkin() : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : kind === 'geraet' ? geraet(mat) : kind === 'haus' ? houseModel(mat) : kind === 'armatur' ? armatur(mat) : kind === 'dusche' ? dusche() : kind === 'walkin' ? walkin() : produkt(mat);
 }
