@@ -309,7 +309,13 @@
               "Sand",
               "Weiß"
             ],
-            "kicker": "Ausführung"
+            "kicker": "Ausführung",
+            "images": [
+              "/media/medizin-stuhl-mint.webp",
+              "/media/medizin-stuhl-anthrazit.webp",
+              "/media/medizin-stuhl-sand.webp",
+              "/media/medizin-stuhl-weiss.webp"
+            ]
           },
           "visualisierung": {
             "headline": "Aus CAD wird Vertrauen.",
@@ -320,11 +326,15 @@
               "Fusion",
               "Creo",
               "Skizze"
-            ]
+            ],
+            "imageBefore": "/media/medizin-cad.webp",
+            "imageAfter": "/media/medizin-render.webp"
           },
           "fotomontage": {
             "headline": "Die neue Praxis. Vor dem Umbau.",
-            "text": "Ein Foto vom leeren Raum reicht. Wir richten die neue Praxis darin ein, mit Behandlungseinheit, Schränken und Licht. So sehen Sie das Ergebnis, bevor der Umbau beginnt."
+            "text": "Ein Foto vom leeren Raum reicht. Wir richten die neue Praxis darin ein, mit Behandlungseinheit, Schränken und Licht. So sehen Sie das Ergebnis, bevor der Umbau beginnt.",
+            "imageBefore": "/media/medizin-raum-vorher.webp",
+            "imageAfter": "/media/medizin-raum-nachher.webp"
           },
           "explosion": {
             "headline": "Aufbau verständlich zeigen.",
@@ -388,6 +398,10 @@
                 "title": "OP-Saal im Walk-through",
                 "image": "/media/medizin-op.webp",
                 "path": true
+              },
+              {
+                "title": "Handgerät im Anwendungsfilm",
+                "image": "/media/medizin-anwendung.webp"
               }
             ]
           },
