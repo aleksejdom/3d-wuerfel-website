@@ -7,7 +7,7 @@ const { title, description = '3D-Visualisierung, Konfiguratoren, Animationen und
 const site = Astro.site ?? new URL('https://digital-3d.de');
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, site).href;
 const ogImage = image ? new URL(image, site).href : undefined;
-const t = branch?.theme;
+const t = branch?.pageTheme ?? branch?.theme;
 const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink:${t.accentInk}` : undefined;
 ---
 <!doctype html>

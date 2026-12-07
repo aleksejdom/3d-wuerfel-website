@@ -37,6 +37,10 @@ export interface Branch {
   materialLabel: string;
   demo: string;
   theme: { bg: string; ink: string; accent: string; accentInk: string };
+  /** optional page colours (branch page) – the home cube scene keeps `theme` */
+  pageTheme?: { bg: string; ink: string; accent: string; accentInk: string };
+  /** branch-specific wording of the page modules (falls back to furniture wording) */
+  ui?: Partial<Record<'subject' | 'pickerLabel' | 'roomInsert' | 'roomEmpty' | 'roomBefore' | 'roomAfter' | 'roomPill' | 'arAlt' | 'arOpen' | 'arModalTitle' | 'arModalText' | 'browserHero' | 'serpTitle' | 'placeholder' | 'variantsChip', string>> & { konzeptChips?: string[] };
   extra: { slug: string; cube: string; kurz: string };
   sections: Record<ServiceKey, Section>;
   cta: { headline: string; chips: string[] };

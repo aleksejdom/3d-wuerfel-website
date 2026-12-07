@@ -5,6 +5,8 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { buildDemoModel, type DemoModel } from './demo-model';
+import { makeCubeMaterial } from './cube-materials';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -72,7 +74,7 @@ export function initViewer(el: HTMLElement) {
   const { renderer, scene, camera } = baseScene(el);
   const model = buildDemoModel(kind, material);
   scene.add(model.group);
-  const center = frame(camera, model, mode === 'room' ? 2.6 : 2.1);
+  const center = frame(camera, model, mode === 'room' ? 2.6 : mode === 'explode' && kind === 'ventil' ? 2.6 : 2.1);
   let render = () => renderer.render(scene, camera);
   let tick: (t: number) => void = () => {};
 
@@ -113,9 +115,15 @@ export function initViewer(el: HTMLElement) {
   if (mode === 'cube') {
     // a single glowing wooden cube for the CTA
     scene.remove(model.group);
-    const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), model.parts[0].mesh.material);
+    // same photoreal finish as the cubes of the start scene, bevelled edges catch the light
+    const cube = new THREE.Mesh(new RoundedBoxGeometry(1, 1, 1, 4, 0.06), makeCubeMaterial(material));
     cube.castShadow = true;
     scene.add(cube);
+    // warm accent rim light from behind
+    const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#ff8a3d';
+    const rim = new THREE.PointLight(accent, 14, 6);
+    rim.position.set(-0.9, 0.4, -1.3);
+    scene.add(rim);
     scene.children.forEach((o) => { if ((o as THREE.Mesh).material instanceof THREE.ShadowMaterial) o.visible = false; });
     camera.position.set(0, 0.6, 4.2);
     camera.lookAt(0, 0, 0);

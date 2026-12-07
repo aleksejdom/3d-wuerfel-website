@@ -32,6 +32,15 @@ const kicker = {
   konzept: sec.konzept.kicker ?? 'Von der Idee zum Bild',
 };
 const konfigImages = sec.konfigurator.images ?? [];
+const ui = {
+  subject: 'Küche', pickerLabel: 'Holzart wählen', roomInsert: 'Möbel einsetzen', roomEmpty: 'Leeren Raum zeigen',
+  roomBefore: 'Kundenfoto vom leeren Raum', roomAfter: 'Kundenfoto mit eingesetztem Möbel', roomPill: 'Kundenfoto + Rendering',
+  arAlt: 'Möbel per AR im Wohnzimmer', arOpen: 'Im eigenen Raum ansehen', arModalTitle: 'Ihr Möbel. In echter Größe.',
+  arModalText: 'Mit dem Smartphone scannen: Das Möbel öffnet sich in Ihrer Ausführung und lässt sich ohne App in den Raum stellen.',
+  browserHero: 'Möbel nach Maß.', serpTitle: 'Maßgefertigt aus der Region', placeholder: 'z. B. Einbauküche in Eiche, Bilder für Angebot und Website',
+  variantsChip: 'Varianten in 48 h', konzeptChips: ['Handskizze', 'Foto mit Maßen', 'Aufmaß'],
+  ...(branch.ui ?? {}),
+};
 const arKind = branch.demo === 'sideboard' ? 'table' : branch.demo;
 const web = sec.websites.web;
 const cards = sec.extra.cards ?? [];
@@ -47,7 +56,7 @@ const leadParts = (() => {
 const trust = content.site.trust;
 // one picture per service for the stacked overview cards (falls back to a material gradient)
 const thumbs = [
-  sec.konfigurator.images?.[0], sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => c.title.includes('Sideboard')) ?? cards[1])?.image,
+  sec.konfigurator.images?.[0], sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => /Sideboard|Schnitt/.test(c.title)) ?? cards[1])?.image,
   sec.ar.image, web?.social, cards[0]?.image, sec.konzept.image,
 ];
 const stackHead = [
@@ -166,20 +175,20 @@ const jsonld = [
       {konfigImages.length ? (
         <div class="mosaic" data-mosaic>
           <figure class="tile tile--main media" data-fx>
-            {konfigImages.map((src, i) => <img src={src} alt={`Küche in ${sec.konfigurator.options?.[i] ?? ''}`} data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
+            {konfigImages.map((src, i) => <img src={src} alt={`${ui.subject} in ${sec.konfigurator.options?.[i] ?? ''}`} data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
           </figure>
           <figure class="tile tile--slim media">
             {konfigImages.map((src, i) => <img src={src} alt="" data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
           </figure>
           <div class="tile tile--panel media">
             {konfigImages.map((src, i) => <img src={src} alt="" data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
-            <div class="picker glass" role="group" aria-label="Holzart wählen">
+            <div class="picker glass" role="group" aria-label={ui.pickerLabel}>
               {(sec.konfigurator.options ?? []).map((o, i) => (
                 <button type="button" class="picker__opt" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>
                   <span class="picker__dot" style={`background:${optSwatch[opts[i]] ?? '#ddd'}`}></span>{o}
                 </button>
               ))}
-              <span class="chip picker__chip">Varianten in 48 h</span>
+              <span class="chip picker__chip">{ui.variantsChip}</span>
             </div>
           </div>
         </div>
@@ -234,13 +243,13 @@ const jsonld = [
         <p class="kicker">{num(2)} — {kicker.fotomontage}</p>
         <h2 class="h2 h2--stack" data-split>{sec.fotomontage.headline}</h2>
         <p class="lead">{sec.fotomontage.text}</p>
-        <button type="button" class="btn btn--solid btn--noarrow" data-room-toggle>Möbel einsetzen</button>
+        <button type="button" class="btn btn--solid btn--noarrow" data-room-toggle data-on={ui.roomEmpty} data-off={ui.roomInsert}>{ui.roomInsert}</button>
       </header>
       {sec.fotomontage.imageBefore && sec.fotomontage.imageAfter ? (
         <figure class="room media" data-room>
-          <img src={sec.fotomontage.imageBefore} alt="Kundenfoto vom leeren Raum" loading="lazy" />
-          <img class="room__after" src={sec.fotomontage.imageAfter} alt="Kundenfoto mit eingesetztem Möbel" loading="lazy" />
-          <span class="pill glass room__pill room__pill--a">Kundenfoto + Rendering</span>
+          <img src={sec.fotomontage.imageBefore} alt={ui.roomBefore} loading="lazy" />
+          <img class="room__after" src={sec.fotomontage.imageAfter} alt={ui.roomAfter} loading="lazy" />
+          <span class="pill glass room__pill room__pill--a">{ui.roomPill}</span>
           <span class="pill glass room__pill room__pill--b" data-room-label>Vorher</span>
           <button type="button" class="switch glass" data-room-switch role="switch" aria-checked="false" aria-label="Vorher / Nachher umschalten"><span></span></button>
         </figure>
@@ -298,8 +307,8 @@ const jsonld = [
           <div class="card ar__phone-card">
             <div class="phone">
               <span class="phone__notch"></span>
-              {sec.ar.image ? <img src={sec.ar.image} alt="Möbel per AR im Wohnzimmer" loading="lazy" /> : <span class="phone__fill"></span>}
-              <button type="button" class="phone__btn glass" data-ar-open><Box size={18} stroke-width={1.6} />Im eigenen Raum ansehen</button>
+              {sec.ar.image ? <img src={sec.ar.image} alt={ui.arAlt} loading="lazy" /> : <span class="phone__fill"></span>}
+              <button type="button" class="phone__btn glass" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>
             </div>
           </div>
         </div>
@@ -322,7 +331,7 @@ const jsonld = [
             <div class="browser__page">
               {web?.site ? <img src={web.site} alt="" loading="lazy" /> : <span class="browser__fill"></span>}
               <span class="browser__nav"><b>{web?.domain?.split('.')[0].replace(/-/g, ' ') ?? branch.name}</b><span>Leistungen · Projekte · Kontakt</span></span>
-              <span class="browser__hero">Möbel nach Maß.<small>Jetzt anfragen</small></span>
+              <span class="browser__hero">{ui.browserHero}<small>Jetzt anfragen</small></span>
             </div>
           </div>
         </article>
@@ -330,7 +339,7 @@ const jsonld = [
           <p class="kicker">Top-Ranking sichern</p>
           <div class="serp">
             <span class="serp__q"><b aria-hidden="true"><Search size={15} stroke-width={2.2} /></b>{web?.search ?? `${branch.name} in der Nähe`}</span>
-            <span class="serp__hit"><small>{web?.domain ?? 'ihre-website.de'}</small><strong>{branch.name} – Maßgefertigt aus der Region</strong><em>★★★★★ 4,9 · 33 Bewertungen</em></span>
+            <span class="serp__hit"><small>{web?.domain ?? 'ihre-website.de'}</small><strong>{branch.name} – {ui.serpTitle}</strong><em>★★★★★ 4,9 · 33 Bewertungen</em></span>
             <span class="serp__line"></span><span class="serp__line serp__line--s"></span>
           </div>
         </article>
@@ -403,7 +412,7 @@ const jsonld = [
         <p class="kicker">{num(7)} — {kicker.konzept}</p>
         <h2 class="h2 h2--stack" data-split>{sec.konzept.headline}</h2>
         <p class="lead">{sec.konzept.text}</p>
-        <div class="chips"><span class="chip chip--line">Handskizze</span><span class="chip chip--line">Foto mit Maßen</span><span class="chip chip--line">Aufmaß</span></div>
+        <div class="chips">{ui.konzeptChips.map((c) => <span class="chip chip--line">{c}</span>)}</div>
       </header>
       {sec.konzept.image ? (
         <figure class="sketch media" data-sketch data-fx>
@@ -518,7 +527,7 @@ const jsonld = [
               <label><span>E-Mail *</span><input name="email" type="email" required autocomplete="email" /></label>
               <label><span>Telefon</span><input name="telefon" type="tel" autocomplete="tel" /></label>
               <label><span>Betrieb</span><input name="firma" autocomplete="organization" /></label>
-              <label class="fields__wide"><span>Ihr Projekt</span><textarea name="nachricht" rows="4" placeholder="z. B. Einbauküche in Eiche, Bilder für Angebot und Website"></textarea></label>
+              <label class="fields__wide"><span>Ihr Projekt</span><textarea name="nachricht" rows="4" placeholder={ui.placeholder}></textarea></label>
               <label class="fields__captcha"><span>Sicherheitsfrage: Wie viel ist {captcha.question}? *</span><input name="captcha" inputmode="numeric" pattern="[0-9]*" required autocomplete="off" /></label>
             </div>
             <div class="cta__actions">
@@ -548,13 +557,13 @@ const jsonld = [
       <div class="ar-modal__stage" data-ar-stage></div>
       <div class="ar-modal__side">
         <p class="kicker">Augmented Reality</p>
-        <h3 class="ar-modal__title" id="ar-title">Ihr Möbel. In echter Größe.</h3>
+        <h3 class="ar-modal__title" id="ar-title">{ui.arModalTitle}</h3>
         <p class="ar-modal__config" data-ar-config></p>
         <p class="ar-modal__status" data-ar-status role="status"></p>
         <button type="button" class="btn btn--solid" data-ar-start hidden>Im Raum platzieren</button>
         <div class="ar-modal__qr" data-ar-qr hidden>
           <div class="qr"></div>
-          <p>Mit dem Smartphone scannen: Das Möbel öffnet sich in Ihrer Ausführung und lässt sich ohne App in den Raum stellen.</p>
+          <p>{ui.arModalText}</p>
         </div>
         <p class="ar-modal__hint">Funktioniert auf aktuellen iPhones (AR Quick Look) und Android-Smartphones (Chrome).</p>
       </div>
@@ -785,6 +794,21 @@ const jsonld = [
   .drag-cursor span { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .drag-cursor.is-on { scale: 1; }
   .drag-cursor.is-down { scale: .8; }
+  /* Metall & Maschinenbau: brushed-steel panels instead of full accent surfaces, dark CTA */
+  :global(body[data-branch='metall']) {
+    --steel: repeating-linear-gradient(90deg, rgb(255 255 255 / .05) 0 1px, transparent 1px 3px),
+      linear-gradient(120deg, #e3e5e7 0%, #aeb3b8 34%, #eceef0 52%, #9fa4a9 78%, #c9ccd0 100%);
+  }
+  :global(body[data-branch='metall']) :is(.slide, .stack__card--1, .ar__phone-card, .bento__card--green) {
+    background: var(--steel); border-color: #c3c7cb; color: #15171A;
+  }
+  :global(body[data-branch='metall']) .bento__card--green li :global(svg) { color: #FF6A1A; background: #15171A; }
+  :global(body[data-branch='metall']) .cta {
+    --accent: #2A2B2E; --accent-ink: #EEEBE6;
+    background: radial-gradient(60% 70% at 22% 30%, rgb(255 106 26 / .18), transparent 70%), #161719;
+  }
+  :global(body[data-branch='metall']) .cta .btn--light { background: #FF6A1A; border-color: #FF6A1A; color: #141517; --fill: #EEEBE6; --on: #141517; }
+  :global(body[data-branch='metall']) .proof__spots i { background: #FF6A1A; }
   .slide { margin: 0; scroll-snap-align: start; background: var(--accent); color: var(--accent-ink); border-radius: clamp(24px, 2.6vw, 38px); padding: 12px 12px 0; display: flex; flex-direction: column; }
   .slide__img { aspect-ratio: 4 / 3; border-radius: clamp(18px, 2vw, 28px); }
   .slide__img img { animation: kenburns 14s ease-in-out infinite alternate; }
@@ -1054,7 +1078,7 @@ const jsonld = [
     } else {
       document.getElementById('room-viewer')?.dispatchEvent(new CustomEvent('ad3d:toggle'));
     }
-    if (roomBtn) roomBtn.textContent = v ? 'Leeren Raum zeigen' : 'Möbel einsetzen';
+    if (roomBtn) roomBtn.textContent = (v ? roomBtn.dataset.on : roomBtn.dataset.off) ?? '';
   };
   roomBtn?.addEventListener('click', () => setRoom(!after));
   roomSwitch?.addEventListener('click', () => setRoom(!after));

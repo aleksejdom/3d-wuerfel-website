@@ -65,6 +65,57 @@ function produkt(material: THREE.Material): DemoModel {
   return finish(g, parts);
 }
 
+/** Flanged gate valve (Metall & Maschinenbau): body, gasket, bonnet, yoke, spindle and handwheel explode upwards. */
+function ventil(material: THREE.Material): DemoModel {
+  const g = new THREE.Group();
+  const parts: Part[] = [];
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], off: [number, number, number], skin = true, label?: number, rot?: [number, number, number]) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.position.set(...pos);
+    if (rot) m.rotation.set(...rot);
+    g.add(m);
+    parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(...off), skin, label });
+  };
+  const dark = metal();
+  const rubber = new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.85, metalness: 0 });
+  const Y = 0.44, Z90: [number, number, number] = [0, 0, Math.PI / 2];
+  // body: pipe run + spherical belly + neck
+  const body = new THREE.SphereGeometry(0.36, 48, 32); body.scale(1, 1.08, 0.92);
+  add(body, material, [0, Y, 0], [0, 0, 0], true, 0);
+  add(new THREE.CylinderGeometry(0.2, 0.2, 1.2, 40), material, [0, Y, 0], [0, 0, 0], true, undefined, Z90);
+  add(new THREE.CylinderGeometry(0.21, 0.26, 0.2, 40), material, [0, Y + 0.38, 0], [0, 0, 0]);
+  add(new THREE.CylinderGeometry(0.31, 0.31, 0.06, 48), material, [0, Y + 0.5, 0], [0, 0, 0]);
+  // flanges with bolt circle
+  for (const sx of [-1, 1]) {
+    add(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 56), material, [sx * 0.62, Y, 0], [sx * 0.38, 0, 0], true, undefined, Z90);
+    add(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 40), rubber, [sx * 0.66, Y, 0], [sx * 0.38, 0, 0], false, undefined, Z90);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      add(new THREE.CylinderGeometry(0.026, 0.026, 0.2, 10), dark, [sx * 0.62, Y + Math.sin(a) * 0.33, Math.cos(a) * 0.33], [sx * 0.62, 0, 0], false, undefined, Z90);
+    }
+  }
+  // gasket between body and bonnet
+  add(new THREE.TorusGeometry(0.255, 0.022, 14, 56), rubber, [0, Y + 0.54, 0], [0, 0.2, 0], false, 1, [Math.PI / 2, 0, 0]);
+  // bonnet with bolts
+  add(new THREE.CylinderGeometry(0.31, 0.31, 0.06, 48), material, [0, Y + 0.58, 0], [0, 0.4, 0]);
+  add(new THREE.CylinderGeometry(0.13, 0.21, 0.32, 40), material, [0, Y + 0.77, 0], [0, 0.4, 0]);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    add(new THREE.CylinderGeometry(0.022, 0.022, 0.18, 10), dark, [Math.cos(a) * 0.26, Y + 0.56, Math.sin(a) * 0.26], [Math.cos(a) * 0.16, 0.3, Math.sin(a) * 0.2], false);
+  }
+  // yoke
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.05, 0.42, 0.09), material, [sx * 0.12, Y + 1.12, 0], [sx * 0.06, 0.62, 0]);
+  add(new THREE.BoxGeometry(0.34, 0.07, 0.11), material, [0, Y + 1.36, 0], [0, 0.62, 0]);
+  // spindle
+  add(new THREE.CylinderGeometry(0.032, 0.032, 1.05, 16), dark, [0, Y + 1.12, 0], [0, 0.82, 0], false, 2);
+  // handwheel: rim, hub, spokes
+  add(new THREE.TorusGeometry(0.3, 0.03, 14, 64), dark, [0, Y + 1.55, 0], [0, 1.02, 0], false, undefined, [Math.PI / 2, 0, 0]);
+  add(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 20), dark, [0, Y + 1.55, 0], [0, 1.02, 0], false);
+  for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.56, 0.025, 0.04), dark, [0, Y + 1.55, 0], [0, 1.02, 0], false, undefined, [0, (i * Math.PI) / 4, 0]);
+  return finish(g, parts);
+}
+
 /** Solid wood dining table whose length can be changed live (cm). */
 function table(material: THREE.Material): DemoModel {
   const g = new THREE.Group();
@@ -110,5 +161,5 @@ function finish(g: THREE.Group, parts: Part[]): DemoModel {
 
 export function buildDemoModel(kind: string, materialKey: string): DemoModel {
   const mat = makeMaterial(materialKey);
-  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : produkt(mat);
+  return kind === 'sideboard' ? sideboard(mat) : kind === 'table' ? table(mat) : kind === 'ventil' ? ventil(mat) : produkt(mat);
 }

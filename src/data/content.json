@@ -69,26 +69,218 @@
       "cta": { "headline": "Ihr erstes Rendering. Zum Kennenlernpreis.", "chips": ["Antwort in 24 h", "Festpreis", "Ohne Risiko"] }
     },
     {
-      "slug": "metall",
-      "name": "Metall & Maschinenbau",
-      "short": "Metall & Maschinenbau",
-      "material": "stahl",
-      "materialLabel": "Gebürsteter Stahl",
-      "demo": "produkt",
-      "theme": { "bg": "#E4E7EA", "ink": "#15171A", "accent": "#FF7A1A", "accentInk": "#15171A" },
-      "extra": { "slug": "funktionsanimationen", "cube": "Funktions­animationen", "kurz": "Schnitt und Funktion verständlich animiert." },
-      "sections": {
-        "konfigurator": { "headline": "Jede Oberfläche. Ohne Muster.", "text": "Edelstahl, pulverbeschichtet, eloxiert oder verzinkt: alle Varianten ohne Musterteil.", "options": ["Edelstahl", "Pulverbeschichtet", "Eloxiert", "Verzinkt"] },
-        "visualisierung": { "headline": "Aus STEP wird Katalog.", "text": "Produktbilder schon vor der Serienfertigung, direkt aus Ihren CAD-Daten.", "formats": ["STEP", "SolidWorks", "Inventor", "IGES"] },
-        "fotomontage": { "headline": "Ihre Maschine. In der Halle Ihres Kunden.", "text": "Die Anlage steht im echten Hallenfoto, bevor sie gebaut ist." },
-        "explosion": { "headline": "Technik verstehen. In Sekunden.", "text": "Gehäuse, Dichtungen, Welle: Bauteile anschaulich zerlegt.", "labels": ["Gehäuse", "Dichtung", "Spindel"] },
-        "ar": { "headline": "Drehen. Zerlegen. Platzieren.", "text": "Maschinen im Browser drehen und per AR auf die Messe oder in die Halle stellen." },
-        "websites": { "headline": "Gefunden werden.", "text": "Produktkatalog-Websites mit 3D-Viewer und Content für LinkedIn.", "points": ["3D-Produktkatalog", "LinkedIn-Videos", "Messe-Content"] },
-        "extra": { "headline": "Funktion zeigen. Messe gewinnen.", "text": "Schnittansichten und Durchfluss-Animationen erklären, was Text nicht schafft." },
-        "konzept": { "headline": "Prototyp vor dem Bau.", "text": "Aus Skizze oder Lastenheft wird ein Bild für Kunden und Investoren." }
+        "slug": "metall",
+        "name": "Metall & Maschinenbau",
+        "short": "Metall & Maschinenbau",
+        "material": "stahl",
+        "materialLabel": "Gebürsteter Stahl",
+        "demo": "ventil",
+        "theme": {
+          "bg": "#E4E7EA",
+          "ink": "#15171A",
+          "accent": "#FF7A1A",
+          "accentInk": "#15171A"
+        },
+        "extra": {
+          "slug": "funktionsanimationen",
+          "cube": "Funktions­animationen",
+          "kurz": "Schnitt und Funktion verständlich animiert."
+        },
+        "sections": {
+          "konfigurator": {
+            "headline": "Jede Oberfläche. Ohne Muster.",
+            "text": "Edelstahl gebürstet, pulverbeschichtet, eloxiert oder verzinkt: Ihr Kunde sieht jede Ausführung am echten Bauteil, ohne dass Sie ein Musterteil fertigen.",
+            "options": [
+              "Edelstahl gebürstet",
+              "Pulverbeschichtet RAL",
+              "Eloxiert",
+              "Verzinkt"
+            ],
+            "kicker": "Oberfläche",
+            "images": [
+              "/media/metall-ventil-edelstahl.webp",
+              "/media/metall-ventil-pulver.webp",
+              "/media/metall-ventil-eloxal.webp",
+              "/media/metall-ventil-zink.webp"
+            ]
+          },
+          "visualisierung": {
+            "headline": "Aus STEP wird Katalog.",
+            "text": "Schicken Sie den CAD-Export. Sie bekommen Katalog- und Shopbilder in Studioqualität, schon bevor das erste Serienteil vom Band läuft.",
+            "formats": [
+              "STEP",
+              "SolidWorks",
+              "Inventor",
+              "IGES",
+              "Creo"
+            ],
+            "imageBefore": "/media/metall-cad.webp",
+            "imageAfter": "/media/metall-render.webp"
+          },
+          "fotomontage": {
+            "headline": "Ihre Maschine. In der Halle Ihres Kunden.",
+            "text": "Ein Foto aus der Halle Ihres Kunden reicht. Wir stellen die Anlage maßstabsgetreu hinein, mit passendem Licht und Schatten. So wird aus einem Lastenheft eine Entscheidung.",
+            "imageBefore": "/media/metall-halle-vorher.webp",
+            "imageAfter": "/media/metall-halle-nachher.webp"
+          },
+          "explosion": {
+            "headline": "Technik verstehen. In Sekunden.",
+            "text": "Gehäuse, Dichtung, Spindel: Die Explosionsdarstellung zeigt Aufbau und Qualität Ihres Produkts, für Vertrieb, Schulung und Ersatzteilkatalog.",
+            "labels": [
+              "Gehäuse",
+              "Dichtung",
+              "Spindel"
+            ]
+          },
+          "ar": {
+            "headline": "Drehen. Zerlegen. Platzieren.",
+            "text": "Ihr Kunde dreht die Maschine im Browser und stellt sie per Smartphone in echter Größe auf den Messestand oder in seine Halle. Ohne App.",
+            "image": "/media/metall-ar-messe.webp"
+          },
+          "websites": {
+            "headline": "Gefunden werden.",
+            "text": "Produktkatalog-Websites mit 3D-Viewer, dazu Videos für LinkedIn und Messe. Damit Einkäufer und Ingenieure Sie finden.",
+            "points": [
+              "3D-Produktkatalog",
+              "LinkedIn- & Messevideos",
+              "Technische SEO für Ihre Produkte"
+            ],
+            "web": {
+              "site": "/media/metall-katalog.webp",
+              "social": "/media/metall-social.webp",
+              "search": "Ventilhersteller",
+              "domain": "armaturen-mustermann.de"
+            }
+          },
+          "extra": {
+            "headline": "Funktion zeigen. Messe gewinnen.",
+            "text": "Schnittansichten und Durchfluss-Animationen erklären, was Text nicht schafft. Dazu Kamerafahrten durch Fertigung, Messestand und Werk.",
+            "cards": [
+              {
+                "title": "Schnitt & Funktionsanimation",
+                "image": "/media/metall-schnitt.webp"
+              },
+              {
+                "title": "Messestand-Rundgang",
+                "image": "/media/metall-messestand.webp",
+                "path": true
+              },
+              {
+                "title": "Kamerafahrt durch Ihre Fertigung",
+                "image": "/media/metall-fertigung.webp",
+                "path": true
+              },
+              {
+                "title": "Montageanimation Getriebe",
+                "image": "/media/metall-montage.webp"
+              },
+              {
+                "title": "Roboterzelle in Aktion",
+                "image": "/media/metall-roboter.webp",
+                "path": true
+              },
+              {
+                "title": "Werksgelände als Drohnenflug",
+                "image": "/media/metall-drohne.webp",
+                "path": true
+              },
+              {
+                "title": "Bauteil als Produktfilm",
+                "image": "/media/metall-produktfilm.webp"
+              }
+            ]
+          },
+          "konzept": {
+            "headline": "Prototyp vor dem Bau.",
+            "text": "Aus Skizze, Lastenheft oder Vorserien-CAD wird ein überzeugendes Bild für Kunden, Messe und Investoren.",
+            "image": "/media/metall-skizze.webp"
+          }
+        },
+        "cta": {
+          "headline": "Ihr Bauteil. Fotorealistisch. In 48 Stunden.",
+          "chips": [
+            "NDA auf Wunsch",
+            "Festpreis",
+            "Antwort in 24 h"
+          ]
+        },
+        "pageTheme": {
+          "bg": "#1C1D1F",
+          "ink": "#EEEBE6",
+          "accent": "#FF6A1A",
+          "accentInk": "#141517"
+        },
+        "hero": {
+          "kicker": "Für Metallbau, Maschinen- & Anlagenbau",
+          "headline": "Ihre Maschine überzeugt, bevor sie gebaut ist.",
+          "lead": "Aus Ihren STEP-, SolidWorks- oder Inventor-Daten werden fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und Funktionsanimationen. Ihr Vertrieb zeigt jede Variante vor der Serie und Ihr Kunde versteht die Technik in Sekunden.",
+          "highlight": "versteht die Technik in Sekunden",
+          "statement": "Wir machen Ihre Technik verständlich, bevor das erste Teil gefertigt ist.",
+          "proof": [
+            "Aus STEP, SolidWorks & Inventor",
+            "NDA auf Wunsch",
+            "Festpreis pro Projekt"
+          ],
+          "image": "/media/metall-hero.webp",
+          "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl"
+        },
+        "ui": {
+          "subject": "Absperrschieber",
+          "pickerLabel": "Oberfläche wählen",
+          "roomInsert": "Maschine einsetzen",
+          "roomEmpty": "Leere Halle zeigen",
+          "roomBefore": "Foto der Kundenhalle",
+          "roomAfter": "Kundenhalle mit eingesetzter CNC-Maschine",
+          "roomPill": "Hallenfoto + Rendering",
+          "arAlt": "CNC-Maschine per AR auf dem Messestand",
+          "arOpen": "In der Halle ansehen",
+          "arModalTitle": "Ihre Maschine. In echter Größe.",
+          "arModalText": "Mit dem Smartphone scannen: Das Modell öffnet sich in Ihrer Ausführung und lässt sich ohne App in Halle oder Messestand stellen.",
+          "browserHero": "Armaturen für die Industrie.",
+          "serpTitle": "Hersteller mit 3D-Produktkatalog",
+          "placeholder": "z. B. Absperrschieber DN 100, Katalogbilder und Explosionsdarstellung",
+          "variantsChip": "Ohne Musterteil",
+          "konzeptChips": [
+            "Skizze",
+            "Lastenheft",
+            "Vorserien-CAD"
+          ]
+        },
+        "faq": [
+          {
+            "q": "Welche CAD-Formate können Sie verarbeiten?",
+            "a": "Am liebsten neutrale Formate wie STEP oder IGES. Native Daten aus SolidWorks, Inventor, Creo oder Siemens NX gehen ebenfalls. Für Baugruppen reicht ein vereinfachter Export, Konstruktionsdetails im Inneren können Sie vorher entfernen."
+          },
+          {
+            "q": "Sind meine Konstruktionsdaten sicher?",
+            "a": "Ja. Auf Wunsch unterschreiben wir vor dem Datenaustausch eine Geheimhaltungsvereinbarung (NDA). Ihre Daten werden nur für Ihr Projekt genutzt und nicht weitergegeben."
+          },
+          {
+            "q": "Was kostet eine 3D-Visualisierung für Maschinenbau?",
+            "a": "Sie bekommen einen Festpreis pro Projekt, sobald wir Ihre Daten gesehen haben. Der Preis hängt von der Komplexität der Baugruppe, der Anzahl der Ansichten und davon ab, ob eine Animation, ein Explosionsfilm oder ein AR-Modell dazukommt."
+          },
+          {
+            "q": "Wie schnell bekomme ich erste Bilder?",
+            "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Erste Produktbilder sind bei vorhandenen CAD-Daten meist nach 48 Stunden fertig. Der genaue Zeitplan steht im Angebot."
+          },
+          {
+            "q": "Können Sie Funktion und Durchfluss animieren?",
+            "a": "Ja. Schnittansichten zeigen das Innenleben, animierte Strömungslinien oder bewegte Bauteile erklären die Funktion. Ideal für Messe, Vertrieb, Schulung und Bedienungsanleitung."
+          },
+          {
+            "q": "Brauche ich ein Musterteil für Katalogbilder?",
+            "a": "Nein. Alle Oberflächen wie Edelstahl, Pulverbeschichtung in jeder RAL-Farbe, Eloxal oder Verzinkung entstehen direkt aus den CAD-Daten. So haben Sie Bilder, bevor die Serie anläuft."
+          },
+          {
+            "q": "Funktioniert Augmented Reality auch für große Maschinen?",
+            "a": "Ja. Das Modell lässt sich in echter Größe in die Halle oder auf den Messestand stellen, direkt aus dem Browser auf aktuellen iPhones und Android-Geräten, ohne App."
+          },
+          {
+            "q": "Arbeiten Sie deutschlandweit?",
+            "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Metallbau- und Maschinenbau-Unternehmen in ganz Deutschland, Österreich und der Schweiz."
+          }
+        ]
       },
-      "cta": { "headline": "Ihr Bauteil. Fotorealistisch. In 48 Stunden.", "chips": ["NDA auf Wunsch", "Festpreis", "Antwort in 24 h"] }
-    },
     {
       "slug": "medizin",
       "name": "Medizin & Dental",
