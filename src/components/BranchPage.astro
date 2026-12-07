@@ -895,7 +895,7 @@ const jsonld = [
   .ar__body--villa .villa { align-self: center; gap: 26px; }
   .ar__body--villa .walkin__group { justify-items: start; }
   .ar__body--villa .villa__demo { text-align: left; }
-  .ar__side:has(> .ar__phone-card--solo) { grid-template-rows: auto; align-content: start; }
+  .ar__side:has(> .ar__phone-card--solo) { grid-template-rows: auto; align-content: start; align-self: start; position: sticky; top: 100px; }
   .ar__phone-card--solo { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 18px 18px 16px; }
   .ar__phone-card--solo .phone { width: min(200px, 72%); }
   .ar__open-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--accent-ink); color: var(--accent); font: 600 14px/1 var(--sans); cursor: pointer; transition: transform .3s var(--ease), opacity .3s; }
@@ -1140,6 +1140,7 @@ const jsonld = [
     .bento__card--big { grid-column: 1 / -1; grid-row: auto; }
     .ar { grid-template-columns: 1fr; }
     .ar__body--villa { grid-template-columns: 1fr; }
+    .ar__side:has(> .ar__phone-card--solo) { position: static; }
     .ar__body--villa .viewer { order: -1; }
     .ar__side { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   }
