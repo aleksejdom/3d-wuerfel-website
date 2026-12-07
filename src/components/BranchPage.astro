@@ -390,6 +390,20 @@ const jsonld = [
           <h2 class="h2" data-split>{sec.ar.headline}</h2>
           <div class="ar__meta"><span class="kicker">Im Browser</span><span class="kicker">Ohne App</span></div>
           <div class="ar__body ar__body--split">
+            {arKind === 'schaedel' && (
+              <div class="walkin villa">
+                <ol class="walkin__steps">
+                  <li><b>1</b>QR-Code scannen und den Schädel in Originalgröße auf den Beratungstisch stellen</li>
+                  <li><b>2</b>Von allen Seiten betrachten und näher herangehen</li>
+                  <li><b>3</b>„Schädeldecke öffnen“ antippen: Die Kalotte klappt nach hinten und gibt das Gehirn frei</li>
+                </ol>
+                <div class="walkin__group">
+                  <span class="kicker">Schädel mit Gehirn · Originalgröße</span>
+                  <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Schädeldecke schließen" data-off="Schädeldecke öffnen" aria-pressed="false">Schädeldecke öffnen</button>
+                  <button type="button" class="villa__demo" data-villa-demo>Ganze Animation abspielen</button>
+                </div>
+              </div>
+            )}
             {arKind === 'ohr' && (
               <div class="walkin villa">
                 <ol class="walkin__steps">
@@ -418,7 +432,7 @@ const jsonld = [
                 </div>
               </div>
             )}
-            {arKind !== 'villa' && arKind !== 'ohr' && (
+            {!['villa', 'ohr', 'schaedel'].includes(arKind) && (
               <div class="ar__controls">
             {arKind === 'walkin' ? (
               <div class="walkin">
@@ -1391,7 +1405,7 @@ const jsonld = [
     if (r) { r.value = btn.dataset.glass!; r.dispatchEvent(new Event('input')); }
   }));
   {
-    const villa = document.querySelector<HTMLElement>('#ar-viewer:is([data-kind="villa"], [data-kind="ohr"])');
+    const villa = document.querySelector<HTMLElement>('#ar-viewer:is([data-kind="villa"], [data-kind="ohr"], [data-kind="schaedel"])');
     const toggle = document.querySelector<HTMLButtonElement>('[data-villa-toggle]');
     if (villa && toggle) {
       const show = (open: boolean) => { toggle.setAttribute('aria-pressed', String(open)); toggle.textContent = open ? toggle.dataset.on! : toggle.dataset.off!; };

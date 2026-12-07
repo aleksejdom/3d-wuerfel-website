@@ -4,6 +4,7 @@
  * opens the same configuration on the phone.
  */
 import { VILLA_SRC } from './three/villa-viewer';
+import { SKULL_SRC } from './three/skull-viewer';
 
 type ModelViewer = HTMLElement & {
   canActivateAR: boolean; activateAR(): void; play(): void; pause(): void; currentTime: number; paused: boolean;
@@ -15,13 +16,15 @@ type ModelViewer = HTMLElement & {
  *  - villa: clip "Vorfuehrung", house opens 2 → 7 s, closes 13 → 18 s
  *  - ohr:   clip "Schnitt", section opens 1 → 3.6 s, closes 6.5 → 9.1 s
  */
-const ANIMATED = {
-  villa: { clip: 'Vorfuehrung', open: [2, 7], close: [13, 18], on: 'Haus schließen', off: 'Erdgeschoss ansehen',
+const ANIMATED: Record<string, { clip: string; open: readonly number[]; close: readonly number[]; on: string; off: string; src?: string; config: string; alt: string; orbit: string; color: readonly string[] }> = {
+  schaedel: { clip: 'Schaedel', open: [1, 3.6], close: [6.5, 9.1], on: 'Schädeldecke schließen', off: 'Schädeldecke öffnen', src: SKULL_SRC,
+    config: 'Schädel mit Gehirn · Originalgröße', alt: 'Schädel mit aufklappbarer Schädeldecke und Gehirn in 3D', orbit: '-40deg 70deg auto', color: ['#0F1B17', '#A8E6D1'] },
+  villa: { src: VILLA_SRC, clip: 'Vorfuehrung', open: [2, 7], close: [13, 18], on: 'Haus schließen', off: 'Erdgeschoss ansehen',
     config: 'Stadtvilla · Maßstab ca. 1:30', alt: 'Architektenmodell einer Stadtvilla in 3D', orbit: '30deg 62deg auto', color: ['#1D1C1A', '#F2F0EC'] },
   ohr: { clip: 'Schnitt', open: [1, 3.6], close: [6.5, 9.1], on: 'Schnitt schließen', off: 'Schnitt öffnen',
     config: 'Ohrmodell · etwa 6-fach vergrößert', alt: 'Vergrößertes Ohrmodell mit Schnitt in 3D', orbit: '35deg 70deg auto', color: ['#0F1B17', '#A8E6D1'] },
 } as const;
-type Animated = keyof typeof ANIMATED;
+type Animated = string;
 
 function animButton(mv: ModelViewer, kind: Animated) {
   const a = ANIMATED[kind];
@@ -68,7 +71,6 @@ export function initAR() {
     setTimeout(() => reject(new Error('timeout')), 8000);
   });
 
-  const villa = view.dataset.kind === 'villa';
   const anim = (view.dataset.kind ?? '') in ANIMATED ? ANIMATED[view.dataset.kind as Animated] : null;
 
   async function open() {
@@ -78,8 +80,8 @@ export function initAR() {
     startBtn.hidden = true; qrBox.hidden = true;
     modal!.showModal();
     try {
-      let src = VILLA_SRC;
-      if (villa) await import('@google/model-viewer');
+      let src = anim?.src ?? '';
+      if (anim?.src) await import('@google/model-viewer');
       else {
         const [buf] = await Promise.all([exportGlb(), import('@google/model-viewer')]);
         if (url) URL.revokeObjectURL(url);

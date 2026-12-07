@@ -342,9 +342,9 @@
             "text": "Die Ohrmuschel im seitlichen Kopfausschnitt. Ein Tipp öffnet den Schnitt: Gehörgang, Trommelfell und Gehörknöchelchen rücken kurz auseinander, ein zweiter Tipp setzt alles wieder zusammen. So zeigt die Ärztin Eltern und Kindern im Gespräch genau die Stelle am Modell."
           },
           "ar": {
-            "kind": "ohr",
-            "headline": "Das Ohr auf dem Beratungstisch.",
-            "text": "QR-Code scannen und das vergrößerte Ohrmodell auf den Tisch stellen: von der Seite betrachten, näher herangehen und mit „Schnitt öffnen“ ins Innere schauen. Trommelfell und die Strukturen dahinter öffnen sich direkt im Raum. Ohne App.",
+            "kind": "schaedel",
+            "headline": "Der Schädel auf dem Beratungstisch.",
+            "text": "QR-Code scannen und den Schädel in Originalgröße auf den Tisch stellen: von allen Seiten betrachten, näher herangehen und mit „Schädeldecke öffnen“ das Gehirn freilegen. Großhirn, Kleinhirn und Hirnstamm liegen genau dort, wo sie hingehören. Ohne App.",
             "image": "/media/medizin-ar-praxis.webp"
           },
           "websites": {
@@ -445,8 +445,8 @@
           "roomPill": "Praxisfoto + Rendering",
           "arAlt": "Behandlungseinheit per AR in der Praxis",
           "arOpen": "Auf den Tisch stellen",
-          "arModalTitle": "Das Ohr. Auf dem Beratungstisch.",
-          "arModalText": "Mit dem Smartphone scannen: Das vergrößerte Ohrmodell lässt sich ohne App auf den Tisch stellen und mit „Schnitt öffnen“ von innen zeigen.",
+          "arModalTitle": "Der Schädel. Auf dem Beratungstisch.",
+          "arModalText": "Mit dem Smartphone scannen: Der Schädel lässt sich ohne App in Originalgröße auf den Tisch stellen, mit „Schädeldecke öffnen“ wird das Gehirn sichtbar.",
           "browserHero": "Medizintechnik, die überzeugt.",
           "serpTitle": "Hersteller mit 3D-Produktwelt",
           "placeholder": "z. B. Handgerät, Explosionsdarstellung und Produktbilder für die Messe",
