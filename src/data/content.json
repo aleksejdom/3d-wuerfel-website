@@ -124,18 +124,15 @@
             "imageAfter": "/media/metall-halle-nachher.webp"
           },
           "explosion": {
-            "headline": "Technik verstehen. In Sekunden.",
-            "text": "Gehäuse, Dichtung, Spindel: Die Explosionsdarstellung zeigt Aufbau und Qualität Ihres Produkts, für Vertrieb, Schulung und Ersatzteilkatalog.",
-            "labels": [
-              "Gehäuse",
-              "Dichtung",
-              "Spindel"
-            ]
+            "kind": "greifer",
+            "headline": "Ein Greifer. Zerlegt und wieder am Werk.",
+            "text": "Erst greift er zu, dann fährt das Gehäuse auseinander: Kolben, Führung und Greifbacken werden sichtbar, und ein Tipp zeigt, wie der Kolbenhub beide Backen bewegt. Danach setzt sich der Greifer wieder zusammen und nimmt das Werkstück erneut auf."
           },
           "ar": {
-            "headline": "Drehen. Zerlegen. Platzieren.",
-            "text": "Ihr Kunde dreht die Maschine im Browser und stellt sie per Smartphone in echter Größe auf den Messestand oder in seine Halle. Ohne App.",
-            "image": "/media/metall-ar-messe.webp"
+            "headline": "Das Exponat. Auf jedem Messestand.",
+            "text": "Derselbe Greifer, fünffach vergrößert auf dem Messetisch: Besucher gehen mit dem Handy um das Modell, öffnen das Gehäuse und schauen von der Seite in die Baugruppe. Ein Modell für Explosion, Funktionsanimation und AR-Exponat. Ohne App.",
+            "image": "/media/metall-ar-messe.webp",
+            "kind": "greifer"
           },
           "websites": {
             "headline": "Gefunden werden.",
@@ -233,9 +230,9 @@
           "roomAfter": "Kundenhalle mit eingesetzter CNC-Maschine",
           "roomPill": "Hallenfoto + Rendering",
           "arAlt": "CNC-Maschine per AR auf dem Messestand",
-          "arOpen": "In der Halle ansehen",
-          "arModalTitle": "Ihre Maschine. In echter Größe.",
-          "arModalText": "Mit dem Smartphone scannen: Das Modell öffnet sich in Ihrer Ausführung und lässt sich ohne App in Halle oder Messestand stellen.",
+          "arOpen": "Auf den Messestand stellen",
+          "arModalTitle": "Ihr Exponat. Auf jedem Messestand.",
+          "arModalText": "Mit dem Smartphone scannen: Der Greifer steht ohne App auf dem Messetisch, mit „Innenleben zeigen“ öffnet sich die Baugruppe.",
           "browserHero": "Armaturen für die Industrie.",
           "serpTitle": "Hersteller mit 3D-Produktkatalog",
           "placeholder": "z. B. Absperrschieber DN 100, Katalogbilder und Explosionsdarstellung",

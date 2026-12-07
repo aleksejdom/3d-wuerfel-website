@@ -9,6 +9,7 @@ import { OPTION_MATERIALS, SWATCH } from '../scripts/three/materials';
 import { TILE_LOOKS } from '../scripts/three/tiles';
 import { DRAIN_PARTS, DRAIN_MODELS } from '../scripts/three/drain-scene';
 import { EAR_PARTS } from '../scripts/three/ear-model';
+import { GRIP_PARTS } from '../scripts/three/gripper-model';
 
 interface Props { content: Content; branch: Branch; target?: string }
 const { content, branch, target } = Astro.props;
@@ -285,7 +286,41 @@ const jsonld = [
     </section>
 
     <!-- 04 Explosion -->
-    {sec.explosion.kind === 'ohr' ? (
+    {sec.explosion.kind === 'greifer' ? (
+    <section class="sec wrap" id={services[3].slug} data-service={3}>
+      <header class="sec__head">
+        <p class="kicker">{num(3)} — {kicker.explosion}</p>
+        <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        <p class="lead">{sec.explosion.text}</p>
+      </header>
+      <div class="drain ear grip" data-grip>
+        <div class="drain__stage card ear__stage grip__stage" data-grip-stage>
+          <ol class="drain__steps" aria-label="Ablauf">
+            <li data-grip-step="1"><b>1</b> Greifen</li>
+            <li data-grip-step="2"><b>2</b> Innenleben</li>
+            <li data-grip-step="3"><b>3</b> Öffnen / Schließen</li>
+            <li data-grip-step="4"><b>4</b> Zusammenbau</li>
+          </ol>
+          {Object.entries(GRIP_PARTS).map(([k, p]) => (
+            <button type="button" class="drain__label pill glass" data-grip-part={k} aria-pressed="false"><i></i>{p.label}</button>
+          ))}
+        </div>
+        <aside class="drain__panel card card--white">
+          <div class="drain__info" aria-live="polite">
+            <h3 data-grip-title>Pneumatischer Parallelgreifer</h3>
+            <p data-grip-text>Der Greifer nimmt sein Werkstück auf. Tippen Sie auf „Innenleben zeigen“: Das Gehäuse fährt auseinander und gibt Kolben, Führung und Greifbacken frei.</p>
+          </div>
+          <ul class="ear__legend">
+            {Object.entries(GRIP_PARTS).map(([k, p]) => <li><button type="button" data-grip-part={k} aria-pressed="false">{p.label}</button></li>)}
+          </ul>
+          <div class="drain__actions">
+            <button type="button" class="btn btn--solid btn--noarrow" data-grip-toggle disabled>Innenleben zeigen</button>
+            <button type="button" class="btn btn--noarrow" data-grip-move disabled>Öffnen / Schließen</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    ) : sec.explosion.kind === 'ohr' ? (
     <section class="sec wrap" id={services[3].slug} data-service={3}>
       <header class="sec__head">
         <p class="kicker">{num(3)} — {kicker.explosion}</p>
@@ -390,6 +425,20 @@ const jsonld = [
           <h2 class="h2" data-split>{sec.ar.headline}</h2>
           <div class="ar__meta"><span class="kicker">Im Browser</span><span class="kicker">Ohne App</span></div>
           <div class="ar__body ar__body--split">
+            {arKind === 'greifer' && (
+              <div class="walkin villa">
+                <ol class="walkin__steps">
+                  <li><b>1</b>Den Greifer fünffach vergrößert auf den Messetisch stellen</li>
+                  <li><b>2</b>„Innenleben zeigen“ antippen: Werkstück ablegen, Gehäuse fährt auseinander</li>
+                  <li><b>3</b>Mit dem Handy um das Modell gehen und von der Seite in die geöffnete Baugruppe schauen</li>
+                </ol>
+                <div class="walkin__group">
+                  <span class="kicker">Parallelgreifer · Messe-Exponat</span>
+                  <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Zusammenbauen" data-off="Innenleben zeigen" aria-pressed="false">Innenleben zeigen</button>
+                  <button type="button" class="villa__demo" data-villa-demo>Ganze Animation abspielen</button>
+                </div>
+              </div>
+            )}
             {arKind === 'schaedel' && (
               <div class="walkin villa">
                 <ol class="walkin__steps">
@@ -432,7 +481,7 @@ const jsonld = [
                 </div>
               </div>
             )}
-            {!['villa', 'ohr', 'schaedel'].includes(arKind) && (
+            {!['villa', 'ohr', 'schaedel', 'greifer'].includes(arKind) && (
               <div class="ar__controls">
             {arKind === 'walkin' ? (
               <div class="walkin">
@@ -883,6 +932,9 @@ const jsonld = [
   @media (max-width: 900px) { .drain { grid-template-columns: 1fr; } .drain__steps li { font-size: 11px; } }
   .ear__stage { aspect-ratio: 16 / 11; }
   .ear:global(.is-open) .ear__stage .drain__label { opacity: 1; pointer-events: auto; }
+  .grip__stage { background: radial-gradient(120% 90% at 60% 30%, #34363b 0%, #1d1e21 70%); }
+  .grip .ear__legend button::before { background: #ff6a1a; }
+  .ar__body--split .villa__toggle { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
   .ear__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .ear__legend button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px/1.2 var(--sans); cursor: pointer; text-align: left; transition: border-color .25s, background .25s; }
   .ear__legend button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #2b8f72; }
@@ -1298,6 +1350,15 @@ const jsonld = [
   );
 
   initViewers();
+  const gripRoot = document.querySelector<HTMLElement>('[data-grip]');
+  if (gripRoot) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('../scripts/three/grip-scene').then((m) => m.initGrip(gripRoot));
+    }, { rootMargin: '500px' });
+    io.observe(gripRoot);
+  }
   const earRoot = document.querySelector<HTMLElement>('[data-ear]');
   if (earRoot) {
     const io = new IntersectionObserver(([e]) => {
@@ -1405,7 +1466,7 @@ const jsonld = [
     if (r) { r.value = btn.dataset.glass!; r.dispatchEvent(new Event('input')); }
   }));
   {
-    const villa = document.querySelector<HTMLElement>('#ar-viewer:is([data-kind="villa"], [data-kind="ohr"], [data-kind="schaedel"])');
+    const villa = document.querySelector<HTMLElement>('#ar-viewer:is([data-kind="villa"], [data-kind="ohr"], [data-kind="schaedel"], [data-kind="greifer"])');
     const toggle = document.querySelector<HTMLButtonElement>('[data-villa-toggle]');
     if (villa && toggle) {
       const show = (open: boolean) => { toggle.setAttribute('aria-pressed', String(open)); toggle.textContent = open ? toggle.dataset.on! : toggle.dataset.off!; };

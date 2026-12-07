@@ -17,6 +17,8 @@ type ModelViewer = HTMLElement & {
  *  - ohr:   clip "Schnitt", section opens 1 → 3.6 s, closes 6.5 → 9.1 s
  */
 const ANIMATED: Record<string, { clip: string; open: readonly number[]; close: readonly number[]; on: string; off: string; src?: string; config: string; alt: string; orbit: string; color: readonly string[] }> = {
+  greifer: { clip: 'Greifer', open: [1, 4.6], close: [9, 12.6], on: 'Zusammenbauen', off: 'Innenleben zeigen',
+    config: 'Parallelgreifer · 5-fach vergrößert auf dem Messetisch', alt: 'Pneumatischer Parallelgreifer als AR-Exponat auf einem Messetisch', orbit: '35deg 70deg auto', color: ['#2A2B2E', '#FF6A1A'] },
   schaedel: { clip: 'Schaedel', open: [1, 3.6], close: [6.5, 9.1], on: 'Schädeldecke schließen', off: 'Schädeldecke öffnen', src: SKULL_SRC,
     config: 'Schädel mit Gehirn · Originalgröße', alt: 'Schädel mit aufklappbarer Schädeldecke und Gehirn in 3D', orbit: '-40deg 70deg auto', color: ['#0F1B17', '#A8E6D1'] },
   villa: { src: VILLA_SRC, clip: 'Vorfuehrung', open: [2, 7], close: [13, 18], on: 'Haus schließen', off: 'Erdgeschoss ansehen',

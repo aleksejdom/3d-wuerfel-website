@@ -8,6 +8,7 @@ import { buildDemoModel, type DemoModel } from './demo-model';
 import { initVilla } from './villa-viewer';
 import { initEarViewer } from './ear-viewer';
 import { initSkull } from './skull-viewer';
+import { initGripViewer } from './grip-viewer';
 import { makeCubeMaterial } from './cube-materials';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -76,6 +77,7 @@ export function initViewer(el: HTMLElement) {
   const material = el.dataset.material || 'eiche';
   const { renderer, scene, camera } = baseScene(el);
   if (kind === 'villa') return runLoop(el, initVilla(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'greifer') return runLoop(el, initGripViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'schaedel') return runLoop(el, initSkull(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'ohr') return runLoop(el, initEarViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
   const model = buildDemoModel(kind, material);
