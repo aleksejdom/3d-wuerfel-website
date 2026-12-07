@@ -738,7 +738,7 @@ const jsonld = [
           {trust && (
             <aside class="proof" aria-label="Warum DMW Agency">
               <figure class="proof__person">
-                <img class="proof__avatar" src="/img/aleksej.webp?v=2" alt={trust.person.name} width="88" height="88" loading="lazy" />
+                <img class="proof__avatar" src={trust.person.photo ?? "/img/aleksej.webp?v=2"} alt={trust.person.name} width="88" height="88" loading="lazy" />
                 <blockquote>„{trust.person.quote}“</blockquote>
                 <figcaption><strong>{trust.person.name}</strong><span>{trust.person.role}</span></figcaption>
               </figure>

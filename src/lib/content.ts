@@ -60,7 +60,7 @@ export interface Content {
   site: {
     name: string; claim: string; sub: string; email: string;
     trust?: {
-      person: { name: string; initials: string; role: string; quote: string };
+      person: { name: string; initials: string; role: string; quote: string; photo?: string };
       facts?: { value: string; label: string }[];
       steps: { title: string; text: string }[];
       pilot?: { title: string; text: string; free: number; total: number };
@@ -94,16 +94,35 @@ export async function getContent(): Promise<Content> {
   }
 }
 
+/**
+ * WordPress overrides the bundled content field by field: empty strings, empty lists and missing keys
+ * keep the site's default, so a half-filled CMS entry never removes images, models or sections.
+ */
+function deepMerge<T>(base: T, over: unknown): T {
+  if (over === undefined || over === null || over === '') return base;
+  if (Array.isArray(over)) return (over.length ? over : base) as T;
+  if (typeof over === 'object' && base && typeof base === 'object' && !Array.isArray(base)) {
+    const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(over as Record<string, unknown>)) out[k] = deepMerge(out[k], v);
+    return out as T;
+  }
+  return over as T;
+}
+
 function merge(base: Content, wp: Partial<Content>): Content {
-  const branches = wp.branches?.length ? wp.branches : base.branches;
+  const fromWp = wp.branches?.length ? wp.branches : [];
+  const slugs = [...new Set([...fromWp.map((b) => b.slug), ...base.branches.map((b) => b.slug)])];
+  const branches = (fromWp.length ? fromWp.map((b) => b.slug) : slugs).map((slug) => {
+    const fb = base.branches.find((x) => x.slug === slug);
+    const wb = fromWp.find((x) => x.slug === slug);
+    return fb ? deepMerge(fb, wb) : (wb as Branch);
+  });
+  const site = deepMerge(base.site, wp.site);
   return {
     // the contact address is fixed by the site (WordPress may still hold an older one)
-    site: { ...base.site, ...(wp.site ?? {}), email: base.site.email },
-    services: wp.services?.length ? wp.services : base.services,
-    branches: branches.map((b) => {
-      const fb = base.branches.find((x) => x.slug === b.slug);
-      return fb ? { ...fb, ...b, theme: { ...fb.theme, ...(b.theme ?? {}) }, sections: { ...fb.sections, ...(b.sections ?? {}) } } : b;
-    }),
+    site: { ...site, email: base.site.email },
+    services: base.services.map((s, i) => deepMerge(s, wp.services?.find((w) => w.key === s.key) ?? wp.services?.[i])),
+    branches,
   };
 }
 
