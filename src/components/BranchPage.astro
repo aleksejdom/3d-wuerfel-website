@@ -354,7 +354,7 @@ const jsonld = [
         <div class="ar__stage card card--white">
           <h2 class="h2" data-split>{sec.ar.headline}</h2>
           <div class="ar__meta"><span class="kicker">Im Browser</span><span class="kicker">Ohne App</span></div>
-          <div class={arKind === 'villa' ? 'ar__body ar__body--villa' : 'ar__body'}>
+          <div class="ar__body ar__body--split">
             {arKind === 'villa' && (
               <div class="walkin villa">
                 <ol class="walkin__steps">
@@ -369,17 +369,8 @@ const jsonld = [
                 </div>
               </div>
             )}
-          <div class="viewer viewer--soft" data-viewer data-mode="orbit" data-kind={arKind} data-material={arKind === 'walkin' ? 'travertin' : opts[0]} id="ar-viewer">
-            <span class="badge360 glass" aria-hidden="true">
-              <Rotate3d size={30} stroke-width={1.6} />
-              360°
-            </span>
-          </div>
-          </div>
-        </div>
-        <div class="ar__side">
-          {arKind !== 'villa' && (
-          <div class="card card--white ar__config">
+            {arKind !== 'villa' && (
+              <div class="ar__controls">
             {arKind === 'walkin' ? (
               <div class="walkin">
                 <ol class="walkin__steps">
@@ -405,10 +396,13 @@ const jsonld = [
                 </div>
               </div>
             ) : (
+            <div class="walkin__group">
+            <span class="kicker">Oberfläche</span>
             <div class="ar__swatches" role="group" aria-label="Oberfläche wählen">
               {opts.map((o, i) => (
                 <button type="button" class="sq" data-ar-mat={o} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={sec.konfigurator.options?.[i] ?? o} style={`background:${optSwatch[o] ?? '#ddd'}`}></button>
               ))}
+            </div>
             </div>
             )}
             {arKind === 'table' && (
@@ -417,15 +411,23 @@ const jsonld = [
                 <input type="range" min="160" max="260" step="10" value="200" data-len />
               </label>
             )}
+              </div>
+            )}
+          <div class="viewer viewer--soft" data-viewer data-mode="orbit" data-kind={arKind} data-material={arKind === 'walkin' ? 'travertin' : opts[0]} id="ar-viewer">
+            <span class="badge360 glass" aria-hidden="true">
+              <Rotate3d size={30} stroke-width={1.6} />
+              360°
+            </span>
           </div>
-          )}
-          <div class={arKind === 'villa' ? 'card ar__phone-card ar__phone-card--solo' : 'card ar__phone-card'}>
+          </div>
+        </div>
+        <div class="ar__side">
+          <div class="card ar__phone-card ar__phone-card--solo">
             <div class="phone">
               <span class="phone__notch"></span>
               {sec.ar.image ? <img src={sec.ar.image} alt={ui.arAlt} loading="lazy" /> : <span class="phone__fill"></span>}
-              {arKind !== 'villa' && <button type="button" class="phone__btn glass" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>}
             </div>
-            {arKind === 'villa' && <button type="button" class="ar__open-btn" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>}
+            <button type="button" class="ar__open-btn" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>
           </div>
         </div>
       </div>
@@ -891,16 +893,16 @@ const jsonld = [
   .viewer--soft { border-radius: 26px; background: var(--bg); aspect-ratio: 16 / 9; }
   .badge360 { position: absolute; right: 18px; top: 18px; display: grid; justify-items: center; gap: 4px; padding: 12px 14px; border-radius: 18px; font: 600 15px/1 var(--head); color: var(--accent); pointer-events: none; }
   .ar__side { display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 1.4vw, 22px); }
-  .ar__body--villa { display: grid; grid-template-columns: minmax(230px, 0.62fr) minmax(0, 2fr); gap: clamp(18px, 2.4vw, 36px); align-items: center; }
-  .ar__body--villa .villa { align-self: center; gap: 26px; }
-  .ar__body--villa .walkin__group { justify-items: start; }
-  .ar__body--villa .villa__demo { text-align: left; }
+  .ar__body--split { display: grid; grid-template-columns: minmax(230px, 0.62fr) minmax(0, 2fr); gap: clamp(18px, 2.4vw, 36px); align-items: center; }
+  .ar__body--split > .walkin, .ar__controls { align-self: center; display: grid; gap: 26px; }
+  .ar__controls .walkin { gap: 26px; }
+  .ar__body--split .villa__demo { text-align: left; }
   .ar__side:has(> .ar__phone-card--solo) { grid-template-rows: auto; align-content: start; align-self: start; position: sticky; top: 100px; }
   .ar__phone-card--solo { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 18px 18px 16px; }
   .ar__phone-card--solo .phone { width: min(200px, 72%); }
   .ar__open-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--accent-ink); color: var(--accent); font: 600 14px/1 var(--sans); cursor: pointer; transition: transform .3s var(--ease), opacity .3s; }
   .ar__open-btn:hover { transform: translateY(-2px); opacity: .92; }
-  .ar__body--villa .viewer--soft { aspect-ratio: 4 / 3; }
+  .ar__body--split .viewer--soft { aspect-ratio: 4 / 3; }
   .ar__config { padding: 22px; display: flex; flex-direction: column; gap: 22px; border-radius: 28px; }
   .ar__swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .sq { aspect-ratio: 1; border-radius: 14px; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); outline: 3px solid transparent; outline-offset: 2px; transition: outline-color .3s; }
@@ -1139,9 +1141,9 @@ const jsonld = [
     .bento { grid-template-columns: 1fr 1fr; }
     .bento__card--big { grid-column: 1 / -1; grid-row: auto; }
     .ar { grid-template-columns: 1fr; }
-    .ar__body--villa { grid-template-columns: 1fr; }
+    .ar__body--split { grid-template-columns: 1fr; }
     .ar__side:has(> .ar__phone-card--solo) { position: static; }
-    .ar__body--villa .viewer { order: -1; }
+    .ar__body--split .viewer { order: -1; }
     .ar__side { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   }
   @media (max-width: 900px) {
@@ -1516,7 +1518,7 @@ const jsonld = [
 
     // 05 3D & AR: stage, config and phone card rise staggered; swatches pop; the phone floats up
     if (document.querySelector('.ar')) {
-      gsap.from('.ar__stage, .ar__config, .ar__phone-card', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: once('.ar') });
+      gsap.from('.ar__stage, .ar__phone-card', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: once('.ar') });
       gsap.from('.sq', { scale: 0.3, opacity: 0, duration: 0.6, ease: 'back.out(2.5)', stagger: 0.07, delay: 0.5, scrollTrigger: once('.ar') });
       gsap.from('.badge360', { rotate: -120, scale: 0.4, opacity: 0, duration: 1, ease: 'back.out(1.6)', delay: 0.6, scrollTrigger: once('.ar') });
       gsap.fromTo('.ar__phone-card:not(.ar__phone-card--solo) .phone', { yPercent: 18, rotate: 4 }, { yPercent: -4, rotate: 0, ease: 'none', scrollTrigger: { trigger: '.ar__phone-card', start: 'top bottom', end: 'bottom 30%', scrub: true } });
