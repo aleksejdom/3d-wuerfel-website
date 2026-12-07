@@ -1,0 +1,60 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getContent } from '../lib/content';
+const content = await getContent();
+const mail = content.site.email;
+---
+<LegalPage content={content} title="Datenschutz" description="Datenschutzerklärung von DMW Agency – welche Daten beim Besuch und bei einer Anfrage verarbeitet werden." path="/datenschutz">
+  <h2>1. Verantwortlicher</h2>
+  <p>Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist:</p>
+  <address><p>Aleksej Domowets<br />DMW Agency<br />Arnoldstr. 16<br />70378 Stuttgart<br />Deutschland<br />E-Mail: <a href={`mailto:${mail}`}>{mail}</a></p></address>
+
+  <h2>2. Hosting und Bereitstellung der Website</h2>
+  <p>Diese Website wird bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Deutschland, auf Servern in Deutschland betrieben.</p>
+  <p>Beim Aufruf der Website werden technisch notwendige Verbindungsdaten verarbeitet: insbesondere Ihre IP-Adresse, Datum und Uhrzeit des Zugriffs, die aufgerufene Seite, übertragene Datenmenge, HTTP-Statuscode, Browser und Betriebssystem sowie gegebenenfalls die zuvor besuchte Seite. Diese Daten sind nötig, um die Website auszuliefern, ihre Sicherheit und Stabilität zu gewährleisten und Fehler zu beheben.</p>
+  <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt in der sicheren und zuverlässigen Bereitstellung meines Onlineangebots. Server-Protokolle werden gelöscht, sobald sie für diese Zwecke nicht mehr erforderlich sind, es sei denn, ein konkreter Sicherheitsvorfall erfordert eine längere Aufbewahrung zur Aufklärung.</p>
+  <p>Hetzner verarbeitet diese Daten in meinem Auftrag; ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO besteht. Weitere Informationen: <a href="https://www.hetzner.com/de/legal/privacy-policy/" rel="noopener">hetzner.com/de/legal/privacy-policy</a></p>
+
+  <h2>3. Kontaktformular und Kontakt per E-Mail</h2>
+  <p>Wenn Sie mir über das Anfrageformular oder per E-Mail schreiben, verarbeite ich Ihre Angaben, um Ihre Anfrage zu bearbeiten und mit Ihnen zu kommunizieren. Im Formular sind das Name und E-Mail-Adresse (Pflichtfelder) sowie freiwillig Telefonnummer, Betrieb und Ihre Projektbeschreibung, außerdem die Branchenseite, von der die Anfrage kommt.</p>
+  <p>Die Anfrage wird mir verschlüsselt per E-Mail zugestellt; Sie erhalten eine automatische Eingangsbestätigung an die angegebene Adresse. Für den Versand und Empfang von E-Mails nutze ich die STRATO GmbH, Otto-Ostrowski-Straße 7, 10249 Berlin, als Auftragsverarbeiter. Zusätzlich wird die Anfrage in meinem eigenen Redaktionssystem (WordPress) gespeichert, damit sie nicht verloren geht.</p>
+  <p>Zielt Ihre Anfrage auf einen Vertrag oder vorvertragliche Maßnahmen, ist Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO, ansonsten Art. 6 Abs. 1 lit. f DSGVO (mein berechtigtes Interesse, Anfragen zu beantworten). Die Angaben sind freiwillig; ohne Kontaktmöglichkeit kann ich Ihre Anfrage jedoch nicht beantworten.</p>
+  <p>Ihre Daten lösche ich, sobald die Anfrage abschließend bearbeitet ist und keine gesetzlichen Aufbewahrungspflichten (z. B. für Angebote und Rechnungen nach Handels- und Steuerrecht) entgegenstehen.</p>
+  <p>Zum Schutz vor Spam enthält das Formular eine einfache Rechenaufgabe und ein unsichtbares Prüffeld. Dafür werden keine externen Dienste eingebunden.</p>
+
+  <h2>4. Einwilligung und lokale Speicherung im Browser</h2>
+  <p>Diese Website nutzt ein selbst entwickeltes Einwilligungs-Banner. Darüber entscheiden Sie, ob Statistik-Dienste (Abschnitt 5) geladen werden dürfen. Ihre Auswahl wird im lokalen Speicher Ihres Browsers (Local Storage, Schlüssel <code>dmw-consent</code>) mit Zeitpunkt und Version gespeichert und nach 12 Monaten erneut abgefragt. Sie wird nicht an mich übertragen.</p>
+  <p>Außerdem speichert die Website im lokalen Speicher Ihres Browsers die gewählte Darstellung (hell/dunkel, <code>ad3d-theme</code>), die zuletzt gewählte Branche (<code>ad3d-branch</code>), welche Abschnitte einer Branchenseite Sie bereits gesehen haben (<code>ad3d-seen-…</code>) sowie für wenige Sekunden den Seitenübergang (<code>ad3d-pt</code>, Session Storage). Diese Daten bleiben auf Ihrem Gerät und dienen nur der von Ihnen gewünschten Funktion der Website.</p>
+  <p>Rechtsgrundlage für diese Speicherungen ist § 25 Abs. 2 Nr. 2 TDDDG, da sie für die von Ihnen ausdrücklich gewünschte Nutzung unbedingt erforderlich sind, sowie Art. 6 Abs. 1 lit. c DSGVO für den Nachweis Ihrer Einwilligung. Sie können Ihre Auswahl jederzeit über den Link „Cookie-Einstellungen“ unten auf jeder Seite ändern oder widerrufen, oder den lokalen Speicher in Ihrem Browser löschen.</p>
+
+  <h2>5. Google Tag Manager und Google Analytics</h2>
+  <p>Nur wenn Sie im Banner der Statistik zustimmen, lädt diese Website den Google Tag Manager und darüber Google Analytics 4. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Ohne Ihre Zustimmung wird keine Verbindung zu diesen Diensten aufgebaut.</p>
+  <p>Der Google Tag Manager verwaltet die eingebundenen Messwerkzeuge. Google Analytics hilft mir zu verstehen, welche Inhalte aufgerufen werden und wie Besucher die Website nutzen, um sie zu verbessern. Dabei werden insbesondere aufgerufene Seiten, Interaktionen, Zeitpunkt und Dauer des Besuchs, Herkunft des Besuchs (z. B. Suchmaschine), technische Angaben zu Browser und Gerät sowie ungefähre Standortinformationen verarbeitet. Google Analytics setzt dafür Cookies wie <code>_ga</code> und <code>_ga_&lt;Kennung&gt;</code>, die bis zu 2 Jahre gespeichert werden können. IP-Adressen werden von Google Analytics 4 nicht gespeichert.</p>
+  <p>Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG. Sie können sie jederzeit mit Wirkung für die Zukunft über „Cookie-Einstellungen“ widerrufen; dabei werden die Analytics-Cookies gelöscht. Die Nutzung der Website ist auch ohne Einwilligung vollständig möglich.</p>
+  <p>Weitere Informationen: <a href="https://policies.google.com/privacy?hl=de" rel="noopener">policies.google.com/privacy</a> und <a href="https://support.google.com/analytics/answer/6004245?hl=de" rel="noopener">support.google.com/analytics/answer/6004245</a></p>
+
+  <h2>6. Datenübermittlung in die USA</h2>
+  <p>Bei Google können Daten auch an die Google LLC in den USA übermittelt werden. Google LLC ist nach dem EU-US Data Privacy Framework zertifiziert; Übermittlungen stützen sich auf den Angemessenheitsbeschluss der Europäischen Kommission nach Art. 45 DSGVO. Informationen: <a href="https://policies.google.com/privacy/frameworks?hl=de" rel="noopener">policies.google.com/privacy/frameworks</a></p>
+
+  <h2>7. Schriftarten, 3D-Inhalte und Bilder</h2>
+  <p>Alle Schriftarten, 3D-Modelle und Bilder werden von dieser Website selbst ausgeliefert. Es werden keine Schriften von Google Fonts oder anderen Anbietern nachgeladen. Die 3D-Ansichten und die Augmented-Reality-Funktion laufen in Ihrem Browser; dabei werden keine Kamera- oder Bewegungsdaten an mich übertragen.</p>
+
+  <h2>8. Ihre Rechte</h2>
+  <p>Sie haben nach der DSGVO das Recht auf:</p>
+  <ul>
+    <li>Auskunft über Ihre gespeicherten Daten (Art. 15 DSGVO),</li>
+    <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO),</li>
+    <li>Löschung (Art. 17 DSGVO) und Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+    <li>Datenübertragbarkeit (Art. 20 DSGVO),</li>
+    <li>Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).</li>
+  </ul>
+  <p>Schreiben Sie dazu einfach an <a href={`mailto:${mail}`}>{mail}</a>.</p>
+
+  <h3>Widerspruchsrecht</h3>
+  <p>Soweit ich Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeite, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Ich verarbeite die Daten dann nicht mehr, es sei denn, es liegen zwingende schutzwürdige Gründe vor.</p>
+
+  <h3>Beschwerderecht</h3>
+  <p>Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für mich ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg: <a href="https://www.baden-wuerttemberg.datenschutz.de/" rel="noopener">baden-wuerttemberg.datenschutz.de</a></p>
+
+  <p class="legal__meta">Stand: Dezember 2026</p>
+</LegalPage>

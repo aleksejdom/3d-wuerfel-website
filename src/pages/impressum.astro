@@ -1,0 +1,32 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getContent } from '../lib/content';
+const content = await getContent();
+const mail = content.site.email;
+---
+<LegalPage content={content} title="Impressum" description="Impressum von DMW Agency – Aleksej Domowets, Stuttgart." path="/impressum">
+  <h2>Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</h2>
+  <address>
+    <p>Aleksej Domowets<br />DMW Agency<br />Arnoldstr. 16<br />70378 Stuttgart<br />Deutschland</p>
+  </address>
+
+  <h2>Kontakt</h2>
+  <p>E-Mail: <a href={`mailto:${mail}`}>{mail}</a><br />Telefon: <a href="tel:+4915906372543">0159 06372543</a></p>
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>Aleksej Domowets, Anschrift wie oben</p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+  <h2>Haftung für Inhalte</h2>
+  <p>Die Inhalte dieser Website wurden mit großer Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität kann ich jedoch keine Gewähr übernehmen. Als Diensteanbieter bin ich nach den allgemeinen Gesetzen für eigene Inhalte verantwortlich, aber nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen. Sobald mir eine Rechtsverletzung bekannt wird, entferne ich die betreffenden Inhalte umgehend.</p>
+
+  <h2>Haftung für Links</h2>
+  <p>Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Für diese Inhalte ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entferne ich solche Links umgehend.</p>
+
+  <h2>Urheberrecht</h2>
+  <p>Die Inhalte dieser Website, insbesondere Texte, 3D-Modelle, Renderings und Animationen, unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen meiner schriftlichen Zustimmung. Beispielbilder sind teilweise mit KI-gestützten Werkzeugen erstellt und zeigen keine realen Kundenprojekte.</p>
+
+  <p class="legal__meta">Stand: Dezember 2026</p>
+</LegalPage>

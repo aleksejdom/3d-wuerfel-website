@@ -1,6 +1,13 @@
 ---
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/schibsted-grotesk/400.css';
+import '@fontsource/schibsted-grotesk/500.css';
+import '@fontsource/schibsted-grotesk/600.css';
+import '@fontsource-variable/newsreader/opsz.css';
 import '../styles/global.css';
 import type { Branch } from '../lib/content';
+import ConsentBanner from '../components/ConsentBanner.astro';
 
 interface Props { title: string; description?: string; branch?: Branch; canonical?: string; jsonld?: object[]; image?: string }
 const { title, description = '3D-Visualisierung, Konfiguratoren, Animationen und 3D-Websites für Ihre Branche.', branch, canonical, jsonld = [], image } = Astro.props;
@@ -8,6 +15,7 @@ const site = Astro.site ?? new URL('https://digital-3d.de');
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, site).href;
 const ogImage = image ? new URL(image, site).href : undefined;
 const t = branch?.pageTheme ?? branch?.theme;
+const gtmId = (process.env.GTM_ID || '').trim();
 const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink:${t.accentInk}` : undefined;
 ---
 <!doctype html>
@@ -29,10 +37,8 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
     {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="/fonts/GeneralSans-Semibold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {branch?.font === 'serif' && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" />}
     <script is:inline>
       // theme before first paint (no flash): system / light / dark
       try {
@@ -41,6 +47,7 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
       } catch (e) {}
     </script>
     <meta name="color-scheme" content="light dark" />
+    <slot name="head" />
     <script is:inline>
       // keep the page covered until the entering transition takes over (no flash of content)
       try {
@@ -55,6 +62,7 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
   </head>
   <body style={style} data-branch={branch?.slug} class={branch?.font === 'serif' ? 'font-serif' : undefined}>
     <slot />
+    <ConsentBanner gtmId={gtmId} />
     <script>
       import { initPageTransition } from '../scripts/page-transition';
       import { initInkCursor } from '../scripts/ink-cursor';

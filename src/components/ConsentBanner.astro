@@ -1,0 +1,156 @@
+---
+/**
+ * Consent banner for Google Tag Manager / Google Analytics.
+ * Nothing from Google is loaded before the visitor agrees ("basic" consent mode):
+ * the choice is kept in localStorage (`dmw-consent`, 12 months) and can be changed via any [data-consent-open] link.
+ */
+interface Props { gtmId?: string }
+const { gtmId } = Astro.props;
+---
+<div class="consent" data-consent data-gtm={gtmId ?? ''} hidden>
+  <section class="consent__card" tabindex="-1" role="dialog" aria-modal="false" aria-labelledby="consent-title" aria-describedby="consent-text">
+    <p class="consent__title" id="consent-title">Darf ich mitzählen?</p>
+    <p class="consent__text" id="consent-text">
+      Mit Ihrer Zustimmung nutze ich Google Analytics über den Google Tag Manager, um zu sehen, welche Inhalte gelesen werden und wie ich die Seite verbessern kann.
+      Ohne Zustimmung wird nichts davon geladen. Sie können Ihre Wahl jederzeit unten auf jeder Seite ändern.
+      Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.
+    </p>
+    <div class="consent__more" data-consent-more hidden>
+      <label class="consent__row">
+        <span><strong>Notwendig</strong><small>Speichert Ihre Auswahl, Darstellung (hell/dunkel) und die zuletzt gewählte Branche. Immer aktiv.</small></span>
+        <input type="checkbox" checked disabled aria-label="Notwendig, immer aktiv" />
+      </label>
+      <label class="consent__row">
+        <span><strong>Statistik</strong><small>Google Analytics über Google Tag Manager (Google Ireland Ltd.). Setzt Cookies wie _ga, Übermittlung in die USA möglich.</small></span>
+        <input type="checkbox" data-consent-stats />
+      </label>
+    </div>
+    <div class="consent__actions">
+      <button type="button" class="consent__btn" data-consent-all>Alle akzeptieren</button>
+      <button type="button" class="consent__btn" data-consent-none>Nur notwendige</button>
+      <button type="button" class="consent__link" data-consent-toggle aria-expanded="false">Einstellungen</button>
+      <button type="button" class="consent__btn" data-consent-save hidden>Auswahl speichern</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  const KEY = 'dmw-consent';
+  const VERSION = 1;
+  const YEAR = 365 * 24 * 3600 * 1000;
+  type Choice = { v: number; stats: boolean; ts: number };
+
+  const root = document.querySelector<HTMLElement>('[data-consent]')!;
+  const gtmId = root.dataset.gtm ?? '';
+  const more = root.querySelector<HTMLElement>('[data-consent-more]')!;
+  const stats = root.querySelector<HTMLInputElement>('[data-consent-stats]')!;
+  const toggle = root.querySelector<HTMLButtonElement>('[data-consent-toggle]')!;
+  const save = root.querySelector<HTMLButtonElement>('[data-consent-save]')!;
+
+  const w = window as unknown as { dataLayer: unknown[]; gtag: (...a: unknown[]) => void };
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = function () { w.dataLayer.push(arguments); };
+  w.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 });
+
+  const read = (): Choice | null => {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) || 'null') as Choice | null;
+      return c && c.v === VERSION && Date.now() - c.ts < YEAR ? c : null;
+    } catch { return null; }
+  };
+
+  let loaded = false;
+  const loadGtm = () => {
+    if (loaded || !/^GTM-[A-Z0-9]+$/.test(gtmId)) return;
+    loaded = true;
+    w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtm.js?id=${gtmId}`;
+    document.head.appendChild(s);
+  };
+
+  const clearGaCookies = () => {
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^_ga|^_gid|^_gat/.test(n)).forEach((n) => {
+      const host = location.hostname.split('.').slice(-2).join('.');
+      [location.hostname, `.${host}`, ''].forEach((d) => { document.cookie = `${n}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`; });
+    });
+  };
+
+  const apply = (c: Choice) => {
+    w.gtag('consent', 'update', { analytics_storage: c.stats ? 'granted' : 'denied' });
+    if (c.stats) loadGtm();
+  };
+
+  const store = (statsOn: boolean) => {
+    const before = read();
+    const c: Choice = { v: VERSION, stats: statsOn, ts: Date.now() };
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* private mode: choice lasts for this page */ }
+    close();
+    if (before?.stats && !statsOn) { clearGaCookies(); location.reload(); return; }   // revoke: drop GA and its cookies
+    apply(c);
+  };
+
+  const open = (byUser = false) => {
+    const c = read();
+    stats.checked = !!c?.stats;
+    root.hidden = false;
+    requestAnimationFrame(() => root.classList.add('is-on'));
+    if (byUser) root.querySelector<HTMLElement>('.consent__card')!.focus({ preventScroll: true });   // no focus jump on first visit
+  };
+  const close = () => {
+    root.classList.remove('is-on');
+    setTimeout(() => { root.hidden = true; }, 300);
+  };
+
+  root.querySelector('[data-consent-all]')!.addEventListener('click', () => store(true));
+  root.querySelector('[data-consent-none]')!.addEventListener('click', () => store(false));
+  save.addEventListener('click', () => store(stats.checked));
+  toggle.addEventListener('click', () => {
+    const v = more.hidden;
+    more.hidden = !v; save.hidden = !v;
+    toggle.setAttribute('aria-expanded', String(v));
+    toggle.textContent = v ? 'Weniger' : 'Einstellungen';
+  });
+  document.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest('[data-consent-open]');
+    if (t) { e.preventDefault(); open(true); }
+  });
+
+  const current = read();
+  if (current) apply(current);
+  else open();
+</script>
+
+<style>
+  .consent { position: fixed; left: 16px; bottom: 16px; z-index: 90; width: min(440px, calc(100% - 32px)); opacity: 0; translate: 0 16px; transition: opacity .3s ease, translate .4s cubic-bezier(.2, .8, .2, 1); }
+  .consent:global(.is-on) { opacity: 1; translate: 0 0; }
+  .consent[hidden] { display: none; }
+  .consent__card:focus { outline: none; }
+  .consent__card {
+    padding: 22px 22px 18px; border-radius: 22px; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); box-shadow: 0 18px 50px rgb(0 0 0 / .22), 0 2px 8px rgb(0 0 0 / .12);
+  }
+  .consent__title { margin: 0 0 8px; font: 600 20px/1.15 var(--head); letter-spacing: -0.02em; }
+  .consent__text { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .consent__text a { color: var(--ink); }
+  .consent__more { margin-top: 14px; display: grid; gap: 8px; }
+  .consent__more[hidden] { display: none; }
+  .consent__row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px; border-radius: 14px; background: var(--card); cursor: pointer; }
+  .consent__row span { display: grid; gap: 3px; font-size: 14px; }
+  .consent__row small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  .consent__row input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+  .consent__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+  .consent__btn {
+    flex: 1 1 auto; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink);
+    background: var(--ink); color: var(--bg); font: 500 13px/1 var(--sans); letter-spacing: .04em; cursor: pointer; transition: opacity .2s;
+  }
+  .consent__btn:hover { opacity: .85; }
+  .consent__btn[hidden] { display: none; }
+  .consent__link { flex-basis: 100%; min-height: 36px; border: 0; background: none; padding: 0; color: var(--ink); font: 500 13px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+  @media (max-width: 760px) {
+    .consent { left: 8px; right: 8px; bottom: 8px; width: auto; }
+    .consent__card { padding: 18px 16px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .consent { transition: none; } }
+</style>

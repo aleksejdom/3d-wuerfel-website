@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import LogoMark from './LogoMark.astro';
+import SiteFooter from './SiteFooter.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import type { Content } from '../lib/content';
+interface Props { content: Content; title: string; description: string; path: string }
+const { content, title, description, path } = Astro.props;
+---
+<Base title={`${title} – ${content.site.name}`} description={description} canonical={path}>
+  <meta name="robots" content="noindex, follow" slot="head" />
+  <header class="nav glass">
+    <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
+    <nav class="nav__links" aria-label="Hauptnavigation">
+      <a href="/">Zu den Würfeln</a>
+      <ThemeToggle />
+      <a class="btn btn--solid" href={`/${content.branches[0].slug}#kontakt`}><span class="nav__long">Projekt </span>anfragen</a>
+    </nav>
+  </header>
+  <main class="legal wrap">
+    <article class="legal__body">
+      <h1 class="legal__title">{title}</h1>
+      <slot />
+    </article>
+  </main>
+  <SiteFooter content={content} />
+</Base>
+
+<style>
+  .legal { padding: clamp(130px, 14vw, 180px) 0 clamp(80px, 10vw, 140px); }
+  .legal__body { max-width: 68ch; }
+  .legal__title { font-size: clamp(44px, 6vw, 84px); letter-spacing: -0.04em; margin-bottom: clamp(28px, 4vw, 48px); }
+  .legal__body :global(h2) { font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.02em; line-height: 1.2; margin: clamp(40px, 5vw, 56px) 0 14px; }
+  .legal__body :global(h3) { font-size: 18px; letter-spacing: -0.01em; margin: 28px 0 8px; }
+  .legal__body :global(p), .legal__body :global(li) { font-size: 16px; line-height: 1.65; color: color-mix(in oklab, var(--ink) 82%, var(--bg)); }
+  .legal__body :global(p) { margin: 0 0 14px; }
+  .legal__body :global(ul) { margin: 0 0 14px; padding-left: 20px; }
+  .legal__body :global(address) { font-style: normal; }
+  .legal__body :global(a) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .legal__body :global(.legal__meta) { margin-top: 48px; font-size: 14px; color: var(--muted); }
+</style>

@@ -1,5 +1,7 @@
-@import url('https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap');
+/* all fonts are served from this site (no requests to Google Fonts or Fontshare) */
+@font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 
 :root {
   --bg: #F3EFE7;
@@ -164,6 +166,6 @@ body[data-branch='medizin'] .hl { --hl: #3DBB95; }
 body[data-branch='architektur'] .cta { background: radial-gradient(55% 70% at 92% 0%, rgb(255 190 120 / .32), transparent 70%), var(--accent); }
 
 /* editorial serif headlines (branch pages with font: "serif", e.g. Agenturen) */
-body.font-serif { --head: 'Newsreader', Georgia, 'Times New Roman', serif; }
+body.font-serif { --head: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif; }
 body.font-serif :is(h1, h2, h3) { font-weight: 500; letter-spacing: -0.022em; line-height: 1.02; }
 body.font-serif .nav__logo { font-family: 'General Sans', 'Schibsted Grotesk', system-ui, sans-serif; }
