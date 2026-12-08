@@ -111,7 +111,7 @@ const jsonld = [
   },
   {
     '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${pageUrl}#webpage`, url: pageUrl,
-    name: `${title} – ${content.site.name}`, inLanguage: 'de-DE',
+    name: (!target && (hero as { metaTitle?: string }).metaTitle) || `${title} – ${content.site.name}`, inLanguage: 'de-DE',
     description: hero.metaDescription ?? hero.lead.replace(/\n+/g, ' '),
     abstract: summary.join(' ') || hero.lead.replace(/\n+/g, ' '),
     about: { '@id': `${pageUrl}#service` },
@@ -133,7 +133,7 @@ const jsonld = [
   },
 ];
 ---
-<Base title={`${title} – ${content.site.name}`} branch={branch} description={hero.metaDescription ?? hero.lead.replace(/\n+/g, ' ')} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
+<Base title={(!target && (hero as { metaTitle?: string }).metaTitle) || `${title} – ${content.site.name}`} branch={branch} description={hero.metaDescription ?? hero.lead.replace(/\n+/g, ' ')} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('split-on');</script>
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
@@ -261,8 +261,8 @@ const jsonld = [
       </header>
       {sec.visualisierung.imageBefore && sec.visualisierung.imageAfter ? (
         <div class="compare compare--wide media" data-compare-img>
-          <img src={sec.visualisierung.imageAfter} alt="Fertiges Rendering" loading="lazy" />
-          <img class="compare__before" src={sec.visualisierung.imageBefore} alt="CAD-Export" loading="lazy" />
+          <img src={sec.visualisierung.imageAfter} alt={`Fotorealistisches 3D-Rendering für ${branch.name}`} loading="lazy" />
+          <img class="compare__before" src={sec.visualisierung.imageBefore} alt="CAD-Export vor dem 3D-Rendering" loading="lazy" />
           <span class="compare__tag compare__tag--l note">{ui.compareBefore}</span>
           <span class="compare__tag compare__tag--r note">{ui.compareAfter}</span>
           <span class="compare__handle" aria-hidden="true"><i></i></span>
@@ -632,7 +632,7 @@ const jsonld = [
                 <div class="browser__page" data-site>
                   <div class="browser__scroll">
                     <div class="browser__first">
-                      {web?.site ? <img src={web.site} alt="" loading="lazy" /> : <span class="browser__fill"></span>}
+                      {web?.site ? <img src={web.site} alt={`3D-Website für ${branch.name}`} loading="lazy" /> : <span class="browser__fill"></span>}
                       <span class="browser__hero">{ui.browserHero}<small data-cta>Jetzt anfragen</small></span>
                     </div>
                     <div class="browser__more" aria-hidden="true">
@@ -758,7 +758,7 @@ const jsonld = [
       </header>
       {sec.konzept.image ? (
         <figure class="sketch media" data-sketch data-fx>
-          <img src={sec.konzept.image} alt="Skizze wird zur Visualisierung" loading="lazy" />
+          <img src={sec.konzept.image} alt="Konzeptvisualisierung: aus der Skizze wird ein 3D-Bild" loading="lazy" />
           <span class="note sketch__a">Skizze</span>
           <span class="note sketch__b">Visualisierung</span>
         </figure>
@@ -789,7 +789,7 @@ const jsonld = [
               <a class="stack__link" href={`#${s.slug}`}>Ansehen <ArrowUpRight size={18} stroke-width={1.8} /></a>
             </div>
             <div class="stack__media media">
-              {thumbs[i] ? <img src={thumbs[i]} alt="" loading="lazy" /> : <span class="stack__fill" style={`background:${optSwatch[opts[i % opts.length]] ?? 'var(--card)'}`}></span>}
+              {thumbs[i] ? <img src={thumbs[i]} alt={`${clean(s.cube)} für ${branch.name}`} loading="lazy" /> : <span class="stack__fill" style={`background:${optSwatch[opts[i % opts.length]] ?? 'var(--card)'}`}></span>}
             </div>
           </li>
         ))}

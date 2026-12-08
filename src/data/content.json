@@ -2,7 +2,7 @@
   "site": {
     "name": "DMW Agency",
     "claim": "Verkaufen Sie,\nwas noch nicht\ngebaut ist.",
-    "sub": "DMW Agency macht Ihr Produkt konfigurierbar, fotorealistisch, im echten Raum, in Einzelteilen, per AR beim Kunden und live auf Ihrer Website erlebbar – schon bevor es gebaut ist.",
+    "sub": "DMW Agency ist Ihre 3D-Agentur für 3D-Visualisierung, 3D-Konfigurator, Explosionszeichnung und Augmented Reality. So wird Ihr Produkt fotorealistisch, im echten Raum und live auf Ihrer Website erlebbar – schon bevor es gebaut ist.",
     "email": "mail@digital-3d.de",
     "trust": {
       "person": {
@@ -39,7 +39,9 @@
       "Aus CAD-Daten, Plänen, Fotos oder einer Skizze entstehen fotorealistische Bilder und interaktive Anwendungen.",
       "Konfiguratoren und Augmented Reality laufen im Browser auf Computer und Smartphone, ohne App.",
       "Projekte laufen digital in Deutschland, Österreich und der Schweiz, Anfragen werden innerhalb von 24 Stunden beantwortet."
-    ]
+    ],
+    "metaTitle": "3D-Visualisierung & 3D-Produktkonfigurator | DMW Agency",
+    "metaDescription": "3D-Agentur aus Stuttgart: 3D-Visualisierung, 3D-Produktkonfigurator, Renderings, Explosionszeichnungen, Augmented Reality und 3D-Websites für Ihr Produkt."
   },
   "services": [
     {
@@ -133,7 +135,7 @@
         }
       ],
       "hero": {
-        "kicker": "Für Schreinereien & Holzbau-Betriebe",
+        "kicker": "3D-Visualisierung für Schreinereien & Holzbau",
         "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.",
         "lead": "DMW Agency macht aus Ihren CAD-Daten oder einer Skizze fotorealistische Bilder, Konfiguratoren und Filme für Schreinereien und Holzbau-Betriebe. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.",
         "proof": [
@@ -146,8 +148,9 @@
         "statement": "Wir machen Ihr Handwerk sichtbar, bevor der Auftrag unterschrieben ist.",
         "image": "/media/schreiner-hero.webp",
         "imageLabel": "3D-Rendering · Küche in Räuchereiche",
-        "metaDescription": "3D-Visualisierung, Konfigurator und AR für Schreinereien: Aus CAD-Daten oder Skizze werden fotorealistische Möbelbilder und Filme. Antwort in 24 h.",
-        "mobileFocus": "60%"
+        "metaDescription": "3D-Visualisierung, 3D-Küchenplanung und Möbelkonfigurator für Schreinereien: fotorealistische Renderings, AR und Filme aus CAD-Daten oder Skizze.",
+        "mobileFocus": "60%",
+        "metaTitle": "3D-Visualisierung & Möbelkonfigurator für Schreiner | DMW Agency"
       },
       "demo": "sideboard",
       "theme": {
@@ -446,7 +449,7 @@
         "accentInk": "#FFFFFF"
       },
       "hero": {
-        "kicker": "Für Metallbau, Maschinen- & Anlagenbau",
+        "kicker": "3D-Visualisierung für Metall- & Maschinenbau",
         "headline": "Ihre Maschine überzeugt, bevor sie gebaut ist.",
         "lead": "Wir machen aus Ihren CAD-Daten Produktbilder, Explosionsdarstellungen, Animationen und AR-Modelle. So kann Ihr Vertrieb jede Variante zeigen und komplexe Technik auf Anhieb erklären.",
         "highlight": "komplexe Technik auf Anhieb erklären",
@@ -459,8 +462,9 @@
         ],
         "image": "/media/metall-hero2.webp",
         "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl",
-        "metaDescription": "3D-Produktbilder, Explosionsdarstellungen und AR für Metall- und Maschinenbau: aus STEP-, SolidWorks- oder Inventor-Daten. Antwort in 24 h.",
-        "mobileFocus": "84%"
+        "metaDescription": "3D-Renderings, Explosionszeichnungen, technische Animationen und AR für Metall- und Maschinenbau – direkt aus STEP-, SolidWorks- oder Inventor-Daten.",
+        "mobileFocus": "84%",
+        "metaTitle": "Explosionszeichnung & 3D-Rendering für Maschinenbau | DMW Agency"
       },
       "ui": {
         "subject": "Absperrschieber",
@@ -678,7 +682,7 @@
         "accentInk": "#0F1B17"
       },
       "hero": {
-        "kicker": "Für Medizintechnik, Dental & Praxen",
+        "kicker": "3D-Visualisierung für Medizintechnik & Dental",
         "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
         "lead": "DMW Agency macht Medizintechnik, Dental und Arztpraxen in 3D sichtbar. Produktbilder, Explosionsdarstellungen, AR-Modelle und Rundgänge aus CAD-Daten, Grundrissen oder Skizzen. Verständlich für Ärzte, Patienten und Einkäufer, bevor produziert oder umgebaut wird.",
         "highlight": "bevor produziert oder umgebaut wird",
@@ -691,8 +695,9 @@
         ],
         "image": "/media/medizin-hero.webp",
         "imageLabel": "3D-Rendering · Behandlungsraum mit Dentaleinheit",
-        "metaDescription": "3D-Visualisierung für Medizintechnik, Dental und Praxen: Produktbilder, anatomische 3D-Modelle, AR und Praxis-Rundgänge. Antwort in 24 h.",
-        "mobileFocus": "72%"
+        "metaDescription": "3D-Visualisierung und 3D-Animation für Medizintechnik, Dental und Arztpraxen: Produktbilder, Explosionsdarstellungen, AR-Modelle und Praxis-Rundgänge.",
+        "mobileFocus": "72%",
+        "metaTitle": "3D-Visualisierung & 3D-Animation für Medizintechnik | DMW Agency"
       },
       "ui": {
         "subject": "Behandlungsstuhl",
@@ -904,7 +909,7 @@
         "accentInk": "#F2F0EC"
       },
       "hero": {
-        "kicker": "Für Architekturbüros, Bauträger & Makler",
+        "kicker": "Architektur- & Immobilienvisualisierung",
         "headline": "Ihr Projekt verkauft sich, bevor es steht.",
         "lead": "DMW Agency macht aus Plänen, Massenmodell oder Skizze Visualisierungen, Rundgänge, Geschossdarstellungen und Projektwebsites für Architekturbüros, Bauträger und Makler. Käufer, Bauherren und Jurys sehen das Gebäude, bevor der erste Spatenstich fällt, und entscheiden schneller.",
         "highlight": "entscheiden schneller",
@@ -917,8 +922,9 @@
         ],
         "image": "/media/architektur-hero.webp",
         "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne",
-        "metaDescription": "Architekturvisualisierung, Rundgänge und Fotomontagen für Architekten, Bauträger und Makler: aus Plänen oder Skizze. Antwort in 24 h.",
-        "mobileFocus": "74%"
+        "metaDescription": "Architekturvisualisierung für Architekten, Bauträger und Makler: Renderings, 3D-Grundrisse, virtuelle Rundgänge und Fotomontagen aus Plänen oder Skizze.",
+        "mobileFocus": "74%",
+        "metaTitle": "Architekturvisualisierung, 3D-Grundriss & Rundgang | DMW Agency"
       },
       "ui": {
         "subject": "Fassade",
@@ -1138,7 +1144,7 @@
         "accentInk": "#F7F8FA"
       },
       "hero": {
-        "kicker": "Für SHK-Betriebe, Badstudios & Fliesenleger",
+        "kicker": "3D-Badplanung für SHK-Betriebe & Badstudios",
         "headline": "Das neue Bad überzeugt, bevor die erste Fliese fällt.",
         "lead": "DMW Agency macht aus einem Foto vom alten Bad fotorealistische Badplanungen, Vorher-nachher-Bilder und AR-Modelle für Badstudios und SHK-Betriebe. Ihr Kunde sieht sein neues Bad, unterschreibt schneller und ändert weniger nach.",
         "highlight": "unterschreibt schneller",
@@ -1151,7 +1157,8 @@
         ],
         "image": "/img/sanitaer/hero.webp",
         "imageLabel": "3D-Badplanung · Doppelwaschtisch in Navy",
-        "metaDescription": "Badvisualisierung für SHK-Betriebe, Badstudios und Fliesenleger: Vorher-nachher-Bilder, Fliesen-Konfigurator und AR. Antwort in 24 h."
+        "metaDescription": "3D-Badplanung und Badvisualisierung für SHK-Betriebe, Badstudios und Fliesenleger: Vorher-nachher-Bilder, Fliesen-Konfigurator und AR im Kundenbad.",
+        "metaTitle": "3D-Badplanung & Badvisualisierung für SHK | DMW Agency"
       },
       "ui": {
         "subject": "Armatur",
@@ -1385,7 +1392,7 @@
       },
       "font": "serif",
       "hero": {
-        "kicker": "Für Werbe-, Design- & Digitalagenturen",
+        "kicker": "3D-Visualisierung für Werbeagenturen",
         "headline": "Ihr Pitch überzeugt, bevor das Shooting gebucht ist.",
         "lead": "DMW Agency macht aus Dieline, CAD-Daten oder einem Foto Packshots, Farbvarianten, Explosionsbilder, AR-Erlebnisse und WebGL-Kampagnen für Agenturen. Im White Label unter Ihrem Namen, mit NDA und einem festen Ansprechpartner. Ihr Kunde sieht die Idee, bevor das Budget steht.",
         "highlight": "Ihr Kunde sieht die Idee, bevor das Budget steht",
@@ -1398,8 +1405,9 @@
         ],
         "image": "/media/agenturen-hero.webp",
         "imageLabel": "3D-Rendering · Serum mit Faltschachtel",
-        "metaDescription": "3D im White Label für Agenturen: Packshots, Farbvarianten, Explosionsbilder, AR und WebGL-Kampagnen, mit NDA. Antwort in 24 h.",
-        "mobileFocus": "70%"
+        "metaDescription": "3D im White Label für Werbeagenturen: CGI-Packshots, 3D-Mockups, Farbvarianten, Explosionsbilder, 3D-Animation, AR und WebGL-Kampagnen – mit NDA.",
+        "mobileFocus": "70%",
+        "metaTitle": "CGI-Packshots & 3D-Animation für Agenturen | DMW Agency"
       },
       "ui": {
         "subject": "Serum",

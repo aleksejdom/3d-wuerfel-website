@@ -62,14 +62,14 @@ export interface Branch {
   /** questions & answers (FAQ section + FAQPage schema) */
   faq?: { q: string; a: string }[];
   /** opening of the branch page */
-  hero?: { kicker: string; headline: string; lead: string; highlight?: string; statement?: string; proof?: string[]; image?: string; imageLabel?: string; metaDescription?: string };
+  hero?: { kicker: string; headline: string; lead: string; highlight?: string; statement?: string; proof?: string[]; image?: string; imageLabel?: string; metaDescription?: string; metaTitle?: string };
   /** key points at the end of the page, each one quotable on its own */
   summary?: string[];
 }
 
 export interface Content {
   site: {
-    name: string; claim: string; sub: string; email: string; summary?: string[];
+    name: string; claim: string; sub: string; email: string; summary?: string[]; metaTitle?: string; metaDescription?: string;
     trust?: {
       person: { name: string; initials: string; role: string; quote: string; photo?: string };
       facts?: { value: string; label: string }[];

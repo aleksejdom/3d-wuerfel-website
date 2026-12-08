@@ -63,7 +63,7 @@ const data = {
   })),
 };
 ---
-<Base title={`${content.site.name} – 3D-Visualisierung, Konfiguratoren & AR für Ihre Branche`} branch={first} description={content.site.sub} canonical="/" jsonld={jsonld}>
+<Base title={content.site.metaTitle ?? `${content.site.name} – 3D-Visualisierung, Konfiguratoren & AR für Ihre Branche`} branch={first} description={content.site.metaDescription ?? content.site.sub} canonical="/" jsonld={jsonld}>
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <nav class="nav__links" aria-label="Hauptnavigation">
@@ -90,7 +90,7 @@ const data = {
     <section class="services wrap" id="leistungen">
       <div class="services__head">
         <p class="label">Erleben, Verstehen, Kaufen</p>
-        <h2 class="h2">Leistungsübersicht</h2>
+        <h2 class="h2">3D-Leistungen im Überblick</h2>
       </div>
       <ol class="services__grid">
         {servicesFor(content, first).map((s, i) => (
