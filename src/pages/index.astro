@@ -473,6 +473,13 @@ const data = {
     .mnav__list { left: calc(100% + 10px) !important; right: auto !important; bottom: 0 !important; flex-direction: column; transform-origin: 0 100%; animation: mnav-slide .32s cubic-bezier(.2,.8,.2,1) !important; }
     @keyframes mnav-slide { from { opacity: 0; transform: translateX(-16px) scale(.96); } to { opacity: 1; transform: none; } }
   }
+  /* phone: while playing, the top navigation steps aside for more room */
+  @media (max-width: 760px) {
+    .nav { transition: translate .4s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+    :global(body.is-playing) .nav { translate: 0 -140%; opacity: 0; pointer-events: none; }
+    .recall { transition: top .4s cubic-bezier(.2,.8,.2,1), transform .3s var(--ease); }
+    :global(body.is-playing) .recall { top: calc(16px + env(safe-area-inset-top)); }
+  }
   /* phone joystick, bottom right above the vehicle picker */
   .joy { display: none; }
   @media (max-width: 760px) {
@@ -632,7 +639,10 @@ const data = {
     }
     const hint = document.querySelector<HTMLElement>('[data-hint]');
     document.querySelector('[data-gate-start]')?.addEventListener('click', () => {
-      document.querySelector('.hero')!.classList.remove('is-locked');
+      const heroEl = document.querySelector<HTMLElement>('.hero')!;
+      heroEl.classList.remove('is-locked');
+      // playing = game unlocked and filling most of the screen
+      new IntersectionObserver(([e]) => document.body.classList.toggle('is-playing', e.intersectionRatio > 0.7), { threshold: [0, 0.7, 1] }).observe(heroEl);
       if (hint) { hint.classList.remove('is-gone'); setTimeout(hideHint, 4500); }
     });
   } else {
