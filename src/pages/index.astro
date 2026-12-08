@@ -3,7 +3,7 @@ import LogoMark from '../components/LogoMark.astro';
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { Check, ChevronDown, ChevronsRight, Hand, RotateCcw } from '@lucide/astro';
+import { Check, ChevronDown, ChevronsRight, Hand, RotateCcw, Hammer, Cog, Stethoscope, DraftingCompass, ShowerHead, Megaphone } from '@lucide/astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
 import BranchMenu from '../components/BranchMenu.astro';
@@ -156,6 +156,28 @@ const data = {
       </section>
     )}
   </main>
+
+  <!-- phone: app-style tab bar to jump into the branch pages, swipeable sideways -->
+  <nav class="tabbar" aria-label="Branchen">
+    <ul class="tabbar__list">
+      {content.branches.map((b) => {
+        const Icon = ({ schreiner: Hammer, metall: Cog, medizin: Stethoscope, architektur: DraftingCompass, sanitaer: ShowerHead, agenturen: Megaphone } as Record<string, typeof Hammer>)[b.slug] ?? Cog;
+        const t = (b as { pageTheme?: { accent?: string; accentInk?: string } }).pageTheme;
+        return (
+          <li><a class="tabbar__item" href={`/${b.slug}`} style={`--tb-bg:${t?.accent ?? '#333'};--tb-ink:${t?.accentInk ?? '#fff'}`}>
+            <span class="tabbar__icon" aria-hidden="true"><Icon size={19} stroke-width={1.9} /></span>
+            <span class="tabbar__name">{b.name.split(' & ')[0]}</span>
+          </a></li>
+        );
+      })}
+    </ul>
+  </nav>
+  <script>
+    // the bar steps aside while the 3D game fills the screen, so it never covers the controls
+    const bar = document.querySelector<HTMLElement>('.tabbar');
+    const game = document.querySelector<HTMLElement>('.hero');
+    if (bar && game) new IntersectionObserver(([e]) => bar.classList.toggle('is-away', e.intersectionRatio > 0.6), { threshold: [0, 0.6, 1] }).observe(game);
+  </script>
 
   <SiteFooter content={content} />
 
@@ -337,6 +359,27 @@ const data = {
     .toast :global(.btn) { flex: none; white-space: nowrap; margin-left: auto; }
     .branchbar:not(:global(.is-open)) .branchbar__long { display: none; }
     .recall { top: 88px; left: 16px; }
+  }
+  /* app-style bottom tab bar (phones only) */
+  .tabbar { display: none; }
+  @media (max-width: 900px) {
+    .tabbar {
+      display: block; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 50;
+      border-radius: 22px; background: color-mix(in oklab, var(--bg) 93%, transparent); transition: translate .35s cubic-bezier(.2,.8,.2,1), opacity .3s; border: 1px solid var(--line);
+      backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 30px rgb(0 0 0 / .28);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
+      mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
+    }
+    .tabbar.is-away { translate: 0 calc(100% + 24px); opacity: 0; pointer-events: none; }
+    .tabbar__list { display: flex; gap: 2px; margin: 0; padding: 7px 10px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .tabbar__list::-webkit-scrollbar { display: none; }
+    .tabbar__list li { flex: none; scroll-snap-align: start; }
+    .tabbar__item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 76px; padding: 6px 8px 5px; border-radius: 15px; text-decoration: none; color: var(--ink); transition: background .2s, scale .2s; }
+    .tabbar__item:active { scale: .94; background: color-mix(in oklab, var(--ink) 8%, transparent); }
+    .tabbar__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--tb-bg); color: var(--tb-ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 3px 8px rgb(0 0 0 / .22); }
+    .tabbar__name { font: 500 11.5px/1.1 var(--sans); white-space: nowrap; }
+    /* keep the page end clear of the bar */
+    :global(body) { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   }
 </style>
 
