@@ -352,9 +352,32 @@ export async function createCubeScene(opts: SceneOptions) {
   const patterns = [fracture(14, 0.35), fracture(18, 0.3), fracture(12, 0.4)];
   const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number; half: number }[] = [];
 
+  // short message popping up over a smashed cube
+  const WORDS = ['Produkt erleben', 'Gesehen werden', 'Verstehen', 'Mehr verkaufen!', 'Konfigurieren', 'Mehr Anfragen', 'Weniger Retouren'];
+  let lastWord = -1;
+  const popWord = (at: THREE.Vector3) => {
+    let i = Math.floor(Math.random() * WORDS.length);
+    if (i === lastWord) i = (i + 1) % WORDS.length;
+    lastWord = i;
+    const v = at.clone().setY(at.y + S * 0.9).project(camera);
+    const el = document.createElement('span');
+    el.className = 'smash-pop';
+    el.textContent = WORDS[i];
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `position:absolute;left:${(v.x * 0.5 + 0.5) * 100}%;top:${(-v.y * 0.5 + 0.5) * 100}%;z-index:5;pointer-events:none;
+      translate:-50% -100%;white-space:nowrap;padding:10px 18px;border-radius:999px;font:600 17px/1 var(--head, sans-serif);
+      background:var(--ink, #1b1a17);color:var(--bg, #fff);box-shadow:0 10px 30px -10px rgba(0,0,0,.45)`;
+    container.appendChild(el);
+    gsap.timeline({ onComplete: () => el.remove() })
+      .fromTo(el, { opacity: 0, y: 12, scale: 0.6, rotate: (Math.random() - 0.5) * 16 }, { opacity: 1, y: 0, scale: 1, rotate: (Math.random() - 0.5) * 6, duration: 0.35, ease: 'back.out(2.6)' })
+      .to(el, { y: -56, duration: 1.4, ease: 'power1.out' }, '>-0.05')
+      .to(el, { opacity: 0, scale: 0.9, duration: 0.3, ease: 'power1.in' }, '-=0.3');
+  };
+
   let lostCount = 0;
   const smash = (c: Cube, dir: THREE.Vector3, force: number) => {
     const at = c.mesh.position.clone();
+    popWord(at);
     const pattern = patterns[Math.floor(Math.random() * patterns.length)];
     for (const cell of pattern) {
       const m = new THREE.Mesh(cell.geo, c.mesh.material as THREE.Material);
