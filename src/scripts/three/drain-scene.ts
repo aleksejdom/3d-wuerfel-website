@@ -371,11 +371,45 @@ export function initDrain(root: HTMLElement) {
     camera.lookAt(look);
     draw();
     project(new THREE.Vector3(0.12, 0.004, DZ), hotspot);
-    labels.forEach((el) => {
-      const k = el.dataset.drainPart as PartKey;
-      project(partAnchor[k].clone().setY(partAnchor[k].y + parts[k].group.position.y), el);
-    });
-    layerLabels.forEach((el) => project(layerAnchor(el.dataset.drainLayer!), el));
+    callouts();
+  };
+  /*
+   * Callouts: every label sits in a column beside the model and is tied to its point by a leader
+   * line. Layers go left of the cut, drain parts to the right; labels in a column never overlap.
+   */
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const leaders = document.createElementNS(svgNS, 'svg');
+  leaders.classList.add('drain__leaders'); leaders.setAttribute('aria-hidden', 'true');
+  stage.append(leaders);
+  const toScreen = (v: THREE.Vector3) => { const p = v.clone().project(camera); return { x: (p.x * 0.5 + 0.5) * stage.clientWidth, y: (-p.y * 0.5 + 0.5) * stage.clientHeight }; };
+  const items = [
+    ...labels.map((el) => ({ el, side: 1, at: () => { const k = el.dataset.drainPart as PartKey; return partAnchor[k].clone().setY(partAnchor[k].y + parts[k].group.position.y); } })),
+    ...layerLabels.map((el) => ({ el, side: -1, at: () => layerAnchor(el.dataset.drainLayer!) })),
+  ].map((it) => { it.el.style.margin = '0'; const line = document.createElementNS(svgNS, 'polyline'); const dot = document.createElementNS(svgNS, 'circle'); dot.setAttribute('r', '3'); leaders.append(line, dot); return { ...it, line, dot }; });
+  const callouts = () => {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    leaders.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    for (const side of [1, -1]) {
+      const group = items.filter((it) => it.side === side && it.el.offsetParent !== null)
+        .map((it) => { const a = toScreen(it.at()); return { it, a, w: it.el.offsetWidth, h: it.el.offsetHeight, y: a.y }; })
+        .sort((p, q) => p.a.y - q.a.y);
+      if (!group.length) continue;
+      // one column per side, clear of the anchors
+      const colX = side > 0 ? Math.min(W - 16, Math.max(...group.map((g) => g.a.x)) + 70) : Math.max(16, Math.min(...group.map((g) => g.a.x)) - 70);
+      // push labels apart top-down, then pull the stack back inside the stage if it overflows
+      let prev = -Infinity;
+      group.forEach((g) => { g.y = Math.max(g.y, prev + g.h / 2 + 6); prev = g.y + g.h / 2; });
+      const over = prev - (H - 12);
+      if (over > 0) group.forEach((g) => (g.y -= over));
+      group.forEach(({ it, a, w, h, y }) => {
+        const x = side > 0 ? Math.min(colX, W - 12 - w) : Math.max(colX - w, 12);
+        it.el.style.transform = `translate(${x}px, ${y - h / 2}px)`;
+        const edge = side > 0 ? x : x + w;
+        const knee = edge - side * 14;
+        it.line.setAttribute('points', `${a.x},${a.y} ${knee},${y} ${edge},${y}`);
+        it.dot.setAttribute('cx', String(a.x)); it.dot.setAttribute('cy', String(a.y));
+      });
+    }
   };
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !running) { running = true; loop(); }

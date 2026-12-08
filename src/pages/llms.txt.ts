@@ -21,11 +21,11 @@ export const GET: APIRoute = async ({ site }) => {
   ];
   for (const b of c.branches) {
     lines.push('', `### ${b.name}`, `- Seite: ${base}/${b.slug}`);
-    if (b.hero) lines.push(`- ${b.hero.lead}`);
+    if (b.hero) lines.push(`- ${b.hero.lead.replace(/\n+/g, " ")}`);
     (b.summary ?? []).forEach((t) => lines.push(`- ${t}`));
     servicesFor(c, b).forEach((s) => {
       const sec = b.sections[s.key];
-      lines.push(`- [${clean(s.cube)}](${base}/${b.slug}/${s.slug}): ${sec?.headline ?? ''} ${sec?.text ?? s.kurz}`.trim());
+      lines.push(`- [${clean(s.cube)}](${base}/${b.slug}/${s.slug}): ${(sec?.headline ?? '').replace(/\n/g, ' ')} ${sec?.text ?? s.kurz}`.trim());
     });
     (b.faq ?? []).forEach((f) => lines.push(`- Frage: ${f.q} Antwort: ${f.a}`));
   }

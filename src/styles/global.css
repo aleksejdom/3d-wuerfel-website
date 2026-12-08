@@ -186,3 +186,23 @@ body.font-serif .nav__logo { font-family: 'General Sans', 'Schibsted Grotesk', s
 .ld3d__txt { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .ld3d__pct { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .ld3d__cubes i { animation: none; } }
+
+/* villa plan view (src/scripts/three/villa-viewer.ts) */
+.plan-ui { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 3; display: flex; justify-content: center; pointer-events: none; }
+.plan-ui__hint { margin: 0; padding: 5px 9px; border-radius: 3px; background: rgb(20 20 18 / .55); color: #f4f1ec; font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.plan-ui__hint[hidden], .plan-ui__bar[hidden] { display: none; }
+.plan-ui__bar { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(255 255 255 / .88); box-shadow: 0 6px 20px rgb(0 0 0 / .18); pointer-events: auto; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.plan-ui__bar button { border: 0; border-radius: 999px; padding: 8px 13px; background: transparent; color: #1c1b19; font: 500 12px/1 var(--sans); cursor: pointer; }
+.plan-ui__bar button[aria-pressed="true"] { background: #1c1b19; color: #fff; }
+.plan-ui__bar button:hover:not([aria-pressed="true"]) { background: rgb(0 0 0 / .06); }
+
+/* drain scene callouts (src/scripts/three/drain-scene.ts) */
+.drain__leaders { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s; overflow: visible; }
+.drain__leaders polyline { fill: none; stroke: #1c1b19; stroke-width: 1.3; filter: drop-shadow(0 0 1.2px rgb(255 255 255 / .9)); }
+.drain__leaders circle { fill: #1c1b19; stroke: #fff; stroke-width: 1.5; }
+.is-open .drain__leaders { opacity: 1; }
+@media (max-width: 720px) { .drain__leaders { display: none; } }
+
+/* accent for text, icons and chart lines: pulled toward the text colour so it keeps contrast (WCAG AA) on dark pages */
+body { --accent-fg: color-mix(in oklab, var(--accent) 55%, var(--ink)); }
+html[data-theme='dark'] body { --accent-fg: color-mix(in oklab, var(--accent) 22%, var(--ink)); }

@@ -56,12 +56,12 @@ const cards = sec.extra.cards ?? [];
 const chart = [38, 52, 46, 61, 74, 69, 92];
 const captcha = createChallenge();
 // lead text with an optional phrase that gets underlined while scrolling
-const leadParts = (() => {
+// the lead can hold several short paragraphs (separated by line breaks); the highlight sits in whichever contains it
+const leadParas = (branch.hero?.lead ?? '').split(/\n+/).filter(Boolean).map((para) => {
   const h = branch.hero?.highlight;
-  const lead = branch.hero?.lead ?? '';
-  const i = h ? lead.indexOf(h) : -1;
-  return i < 0 ? null : { before: lead.slice(0, i), hl: h!, after: lead.slice(i + h!.length) };
-})();
+  const i = h ? para.indexOf(h) : -1;
+  return i < 0 ? { before: para, hl: '', after: '' } : { before: para.slice(0, i), hl: h!, after: para.slice(i + h!.length) };
+});
 const trust = content.site.trust;
 const summary = branch.summary ?? [];
 // one picture per service for the stacked overview cards (falls back to a material gradient)
@@ -76,7 +76,7 @@ const handle = (web?.domain ?? 'ihre-marke.de').split('.')[0];
 const stackHead = [
   sec.konfigurator.headline, sec.visualisierung.headline, sec.fotomontage.headline, sec.explosion.headline,
   sec.ar.headline, sec.websites.headline, sec.extra.headline, sec.konzept.headline,
-];
+].map((h) => h.replace(/\n/g, ' '));
 const hero = branch.hero ?? {
   kicker: `3D für ${branch.name}`,
   headline: 'Acht Würfel. Acht Wege, mehr zu verkaufen.',
@@ -97,7 +97,7 @@ const jsonld = [
     '@context': 'https://schema.org', '@type': 'Service', '@id': `${pageUrl}#service`,
     name: `3D-Visualisierung für ${branch.name}`,
     serviceType: '3D-Visualisierung, 3D-Konfigurator, Augmented Reality, 3D-Animation',
-    description: summary[0] ?? hero.lead,
+    description: summary[0] ?? hero.lead.replace(/\n+/g, ' '),
     audience: { '@type': 'BusinessAudience', name: branch.name },
     areaServed: [{ '@type': 'Country', name: 'Deutschland' }, { '@type': 'Country', name: 'Österreich' }, { '@type': 'Country', name: 'Schweiz' }],
     provider: { '@type': 'ProfessionalService', '@id': `${site}/#org`, name: content.site.name, url: site, email: content.site.email },
@@ -112,8 +112,8 @@ const jsonld = [
   {
     '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${pageUrl}#webpage`, url: pageUrl,
     name: `${title} – ${content.site.name}`, inLanguage: 'de-DE',
-    description: hero.metaDescription ?? hero.lead,
-    abstract: summary.join(' ') || hero.lead,
+    description: hero.metaDescription ?? hero.lead.replace(/\n+/g, ' '),
+    abstract: summary.join(' ') || hero.lead.replace(/\n+/g, ' '),
     about: { '@id': `${pageUrl}#service` },
     isPartOf: { '@id': `${site}/#web` },
     publisher: { '@id': `${site}/#org` },
@@ -133,7 +133,7 @@ const jsonld = [
   },
 ];
 ---
-<Base title={`${title} – ${content.site.name}`} branch={branch} description={hero.metaDescription ?? hero.lead} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
+<Base title={`${title} – ${content.site.name}`} branch={branch} description={hero.metaDescription ?? hero.lead.replace(/\n+/g, ' ')} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('split-on');</script>
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
@@ -166,7 +166,7 @@ const jsonld = [
             <p class="xintro__statement">{hero.statement ?? hero.headline}</p>
           </div>
           <div class="xintro__body">
-            <p class="xintro__big" data-split>{leadParts ? <>{leadParts.before}<span class="hl" data-hl>{leadParts.hl}</span>{leadParts.after}</> : hero.lead}</p>
+            {leadParas.map((p) => <p class="xintro__big" data-split>{p.before}{p.hl && <span class="hl" data-hl>{p.hl}</span>}{p.after}</p>)}
             <div class="intro__actions">
               <a class="btn btn--solid" href="#kontakt">Projekt anfragen</a>
               <a class="btn btn--down" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen</a>
@@ -179,7 +179,7 @@ const jsonld = [
         <div class="intro__copy">
           <p class="kicker">{hero.kicker}</p>
           <h1 class="display intro__title" data-split="hero">{hero.headline}</h1>
-          <p class="lead intro__lead">{hero.lead}</p>
+          <p class="lead intro__lead">{hero.lead.replace(/\n+/g, ' ')}</p>
           <div class="intro__actions">
             <a class="btn btn--solid" href="#kontakt">Projekt anfragen</a>
             <a class="btn btn--down" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen</a>
@@ -193,7 +193,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(0)} — {kicker.konfigurator}</p>
-          <h2 class="h2" data-split>{sec.konfigurator.headline}</h2>
+          <h2 class="h2" data-split>{sec.konfigurator.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
         <p class="lead">{sec.konfigurator.text}</p>
       </header>
@@ -259,7 +259,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(1)} — {kicker.visualisierung}</p>
-          <h2 class="h2" data-split>{sec.visualisierung.headline}</h2>
+          <h2 class="h2" data-split>{sec.visualisierung.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
       </header>
       {sec.visualisierung.imageBefore && sec.visualisierung.imageAfter ? (
@@ -290,7 +290,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(2)} — {kicker.fotomontage}</p>
-          <h2 class="h2 h2--stack" data-split>{sec.fotomontage.headline}</h2>
+          <h2 class="h2 h2--stack" data-split>{sec.fotomontage.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
         <p class="lead">{sec.fotomontage.text}</p>
         {layers.length > 0 ? (
@@ -335,7 +335,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(3)} — {kicker.explosion}</p>
-          <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+          <h2 class="h2" data-split>{sec.explosion.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
         <p class="lead">{sec.explosion.text}</p>
       </header>
@@ -371,7 +371,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(3)} — {kicker.explosion}</p>
-          <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+          <h2 class="h2" data-split>{sec.explosion.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
         <p class="lead">{sec.explosion.text}</p>
       </header>
@@ -407,7 +407,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(3)} — {kicker.explosion}</p>
-          <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+          <h2 class="h2" data-split>{sec.explosion.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
         <p class="lead">{sec.explosion.text}</p>
       </header>
@@ -456,7 +456,7 @@ const jsonld = [
         <header class="sec__head">
           <hgroup class="hg">
             <p class="kicker">{num(3)} — {kicker.explosion}</p>
-            <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+            <h2 class="h2" data-split>{sec.explosion.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
           </hgroup>
           <p class="lead">{sec.explosion.text}</p>
           <p class="kicker kicker--muted">{sec.explosion.model === 'kueche' ? 'Scrollen zum Zusammenbauen' : 'Scrollen zum Zerlegen'}</p>
@@ -479,7 +479,7 @@ const jsonld = [
       <p class="kicker">{num(4)} — {kicker.ar}</p>
       <div class="ar">
         <div class="ar__stage card card--white">
-          <h2 class="h2" data-split>{sec.ar.headline}</h2>
+          <h2 class="h2" data-split>{sec.ar.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
           <div class="ar__meta"><span class="kicker">Im Browser</span><span class="kicker">Ohne App</span></div>
           <div class="ar__body ar__body--split">
             {arKind === 'greifer' && (
@@ -523,7 +523,7 @@ const jsonld = [
                 <ol class="walkin__steps">
                   <li><b>1</b>Handy auf den Tisch richten und das Minihaus platzieren</li>
                   <li><b>2</b>„Erdgeschoss ansehen“ antippen: Dach und Obergeschoss fahren nach oben</li>
-                  <li><b>3</b>Um das Modell herumgehen, ein weiterer Tipp schließt das Haus</li>
+                  <li><b>3</b>Ein Stockwerk antippen: Die Kamera fährt in die Draufsicht und zeigt den Grundriss mit allen Maßen</li>
                 </ol>
                 <div class="walkin__group">
                   <button type="button" class="btn btn--solid villa__toggle" data-villa-toggle data-on="Haus schließen" data-off="Erdgeschoss ansehen" aria-pressed="false">Erdgeschoss ansehen</button>
@@ -606,7 +606,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(5)} — {kicker.websites}</p>
-          <h2 class="h2 h2--huge" data-split>{sec.websites.headline}</h2>
+          <h2 class="h2 h2--huge" data-split>{sec.websites.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
         <p class="lead">{sec.websites.text}</p>
       </header>
@@ -672,7 +672,7 @@ const jsonld = [
           <p class="kicker">Mehr Anfragen</p>
           <p class="bento__stat"><b data-countup="184" data-prefix="+" data-suffix=" %">+184 %</b><span>Anfragen in 12 Monaten</span></p>
           <svg class="growth" viewBox="0 0 300 138" preserveAspectRatio="none" aria-hidden="true">
-            <defs><linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs>
+            <defs><linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent-fg)" stop-opacity=".35" /><stop offset="1" stop-color="var(--accent-fg)" stop-opacity="0" /></linearGradient></defs>
             {[0.25, 0.5, 0.75].map((f) => <line class="growth__grid" x1="0" x2="300" y1={120 * f} y2={120 * f} />)}
             <path class="growth__area" d="M0.0,79.0 L50.0,63.8 L100.0,70.3 L150.0,54.1 L200.0,40.1 L250.0,45.5 L300.0,20.6 L300,120 L0,120 Z" fill="url(#growthFill)" />
             <path class="growth__line" d="M0.0,79.0 L50.0,63.8 L100.0,70.3 L150.0,54.1 L200.0,40.1 L250.0,45.5 L300.0,20.6" pathLength="1" />
@@ -683,7 +683,7 @@ const jsonld = [
         </article>
         <article class="bento__card bento__card--green">
           <p class="kicker">Inklusive</p>
-          <ul>{(sec.websites.points ?? []).map((p) => <li><Check size={16} stroke-width={2.2} /><span>{p}</span></li>)}</ul>
+          <ul data-incl>{(sec.websites.points ?? []).map((p, i) => <li style={`--i:${i}`}><Check size={16} stroke-width={2.4} /><span>{p}</span></li>)}</ul>
         </article>
       </div>
     </section>
@@ -694,7 +694,7 @@ const jsonld = [
         <div>
           <hgroup class="hg">
             <p class="kicker">{num(6)} — {kicker.extra}</p>
-            <h2 class="h2" data-split>{sec.extra.headline}</h2>
+            <h2 class="h2" data-split>{sec.extra.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
           </hgroup>
         </div>
         {cards.length > 1 && (
@@ -740,7 +740,7 @@ const jsonld = [
       <header class="sec__head">
         <hgroup class="hg">
           <p class="kicker">{num(7)} — {kicker.konzept}</p>
-          <h2 class="h2 h2--stack" data-split>{sec.konzept.headline}</h2>
+          <h2 class="h2 h2--stack" data-split>{sec.konzept.headline.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
         </hgroup>
         <p class="lead">{sec.konzept.text}</p>
         <div class="chips">{ui.konzeptChips.map((c) => <span class="note note--line">{c}</span>)}</div>
@@ -765,7 +765,7 @@ const jsonld = [
     <section class="sec wrap overview" aria-labelledby="overview-title">
       <header class="sec__head">
         <p class="kicker">Alles auf einen Blick</p>
-        <h2 class="h2" id="overview-title" data-split>Acht Leistungen. Ein Ansprechpartner.</h2>
+        <h2 class="h2" id="overview-title" data-split>Acht Leistungen.<br /> Ein Ansprechpartner.</h2>
       </header>
       <ol class="stack" data-stack>
         {services.map((s, i) => (
@@ -791,7 +791,7 @@ const jsonld = [
         <header class="sec__head">
           <hgroup class="hg">
             <p class="kicker">Zusammenfassung</p>
-            <h2 class="h2" id="summary-title">Das Wichtigste in Kürze</h2>
+            <h2 class="h2" id="summary-title">Das Wichtigste<br /> in Kürze</h2>
           </hgroup>
         </header>
         <ul class="summary__list">
@@ -964,6 +964,7 @@ const jsonld = [
   .xintro__meta { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 110px; }
   .xintro__statement { margin: 0; font: 600 clamp(18px, 1.5vw, 22px)/1.25 var(--head); letter-spacing: -0.02em; max-width: 24ch; }
   .xintro__body { display: flex; flex-direction: column; gap: 34px; align-items: flex-start; }
+  .xintro__big + .xintro__big { margin-top: .7em; }
   .xintro__big { margin: 0; font: 500 clamp(30px, 3.6vw, 60px)/1.08 var(--head); letter-spacing: -0.035em; text-wrap: pretty; }
   .xintro .intro__proof { grid-column: auto; }
   .hl { --hl: var(--accent); background: linear-gradient(var(--hl), var(--hl)) 0 96% / var(--hl-p, 0%) .09em no-repeat; padding-bottom: .04em; }
@@ -982,14 +983,14 @@ const jsonld = [
   .intro__actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .intro__actions .btn { min-height: 52px; padding: 0 26px; font-size: 13.5px; }
   .intro__proof { list-style: none; margin: 8px 0 0; padding: 22px 0 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 12px 44px; border-top: 1px solid var(--line); grid-column: 1 / -1; font: 500 14px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  .intro__proof li::before { content: '✦'; color: var(--accent); margin-right: 10px; }
+  .intro__proof li::before { content: '✦'; color: var(--accent-fg); margin-right: 10px; }
   @media (max-width: 760px) { .intro__proof { grid-template-columns: 1fr; } .proof__person { grid-template-columns: 72px 1fr; gap: 6px 16px; } .proof__avatar { width: 72px; height: 72px; } }
 
   .sec { padding: clamp(80px, 10vw, 140px) 0 0; scroll-margin-top: 70px; display: flex; flex-direction: column; gap: clamp(28px, 3.5vw, 48px); }
   .hg { display: contents; }
   .summary__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); }
   .summary__list li { display: flex; gap: 14px; align-items: flex-start; padding: 20px 0; border-top: 1px solid var(--line); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; }
-  .summary__list :global(.summary__icon) { flex: none; margin-top: 3px; color: var(--accent); }
+  .summary__list :global(.summary__icon) { flex: none; margin-top: 3px; color: var(--ink); }
   @media (max-width: 760px) { .summary__list { grid-template-columns: 1fr; } .summary__list li { padding: 16px 0; } }
   .sec__head { display: flex; flex-direction: column; gap: clamp(14px, 1.6vw, 22px); align-items: flex-start; }
   .sec__head--row { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 24px; }
@@ -1228,7 +1229,19 @@ const jsonld = [
   .bento__card--big { grid-row: span 2; }
   .bento__card--green { background: var(--accent); color: var(--accent-ink); justify-content: flex-start; gap: 10px; }
   .bento__card--green ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
-  .bento__card--green li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid color-mix(in oklab, var(--accent-ink) 18%, transparent); font: 500 clamp(16px, 1.25vw, 18px)/1.35 var(--head); letter-spacing: -0.01em; }
+  .bento__card--green li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; padding: 16px 0; position: relative; font: 500 clamp(16px, 1.2vw, 18px)/1.4 var(--sans); letter-spacing: -0.005em; }
+  /* list builds itself in: divider draws, check pops, text slides; then the checks light up one after another */
+  .bento__card--green li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: color-mix(in oklab, var(--accent-ink) 22%, transparent); transform: scaleX(0); transform-origin: left; transition: transform .8s cubic-bezier(.6,0,.2,1) calc(.15s + var(--i) * .18s); }
+  .bento__card--green li:first-child::before { display: none; }
+  .bento__card--green li span { opacity: 0; transform: translateX(-14px); transition: opacity .6s calc(.35s + var(--i) * .18s), transform .7s cubic-bezier(.2,.8,.2,1) calc(.35s + var(--i) * .18s); }
+  .bento__card--green li :global(svg) { transform: scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1) calc(.25s + var(--i) * .18s); }
+  .bento__card--green li :global(svg path) { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .45s ease-out calc(.55s + var(--i) * .18s); }
+  .bento__card--green.is-in li::before { transform: none; }
+  .bento__card--green.is-in li span { opacity: 1; transform: none; }
+  .bento__card--green.is-in li :global(svg) { transform: none; animation: incl-glow 4.5s calc(2s + var(--i) * .6s) ease-in-out infinite; }
+  .bento__card--green.is-in li :global(svg path) { stroke-dashoffset: 0; }
+  @keyframes incl-glow { 0%, 22%, 100% { box-shadow: 0 0 0 0 transparent; background: color-mix(in oklab, var(--accent-ink) 14%, transparent); } 8% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent-ink) 12%, transparent); background: color-mix(in oklab, var(--accent-ink) 30%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .bento__card--green li span, .bento__card--green li :global(svg) { opacity: 1; transform: none; transition: none; animation: none !important; } .bento__card--green li::before { transform: none; } .bento__card--green li :global(svg path) { stroke-dashoffset: 0; } }
   .bento__card--green li:first-child { border-top: 0; padding-top: 6px; }
   .bento__card--green li :global(svg) { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: color-mix(in oklab, var(--accent-ink) 14%, transparent); }
   .bento__card--green .kicker { margin-bottom: 6px; }
@@ -1300,7 +1313,7 @@ const jsonld = [
   .serp__hit--ghost small, .serp__hit--ghost strong { display: block; height: 7px; border-radius: 4px; background: #eceae6; }
   .serp__hit--ghost strong { height: 9px; width: 80%; background: #dfe3ea; }
   .bento__stat { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: auto 0 0; }
-  .bento__stat b { font: 600 clamp(28px, 2.6vw, 40px)/1 var(--head); letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bento__stat b { font: 600 clamp(28px, 2.6vw, 40px)/1 var(--head); letter-spacing: -0.03em; color: var(--accent-fg); font-variant-numeric: tabular-nums; }
   .bento__stat span { color: var(--muted); font-size: 14px; }
   .mini-phone {
     position: relative; align-self: center; width: min(64%, 210px); aspect-ratio: 9 / 18.5; border-radius: 26px; border: 6px solid #1d1b1f;
@@ -1334,10 +1347,10 @@ const jsonld = [
   .bento__card--chart { background: var(--surface); }
   .growth { flex: 1; width: 100%; min-height: 130px; overflow: visible; }
   .growth__grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .growth__line { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1); }
+  .growth__line { fill: none; stroke: var(--accent-fg); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1); }
   .growth__area { opacity: 0; transform: translateY(12px); transition: opacity 1s .6s, transform 1.2s .6s cubic-bezier(.2,.8,.2,1); }
-  .growth__dot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .3s var(--d); }
-  .growth__pulse { fill: var(--accent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .growth__dot { fill: var(--bg); stroke: var(--accent-fg); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .3s var(--d); }
+  .growth__pulse { fill: var(--accent-fg); opacity: 0; transform-box: fill-box; transform-origin: center; }
   .growth__m { fill: var(--muted); font: 500 9px var(--mono); }
   .bento__card--chart.is-in .growth__line { stroke-dashoffset: 0; }
   .bento__card--chart.is-in .growth__area { opacity: 1; transform: none; }
@@ -1864,6 +1877,8 @@ const jsonld = [
     }, { threshold: 0.5 }).observe(el);
   });
 
+  document.querySelectorAll<HTMLElement>('.bento__card--green').forEach((card) =>
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { card.classList.add('is-in'); o.disconnect(); } }, { threshold: 0.35 }).observe(card));
   // web and social cards animate only while on screen; the follower count keeps ticking up
   document.querySelectorAll<HTMLElement>('.bento__card--big, .bento__card:has(.mini-phone)').forEach((card) =>
     new IntersectionObserver(([e]) => card.classList.toggle('is-live', e.isIntersecting), { threshold: 0.3 }).observe(card));
@@ -2076,7 +2091,6 @@ const jsonld = [
       gsap.from('.bento__card', { y: 50, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, scrollTrigger: once('.bento') });
       gsap.fromTo('.laptop__lid', { rotateX: -38 }, { rotateX: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center center', scrub: true } });
       gsap.fromTo('.mini-phone', { yPercent: 35 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center 40%', scrub: true } });
-      gsap.from('.bento__card--green li', { x: -24, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1, delay: 0.4, scrollTrigger: once('.bento__card--green') });
     }
 
     // 07 carousel: slides glide in from the right

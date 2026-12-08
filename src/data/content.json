@@ -580,7 +580,7 @@
           "text": "Ein Foto vom leeren Raum reicht. Wir richten die neue Praxis darin ein, mit Behandlungseinheit, Schränken und Licht. So sehen Sie das Ergebnis, bevor der Umbau beginnt.",
           "imageBefore": "/media/medizin-raum-vorher.webp",
           "imageAfter": "/media/medizin-raum-nachher.webp",
-          "cardImage": "/media/medizin-roentgen-umbau.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-roentgen-umbau.webp"
         },
         "explosion": {
           "kind": "ohr",
@@ -676,7 +676,7 @@
       "hero": {
         "kicker": "Für Medizintechnik, Dental & Praxen",
         "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
-        "lead": "DMW Agency erstellt 3D-Visualisierungen für Medizintechnik, Dentalindustrie und Arztpraxen: fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und virtuelle Praxisrundgänge aus CAD-Daten, Grundrissen oder Skizzen. So verstehen Ärzte, Patienten und Einkäufer komplexe Geräte und neue Räume, bevor produziert oder umgebaut wird.",
+        "lead": "DMW Agency erstellt 3D-Visualisierungen für Medizintechnik, Dentalindustrie und Arztpraxen.\nAus CAD-Daten, Grundrissen oder Skizzen entstehen fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und virtuelle Praxisrundgänge.\nSo verstehen Ärzte, Patienten und Einkäufer komplexe Geräte und neue Räume, bevor produziert oder umgebaut wird.",
         "highlight": "bevor produziert oder umgebaut wird",
         "statement": "Wir machen sichtbar, was noch nicht existiert.",
         "proof": [
@@ -1019,8 +1019,8 @@
             "PDF-Plan"
           ],
           "kicker": "Vorher / Nachher",
-          "imageBefore": "/img/sanitaer/bad-alt.webp",
-          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-bad-neu-v2.webp",
+          "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-bad-alt-v3.webp",
+          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-bad-neu-v3.webp",
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-cad-render.webp"
         },
         "fotomontage": {
@@ -1073,7 +1073,7 @@
             "Google-Profil & lokale SEO"
           ],
           "web": {
-            "site": "/img/sanitaer/website.webp",
+            "site": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-website-hero.webp",
             "social": "/img/sanitaer/reel.webp",
             "search": "Badsanierung in der Nähe",
             "domain": "bad-mustermann.de"
@@ -1231,7 +1231,7 @@
       },
       "sections": {
         "konfigurator": {
-          "headline": "Zehn Farben. Kein Shooting.",
+          "headline": "Zehn Farben.\nKein Shooting.",
           "text": "Rot, Navy, Creme oder Schwarz: Aus einem 3D-Modell entstehen alle Farb- und Verpackungsvarianten in identischem Licht und Winkel. Neue Farbe im Briefing? Ein neues Bild statt eines neuen Shootings.",
           "options": [
             "Rot",
@@ -1246,7 +1246,9 @@
             "/media/agenturen-serum-creme.webp",
             "/media/agenturen-serum-schwarz.webp"
           ],
-          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-fahrrad-konfigurator.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-fahrrad-konfigurator.webp",
+          "detail": "58% 55%",
+          "detailZoom": 1
         },
         "visualisierung": {
           "headline": "Vom Graumodell zum Packshot.",
@@ -1257,8 +1259,8 @@
             "Foto",
             "Skizze"
           ],
-          "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-akkuschrauber-graumodell.webp",
-          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-akkuschrauber-packshot.webp",
+          "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-akkuschrauber-graumodell-v2.webp",
+          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-akkuschrauber-packshot-v2.webp",
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-messestand.webp"
         },
         "fotomontage": {
@@ -1299,7 +1301,7 @@
           "text": "Der Laufschuh im 3D-Viewer: drehen, Farbe wechseln und per Smartphone in echter Größe auf den Gehweg stellen. Als Viewer im Shop, als QR-Code auf dem Plakat oder als AR-Kampagne. Ohne App.",
           "image": "/media/agenturen-ar-strasse.webp",
           "kind": "schuh",
-          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-ar-brille.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-ar-statue.webp"
         },
         "websites": {
           "headline": "Seiten, über die man spricht.",
@@ -1319,42 +1321,42 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-website-laptop.webp"
         },
         "extra": {
-          "headline": "Ihr 3D-Team. Unter Ihrem Namen.",
-          "text": "Packshots, Pitch-Visuals und Explosionsbilder unter Ihrem Namen. Sie briefen, wir liefern, Ihr Kunde sieht nur Ihre Agentur.",
+          "headline": "Ihre Kunden staunen.\nWir rendern.",
+          "text": "Fake-Out-of-Home, 3D-Billboards, Social Ads und Launch-Visuals als White-Label. Sie verkaufen die Idee, wir liefern die Bilder unter Ihrem Namen.",
           "kicker": "Für Agenturen",
           "cards": [
             {
-              "title": "Pitch-Visual mit Moodboard",
-              "image": "/media/agenturen-moodboard.webp"
+              "title": "Fake-Out-of-Home für Social",
+              "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-case-fooh.webp"
             },
             {
-              "title": "Pflegeserie für den Shop",
-              "image": "/media/agenturen-pflege-serie.webp"
+              "title": "Anamorphes 3D-Billboard",
+              "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-case-billboard.webp"
             },
             {
-              "title": "Parfum mit Splash",
-              "image": "/media/agenturen-parfum.webp"
+              "title": "Social Ad mit Splash",
+              "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-case-social-ad.webp"
             },
             {
-              "title": "Sneaker als Hero-Shot",
-              "image": "/media/agenturen-sneaker.webp"
+              "title": "Launch-Teaser im Dunkeln",
+              "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-case-launch.webp"
             },
             {
-              "title": "Verpackung aus der Dieline",
-              "image": "/media/agenturen-dieline.webp"
+              "title": "Shop-Serie aus einem Modell",
+              "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-case-shop.webp"
             },
             {
-              "title": "Earbuds als Explosionsbild",
-              "image": "/media/agenturen-earbuds.webp"
+              "title": "Weihnachtskampagne in Miniatur",
+              "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-case-weihnacht.webp"
             },
             {
-              "title": "Serum in Kampagnenfarben",
-              "image": "/media/agenturen-serum-rot.webp"
+              "title": "Bühnenbild für den Launch-Event",
+              "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-case-buehne.webp"
             }
           ]
         },
         "konzept": {
-          "headline": "Pitch gewinnen mit 3D.",
+          "headline": "Pitch gewinnen\nmit 3D.",
           "text": "Aus Scribble und Moodboard wird ein Bild, das im Pitch überzeugt, bevor das Budget steht.",
           "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-konzept-sneaker.webp"
         }

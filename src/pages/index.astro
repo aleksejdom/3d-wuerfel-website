@@ -148,7 +148,7 @@ const data = {
     {(content.site.summary ?? []).length > 0 && (
       <section class="home-summary wrap" id="zusammenfassung" aria-labelledby="home-summary-title">
         <hgroup class="home-summary__head">
-          <h2 class="h2" id="home-summary-title">Das Wichtigste in Kürze</h2>
+          <h2 class="h2" id="home-summary-title">Das Wichtigste<br /> in Kürze</h2>
         </hgroup>
         <ul class="home-summary__list">
           {content.site.summary!.map((p) => <li><Check class="home-summary__icon" size={20} stroke-width={2.2} aria-hidden="true" /><span>{p}</span></li>)}
@@ -266,7 +266,7 @@ const data = {
   .home-summary__head { display: flex; flex-direction: column; gap: 16px; margin: 0; padding-top: 28px; }
   .home-summary__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
   .home-summary__list li { display: flex; gap: 14px; align-items: flex-start; padding: 18px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
-  .home-summary__list :global(.home-summary__icon) { flex: none; margin-top: 3px; color: var(--accent); }
+  .home-summary__list :global(.home-summary__icon) { flex: none; margin-top: 3px; color: var(--ink); }
   @media (max-width: 760px) { .home-summary__list { grid-template-columns: 1fr; } .home-summary { padding-bottom: 72px; } }
   .services { padding: 24px 0 clamp(56px, 9vh, 96px); display: flex; flex-direction: column; gap: 40px; }
   .services__head { display: flex; flex-direction: column; gap: 16px; }
