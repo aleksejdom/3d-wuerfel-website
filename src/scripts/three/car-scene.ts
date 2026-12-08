@@ -443,10 +443,10 @@ export async function createCubeScene(opts: SceneOptions) {
   // short message popping up over a smashed cube
   // every message has its own colour (background, text), all with readable contrast
   const WORDS: [string, string, string][] = [
-    ['Produkt erleben', '#1F3A2E', '#F3EFE7'], ['Gesehen werden', '#FF6A1A', '#1A0F08'], ['Produkt verstehen', '#2F5BD8', '#FFFFFF'],
-    ['Mehr verkaufen!', '#D63A25', '#FFFFFF'], ['Konfigurieren', '#A8E6D1', '#0F1B17'], ['Mehr Anfragen', '#132447', '#F7F8FA'],
-    ['Weniger Retouren', '#F2C94C', '#1D1A10'], ['Spaß haben', '#E86FB0', '#2A0D1C'], ['Konkurrenzfähig bleiben', '#5B2DB8', '#FFFFFF'],
-    ['Mehr Leads', '#16A37B', '#FFFFFF'], ['Mehr Kundenzufriedenheit', '#1D1B19', '#FFE7B0'],
+    ['Produkte erleben', '#1F6B47', '#FFFFFF'], ['Gesehen werden', '#E8590C', '#FFFFFF'], ['Produkt verstehen', '#2F5BD8', '#FFFFFF'],
+    ['Mehr verkaufen!', '#D63A25', '#FFFFFF'], ['Konfigurieren', '#138A6A', '#FFFFFF'], ['Mehr Anfragen', '#132447', '#FFFFFF'],
+    ['Weniger Retouren', '#B7790A', '#FFFFFF'], ['Spaß haben', '#C93A78', '#FFFFFF'], ['Konkurrenzfähig bleiben', '#5B2DB8', '#FFFFFF'],
+    ['Mehr Leads', '#0F8F6A', '#FFFFFF'], ['Mehr Kundenzufriedenheit', '#1D1B19', '#FFFFFF'],
   ];
   let lastWord = -1;
   const popWord = (at: THREE.Vector3) => {
@@ -462,10 +462,12 @@ export async function createCubeScene(opts: SceneOptions) {
       translate:-50% -100%;white-space:nowrap;padding:10px 18px;border-radius:999px;font:600 17px/1 var(--head, sans-serif);
       background:${WORDS[i][1]};color:${WORDS[i][2]};box-shadow:0 10px 30px -10px rgba(0,0,0,.45)`;
     container.appendChild(el);
+    // pop: bursts out of the cube with an elastic overshoot, wobbles, floats up, then pops away
     gsap.timeline({ onComplete: () => el.remove() })
-      .fromTo(el, { opacity: 0, y: 12, scale: 0.6, rotate: (Math.random() - 0.5) * 16 }, { opacity: 1, y: 0, scale: 1, rotate: (Math.random() - 0.5) * 6, duration: 0.35, ease: 'back.out(2.6)' })
-      .to(el, { y: -56, duration: 1.4, ease: 'power1.out' }, '>-0.05')
-      .to(el, { opacity: 0, scale: 0.9, duration: 0.3, ease: 'power1.in' }, '-=0.3');
+      .fromTo(el, { opacity: 0, y: 10, scale: 0, rotate: (Math.random() - 0.5) * 24 }, { opacity: 1, y: 0, scale: 1, rotate: (Math.random() - 0.5) * 6, duration: 0.7, ease: 'elastic.out(1.1, 0.42)' })
+      .to(el, { y: -52, duration: 1.2, ease: 'power1.out' }, '>-0.25')
+      .to(el, { scale: 1.18, duration: 0.12, ease: 'power2.out' }, '-=0.28')
+      .to(el, { scale: 0, opacity: 0, duration: 0.16, ease: 'back.in(3)' });
   };
 
   let lostCount = 0;
