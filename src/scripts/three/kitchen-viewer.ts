@@ -72,7 +72,7 @@ export function initKitchen(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
   // soft fill from the other side so the carcass interiors are not black
   const fill = new THREE.DirectionalLight('#e8eefc', 0.6); fill.position.set(-4, 3, 3); scene.add(fill);
 
-  const elm = photoWood('ulme');
+  const elm = photoWood('ulme', '#e9d2b2');
   const concrete = photoConcrete('#b9b4ad');
   const black = new THREE.MeshStandardMaterial({ color: '#1c1c1e', metalness: 0.6, roughness: 0.4 });
 
@@ -137,8 +137,10 @@ export function initKitchen(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
 
     // 2) labels on one board of the base and wall units
     const sorted = raw.sort((a, b) => a.order - b.order);
-    const lastOf = (lo: number, hi: number) => [...sorted].reverse().find((x) => x.order >= lo && x.order < hi);
-    const base = lastOf(1, 2), wall = lastOf(3, 4);
+    // label the biggest board (a front) of the base and the wall units
+    const size = (o: THREE.Object3D) => { const v = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); return v.x * v.y; };
+    const biggest = (lo: number, hi: number) => sorted.filter((x) => x.order >= lo && x.order < hi).sort((a, b) => size(b.obj) - size(a.obj))[0];
+    const base = biggest(1, 2), wall = biggest(3, 4);
     if (base) base.label = 1;
     if (wall) wall.label = 2;
 

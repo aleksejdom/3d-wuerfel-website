@@ -9,7 +9,7 @@ import { boxUV, photoConcrete, photoWood } from './pbr';
 const WOODS: Record<string, 'eiche' | 'nussbaum' | 'esche'> = { eiche: 'eiche', nussbaum: 'nussbaum', esche: 'esche', holz: 'eiche' };
 /** lamella finish: photographed veneers for the woods, satin lacquer for the colours */
 function lamellaMat(key: string): THREE.Material {
-  if (WOODS[key]) return photoWood(WOODS[key]);
+  if (WOODS[key]) return photoWood(WOODS[key], key === 'esche' ? '#f2e9dc' : '#e2c8a2');
   const m = makeMaterial(key);
   if ((m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) Object.assign(m, { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35 });
   else m.roughness = Math.min(m.roughness, 0.6);
@@ -53,7 +53,7 @@ export function initReception(el: HTMLElement, renderer: THREE.WebGLRenderer, sc
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.addEventListener('start', () => (controls.autoRotate = false));
 
-  const concrete = photoConcrete('#c9c3bb');
+  const concrete = photoConcrete('#a59f97');
   // mineral solid surface: warm white, satin, a hint of translucency at the edges
   const solid = new THREE.MeshPhysicalMaterial({ color: '#efece6', roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.25, sheen: 0.2, sheenColor: new THREE.Color('#ffffff') });
   // leaves: muted natural greens with a waxy sheen and light passing through, not flat game colours
