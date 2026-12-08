@@ -310,6 +310,42 @@ export async function createCubeScene(opts: SceneOptions) {
   const carQ = new THREE.Quaternion();
   const eul = new THREE.Euler(0, 0, 0, 'YZX');
 
+  // speed particles: small streaks left behind the car when it is fast or flying
+  const PN = 160;
+  const pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3);
+  const pVel = Array.from({ length: PN }, () => new THREE.Vector3());
+  const pLife = new Float32Array(PN);
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
+  particles.frustumCulled = false;
+  scene.add(particles);
+  let pNext = 0, pAcc = 0;
+  const pTint = new THREE.Color();
+  const emitParticles = (dt: number, fast: number, fwdDir: THREE.Vector3) => {
+    pAcc += dt * fast * 90;
+    pTint.set(opts.accent).lerp(new THREE.Color('#ffffff'), 0.55);
+    while (pAcc >= 1) {
+      pAcc -= 1;
+      const i = pNext; pNext = (pNext + 1) % PN;
+      const side = (Math.random() - 0.5) * CAR.wid * K;
+      pPos[i * 3] = carPos.x - fwdDir.x * CAR.len * 0.55 * K + Math.sin(heading) * side;
+      pPos[i * 3 + 1] = carY + 0.08 + Math.random() * 0.35;
+      pPos[i * 3 + 2] = carPos.z - fwdDir.z * CAR.len * 0.55 * K + Math.cos(heading) * side;
+      pVel[i].copy(fwdDir).multiplyScalar(-1.5 - Math.random() * 2).add(new THREE.Vector3(0, Math.random() * 0.6, 0));
+      pLife[i] = 0.35 + Math.random() * 0.35;
+    }
+    for (let i = 0; i < PN; i++) {
+      if (pLife[i] <= 0) { pCol[i * 3] = pCol[i * 3 + 1] = pCol[i * 3 + 2] = 0; continue; }
+      pLife[i] -= dt;
+      pPos[i * 3] += pVel[i].x * dt; pPos[i * 3 + 1] += pVel[i].y * dt; pPos[i * 3 + 2] += pVel[i].z * dt;
+      const a = Math.max(0, pLife[i] / 0.6);
+      pCol[i * 3] = pTint.r * a; pCol[i * 3 + 1] = pTint.g * a; pCol[i * 3 + 2] = pTint.b * a;
+    }
+    pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+  };
+
   // target ring on the floor where the car is heading
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.2, 0.26, 40),
@@ -517,7 +553,11 @@ export async function createCubeScene(opts: SceneOptions) {
     if (wanted > 0) heading += THREE.MathUtils.clamp(diff, -turnRate * dt, turnRate * dt);
     // slow down while turning sharply, like a real car
     const facing = Math.max(0.15, Math.cos(diff));
-    speed = THREE.MathUtils.damp(speed, wanted * facing, wanted > speed ? 3.5 : 6, dt);
+    const onRamp = groundAt(carPos.x, carPos.z).ramp;
+    const upRamp = !airborne && onRamp && Math.cos(heading - onRamp.yaw) > 0.6 && speed > 1;
+    if (upRamp) speed = Math.min(MAX_SPEED * 1.7, speed + 16 * dt);             // the ramp slings the car forward
+    else if (airborne) speed = Math.max(speed, MAX_SPEED);                       // keep the momentum in the air
+    else speed = THREE.MathUtils.damp(speed, wanted * facing, wanted > speed ? 3.5 : speed > MAX_SPEED ? 1.6 : 6, dt);
     fwd.set(Math.cos(heading), 0, -Math.sin(heading));
     const before = groundAt(carPos.x, carPos.z);
     // the ramp is solid: only its low end can be driven onto, its sides and the high edge stop the car
@@ -544,7 +584,7 @@ export async function createCubeScene(opts: SceneOptions) {
       if (g.h < carY - 0.05 && before.ramp && speed > 1.5) {
         airborne = true;
         const rampDir = new THREE.Vector3(Math.cos(before.ramp.yaw), 0, -Math.sin(before.ramp.yaw));
-        vy = Math.max(0, fwd.dot(rampDir)) * speed * (before.ramp.hgt / before.ramp.len) * 1.6 + 0.8;
+        vy = Math.min(5.2, Math.max(0, fwd.dot(rampDir)) * speed * (before.ramp.hgt / before.ramp.len) * 1.3 + 1.2);
       } else carY = g.h;
     }
     if (airborne) {
@@ -582,6 +622,7 @@ export async function createCubeScene(opts: SceneOptions) {
     car.position.set(carPos.x, carY, carPos.z);
     car.quaternion.copy(carQ);
     wheels.forEach((w) => (w.rotation.z -= (speed * dt) / wheelR));
+    emitParticles(dt, airborne ? 1 : THREE.MathUtils.clamp((Math.abs(speed) - MAX_SPEED * 0.7) / (MAX_SPEED * 0.6), 0, 1), fwd);
     steer.forEach((s) => (s.rotation.y = steerAngle));
     carBlob.position.set(carPos.x, groundAt(carPos.x, carPos.z).h + 0.004, carPos.z);
     carBlob.material.opacity = Math.max(0.2, 1 - (carY - groundAt(carPos.x, carPos.z).h) * 0.8);
@@ -623,13 +664,14 @@ export async function createCubeScene(opts: SceneOptions) {
     buildField();
   };
   resize();
-  if (mobile) {
-    addRamp(0, Math.min((field.minZ + field.maxZ) / 2 + 1.1, field.maxZ - 2.4), Math.PI / 2, 1.7, 1.2, 0.5);
-  } else {
+  // two ramps on one line, high edges facing each other: up the first, over the gap, down the second
+  {
     const w = field.maxX - field.minX;
-    addRamp(field.minX + w * 0.2, 0.6, 0.35);
-    addRamp(field.maxX - w * 0.2, -0.4, Math.PI - 0.35);
-    addRamp(0.4, field.maxZ - 2.2, Math.PI / 2, 1.7, 1.2, 0.45);
+    const len = mobile ? 1.5 : 1.9, gap = mobile ? 1.2 : 2.4;
+    const d = Math.min(gap / 2 + len / 2, w / 2 - len / 2 - 0.3);
+    const z = mobile ? Math.min((field.minZ + field.maxZ) / 2 + 1.1, field.maxZ - 2.4) : (field.minZ + field.maxZ) / 2 + 0.6;
+    addRamp(-d, z, 0, len, 1.3, 0.5);
+    addRamp(d, z, Math.PI, len, 1.3, 0.5);
   }
   buildRampColliders();
   for (let i = 0; i < (mobile ? CUBES_MOBILE : CUBES_DESKTOP); i++) addCube(i);
