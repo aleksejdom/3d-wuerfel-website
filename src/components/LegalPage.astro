@@ -15,7 +15,7 @@ const { content, title, description, path } = Astro.props;
     <nav class="nav__links" aria-label="Hauptnavigation">
       <BranchMenu branches={content.branches} />
       <ThemeToggle />
-      <a class="btn btn--solid" href={`/${content.branches[0].slug}#kontakt`}><span class="nav__long">Projekt </span>anfragen</a>
+      <a class="btn btn--solid" href={`/${content.branches[0].slug}#anfrage`}><span class="nav__long">Projekt </span>anfragen</a>
     </nav>
   </header>
   <main class="legal wrap">

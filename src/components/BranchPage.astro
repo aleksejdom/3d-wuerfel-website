@@ -141,7 +141,7 @@ const jsonld = [
     <nav class="nav__links" aria-label="Hauptnavigation">
       <BranchMenu branches={content.branches} current={branch.slug} />
       <ThemeToggle />
-      <a class="btn btn--solid" href="#kontakt"><span class="nav__long">Projekt </span>anfragen</a>
+      <a class="btn btn--solid" href="#anfrage"><span class="nav__long">Projekt </span>anfragen</a>
     </nav>
   </header>
 
@@ -168,7 +168,7 @@ const jsonld = [
           <div class="xintro__body">
             {leadParas.map((p) => <p class="xintro__big" data-split>{p.before}{p.hl && <span class="hl" data-hl>{p.hl}</span>}{p.after}</p>)}
             <div class="intro__actions">
-              <a class="btn btn--solid" href="#kontakt">Projekt anfragen</a>
+              <a class="btn btn--solid" href="#anfrage">Projekt anfragen</a>
               <a class="btn btn--down" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen</a>
             </div>
           </div>
@@ -181,7 +181,7 @@ const jsonld = [
           <h1 class="display intro__title" data-split="hero">{hero.headline}</h1>
           <p class="lead intro__lead">{hero.lead.replace(/\n+/g, ' ')}</p>
           <div class="intro__actions">
-            <a class="btn btn--solid" href="#kontakt">Projekt anfragen</a>
+            <a class="btn btn--solid" href="#anfrage">Projekt anfragen</a>
             <a class="btn btn--down" href={`#${services[0].slug}`}>Alle 8 Leistungen ansehen</a>
           </div>
         </div>
@@ -870,7 +870,7 @@ const jsonld = [
               )}
             </aside>
           )}
-          <form class="cta__form" method="post" action="/api/anfrage" data-form>
+          <form class="cta__form" id="anfrage" method="post" action="/api/anfrage" data-form>
             <input type="hidden" name="branche" value={branch.slug} />
             <input type="hidden" name="captcha_token" value={captcha.token} />
             <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
@@ -1404,6 +1404,7 @@ const jsonld = [
   .arrow[data-car='-1']:hover:not(:disabled) svg { transform: translateX(-3px); }
   .arrow:disabled { opacity: .28; cursor: default; }
   .m-only { display: none; }
+  .cta__form { scroll-margin-top: 96px; }
   .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: min(46%, 640px); gap: clamp(14px, 1.8vw, 26px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
   .carousel::-webkit-scrollbar { display: none; }
   .carousel[data-drag] { cursor: grab; user-select: none; -webkit-user-select: none; }
