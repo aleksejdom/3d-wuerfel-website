@@ -1052,7 +1052,7 @@
         "explosion": {
           "kind": "rinne",
           "kicker": "Im Schnitt",
-          "headline": "Was unter der Fliese steckt.",
+          "headline": "Was unter der\nFliese steckt.",
           "text": "Die Duschrinne im Bodenschnitt: Rinnenkörper, Geruchsverschluss, Haarsieb und Abdeckung, dazu alle Bodenschichten. Klicken Sie auf die Rinne und schauen Sie unter die Fliesen.",
           "labels": [
             "Blende",
