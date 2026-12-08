@@ -440,13 +440,13 @@
         "bg": "#1C1D1F",
         "ink": "#EEEBE6",
         "accent": "#FF6A1A",
-        "accentInk": "#141517"
+        "accentInk": "#FFFFFF"
       },
       "hero": {
         "kicker": "Für Metallbau, Maschinen- & Anlagenbau",
         "headline": "Ihre Maschine überzeugt, bevor sie gebaut ist.",
-        "lead": "DMW Agency macht aus Ihren STEP-, SolidWorks- oder Inventor-Daten Produktbilder, Explosionsdarstellungen, AR-Modelle und Animationen für Metall-, Maschinen- und Anlagenbau. Ihr Vertrieb zeigt jede Variante vor der Serie und Ihr Kunde versteht die Technik in Sekunden.",
-        "highlight": "versteht die Technik in Sekunden",
+        "lead": "Wir machen aus Ihren CAD-Daten Produktbilder, Explosionsdarstellungen, Animationen und AR-Modelle. So kann Ihr Vertrieb jede Variante zeigen und komplexe Technik auf Anhieb erklären.",
+        "highlight": "komplexe Technik auf Anhieb erklären",
         "statement": "Wir machen Ihre Technik verständlich, bevor das erste Teil gefertigt ist.",
         "proof": [
           "Aus STEP, SolidWorks & Inventor",
