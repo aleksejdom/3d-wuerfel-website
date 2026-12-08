@@ -55,7 +55,7 @@ const jsonld = [
     description: content.site.sub,
     slogan: content.site.claim.replace(/\n/g, ' '),
     areaServed: ['Deutschland', 'Österreich', 'Schweiz'],
-    address: { '@type': 'PostalAddress', streetAddress: 'Arnoldstr. 16', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
+    address: { '@type': 'PostalAddress', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
     telephone: '+49 159 06372543',
     sameAs: ['https://www.ad-d.info'],
     founder: { '@type': 'Person', '@id': `${site}/#person`, name: content.site.trust?.person.name ?? 'Aleksej Domowets', jobTitle: '3D-Artist & Digital Designer', image: `${site}/img/aleksej.webp`, url: `${site}/ueber-uns`, sameAs: ['https://www.ad-d.info'], knowsAbout: ['3D-Visualisierung', 'Webentwicklung', 'Online-Marketing'], worksFor: { '@id': `${site}/#org` } },

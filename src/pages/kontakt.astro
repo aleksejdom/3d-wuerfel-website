@@ -10,7 +10,7 @@ const jsonld = [{
   about: { '@id': `${site}/#org` },
   mainEntity: {
     '@type': 'ProfessionalService', '@id': `${site}/#org`, name: content.site.name, email: mail, telephone: '+49 159 06372543',
-    address: { '@type': 'PostalAddress', streetAddress: 'Arnoldstr. 16', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
+    address: { '@type': 'PostalAddress', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
   },
 }];
 ---
@@ -23,7 +23,7 @@ const jsonld = [{
 
   <h2>Direkt erreichen</h2>
   <address>
-    <p>DMW Agency · Aleksej Domowets<br />Arnoldstr. 16<br />70378 Stuttgart</p>
+    <p>DMW Agency · Aleksej Domowets<br />70378 Stuttgart</p>
     <p>E-Mail: <a href={`mailto:${mail}`}>{mail}</a><br />Telefon: <a href="tel:+4915906372543">0159 06372543</a></p>
   </address>
 
