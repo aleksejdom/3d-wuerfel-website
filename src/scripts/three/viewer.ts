@@ -87,7 +87,7 @@ export function initViewer(el: HTMLElement) {
   if (kind === 'greifer') { const t = initGripViewer(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'schaedel') return runLoop(el, initSkull(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'schuh') return runLoop(el, initShoe(el, renderer, scene, camera), () => renderer.render(scene, camera));
-  if (kind === 'earbuds') return runLoop(el, initEarbuds(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'earbuds') { const t = initEarbuds(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'ohr') return runLoop(el, initEarViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'villa' || kind === 'haus') renderer.toneMappingExposure = 1.05;
   const model = buildDemoModel(kind, material);

@@ -1067,7 +1067,8 @@
             "social": "/img/sanitaer/reel.webp",
             "search": "Badsanierung in der Nähe",
             "domain": "bad-mustermann.de"
-          }
+          },
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-website-laptop.webp"
         },
         "extra": {
           "headline": "Badplanung in 4 Schritten.",
@@ -1094,7 +1095,8 @@
               "title": "Armatur als Produktfilm",
               "image": "/img/sanitaer/armatur.webp"
             }
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-badplanung-3d.webp"
         },
         "konzept": {
           "headline": "Traumbad visualisieren.",
@@ -1233,7 +1235,8 @@
             "/media/agenturen-serum-navy.webp",
             "/media/agenturen-serum-creme.webp",
             "/media/agenturen-serum-schwarz.webp"
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-fahrrad-konfigurator.webp"
         },
         "visualisierung": {
           "headline": "Vom Graumodell zum Packshot.",
@@ -1244,8 +1247,9 @@
             "Foto",
             "Skizze"
           ],
-          "imageBefore": "/media/agenturen-kopfhoerer-clay.webp",
-          "imageAfter": "/media/agenturen-kopfhoerer-render.webp"
+          "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-akkuschrauber-graumodell.webp",
+          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-akkuschrauber-packshot.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-messestand.webp"
         },
         "fotomontage": {
           "headline": "Ihr Produkt. In jeder Welt.",
@@ -1277,13 +1281,15 @@
             "Chip"
           ],
           "kicker": "Features",
-          "model": "earbuds"
+          "model": "earbuds",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-kamera-explosion.webp"
         },
         "ar": {
           "headline": "Kampagnen zum Anfassen.",
           "text": "Der Laufschuh im 3D-Viewer: drehen, Farbe wechseln und per Smartphone in echter Größe auf den Gehweg stellen. Als Viewer im Shop, als QR-Code auf dem Plakat oder als AR-Kampagne. Ohne App.",
           "image": "/media/agenturen-ar-strasse.webp",
-          "kind": "schuh"
+          "kind": "schuh",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-ar-brille.webp"
         },
         "websites": {
           "headline": "Seiten, über die man spricht.",
@@ -1299,7 +1305,8 @@
             "social": "/media/agenturen-social.webp",
             "search": "3D-Agentur White Label",
             "domain": "kampagne-mustermann.de"
-          }
+          },
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-website-laptop.webp"
         },
         "extra": {
           "headline": "Ihr 3D-Team. Unter Ihrem Namen.",
@@ -1339,7 +1346,7 @@
         "konzept": {
           "headline": "Pitch gewinnen mit 3D.",
           "text": "Aus Scribble und Moodboard wird ein Bild, das im Pitch überzeugt, bevor das Budget steht.",
-          "image": "/media/agenturen-skizze.webp"
+          "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-konzept-sneaker.webp"
         }
       },
       "cta": {

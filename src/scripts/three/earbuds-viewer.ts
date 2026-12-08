@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { brushedMap, speckleMap } from './pbr';
 
 /**
  * Explosion of true wireless earbuds with their charging case (Agenturen, section 04).
@@ -10,8 +11,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
  */
 export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   camera.fov = 30; camera.near = 0.1; camera.far = 60; camera.updateProjectionMatrix();
-  const target = new THREE.Vector3(0, 1.35, 0);
-  camera.position.set(4.0, 3.7, 8.2);
+  const target = new THREE.Vector3(0, 1.75, 0);
+  camera.position.set(4.8, 4.5, 10.4);
   camera.lookAt(target);
   scene.traverse((o) => {
     const l = o as THREE.DirectionalLight;
@@ -27,13 +28,31 @@ export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
   const rimR = new THREE.PointLight('#ff6a4d', 14, 10, 1.6); rimR.position.set(3.2, 0.6, -1.5); scene.add(rimR);
 
   // materials
-  const shell = new THREE.MeshPhysicalMaterial({ color: '#16161a', roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.25 });
-  const matte = new THREE.MeshStandardMaterial({ color: '#202024', roughness: 0.7 });
-  const silicone = new THREE.MeshStandardMaterial({ color: '#2b2b30', roughness: 0.85 });
-  const red = new THREE.MeshStandardMaterial({ color: '#e5432e', metalness: 0.55, roughness: 0.28, emissive: '#6e0f05', emissiveIntensity: 0.35 });
-  const steel = new THREE.MeshStandardMaterial({ color: '#c9ccd1', metalness: 1, roughness: 0.22 });
-  const mesh = new THREE.MeshStandardMaterial({ color: '#3a3b40', metalness: 0.7, roughness: 0.5 });
-  const board = new THREE.MeshStandardMaterial({ color: '#17201b', roughness: 0.5 });
+  // soft-touch polycarbonate, anodised accent, liquid silicone, stainless grille, FR4 board with traces
+  const fine = speckleMap('softtouch', 3);
+  const shell = new THREE.MeshPhysicalMaterial({ color: '#18181c', roughness: 0.5, roughnessMap: fine, bumpMap: fine, bumpScale: 0.25, clearcoat: 0.55, clearcoatRoughness: 0.32 });
+  const matte = new THREE.MeshStandardMaterial({ color: '#202024', roughness: 0.7, bumpMap: fine, bumpScale: 0.2 });
+  const silicone = new THREE.MeshPhysicalMaterial({ color: '#2d2d33', roughness: 0.72, sheen: 0.4, sheenColor: new THREE.Color('#666670') });
+  const red = new THREE.MeshPhysicalMaterial({ color: '#e5432e', metalness: 0.8, roughness: 0.3, roughnessMap: brushedMap(), anisotropy: 0.5, clearcoat: 0.4 });
+  const steel = new THREE.MeshPhysicalMaterial({ color: '#c9ccd1', metalness: 1, roughness: 0.25, roughnessMap: brushedMap(), anisotropy: 0.6 });
+  const grille = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#000000';
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { x.beginPath(); x.arc(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 4.5, 0, Math.PI * 2); x.fill(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
+  })();
+  const mesh = new THREE.MeshStandardMaterial({ color: '#4a4b50', metalness: 0.85, roughness: 0.4, alphaMap: grille, alphaTest: 0.5, side: THREE.DoubleSide });
+  const pcbTex = (() => {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d')!;
+    x.fillStyle = '#123a26'; x.fillRect(0, 0, 1024, 512);
+    let seed = 9; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    x.strokeStyle = '#1f5a3a'; x.lineWidth = 3;
+    for (let i = 0; i < 70; i++) { let px = r() * 1024, py = r() * 512; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 4; k++) { if (k % 2) px += (r() - 0.5) * 300; else py += (r() - 0.5) * 200; x.lineTo(px, py); } x.stroke(); }
+    x.fillStyle = '#c9a24e'; for (let i = 0; i < 120; i++) { x.beginPath(); x.arc(r() * 1024, r() * 512, 3 + r() * 3, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#e8e6df'; x.font = '600 22px monospace'; x.fillText('U1  ANC-SOC  REV B', 560, 470); x.fillText('BT 5.3', 60, 60);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const board = new THREE.MeshPhysicalMaterial({ map: pcbTex, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.2 });
   const chipM = new THREE.MeshStandardMaterial({ color: '#0c0c0e', roughness: 0.3, metalness: 0.2 });
   const gold = new THREE.MeshStandardMaterial({ color: '#d2a95a', metalness: 1, roughness: 0.3 });
   const cell = new THREE.MeshStandardMaterial({ color: '#2a2c31', roughness: 0.45, metalness: 0.3 });
@@ -65,13 +84,18 @@ export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
 
   // case base (height 0.9) with a red ring at the parting line and two pockets on top
   const base = new THREE.Group(); group.add(base);
-  add(base, new RoundedBoxGeometry(2.5, 0.9, 1.4, 6, 0.4), shell, 0, 0.45, 0);
+  add(base, ring(2.5, 1.4, 0.4, 0.78, 0.09), shell, 0, 0.47, 0);                              // walls
+  add(base, new RoundedBoxGeometry(2.5, 0.16, 1.4, 6, 0.08), shell, 0, 0.08, 0);              // floor
   add(base, ring(2.52, 1.42, 0.42, 0.07), red, 0, 0.86, 0);
-  const inner = new THREE.MeshStandardMaterial({ color: '#0d0d0f', roughness: 0.92 });
-  add(base, new RoundedBoxGeometry(2.2, 0.02, 1.12, 3, 0.01), inner, 0, 0.9, 0);
+  const inner = new THREE.MeshStandardMaterial({ color: '#0d0d0f', roughness: 0.92, bumpMap: fine, bumpScale: 0.3 });
+  // insert with the two pockets: lifts out first so the inner parts can follow
+  const insert = new THREE.Group(); group.add(insert);
+  add(insert, new RoundedBoxGeometry(2.3, 0.04, 1.2, 3, 0.015), inner, 0, 0.9, 0);
   const pocket = new THREE.CircleGeometry(0.34, 32);
-  [-0.58, 0.58].forEach((x) => { const p = add(base, pocket, chipM, x, 0.912, 0.05); p.rotation.x = -Math.PI / 2; p.scale.set(1, 1.25, 1); });
+  [-0.58, 0.58].forEach((x) => { const p = add(insert, pocket, chipM, x, 0.922, 0.05); p.rotation.x = -Math.PI / 2; p.scale.set(1, 1.25, 1); });
+  [-0.58, 0.58].forEach((x) => { const m = add(insert, new THREE.CylinderGeometry(0.05, 0.05, 0.01, 20), new THREE.MeshStandardMaterial({ color: '#d2a95a', metalness: 1, roughness: 0.3 }), x, 0.925, -0.25); void m; });
   add(base, new RoundedBoxGeometry(0.34, 0.08, 0.04, 2, 0.02), steel, 0, 0.3, 0.705);       // USB-C port surround
+  add(base, new RoundedBoxGeometry(0.06, 0.06, 0.02, 2, 0.01), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#7dffb0', emissiveIntensity: 1.2 }), 0, 0.62, 0.705); // status LED
 
   // lid on a hinge at the back top edge, open at rest
   const hinge = new THREE.Group(); hinge.position.set(0, 0.9, -0.7); group.add(hinge);
@@ -81,11 +105,16 @@ export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
   hinge.rotation.x = -1.92;
 
   // earbud: head + ear tip + stem with red tip
+  const caps: THREE.Group[] = [];
   const bud = (side: 1 | -1) => {
     const g = new THREE.Group();
-    const head = add(g, new THREE.SphereGeometry(0.34, 40, 28), shell, 0, 0, 0); head.scale.set(1, 0.92, 0.86);
-    const tip = add(g, new THREE.SphereGeometry(0.2, 32, 20), silicone, -0.18 * side, 0.04, 0.22); tip.scale.set(0.9, 0.9, 1.1);
-    add(g, new THREE.CircleGeometry(0.06, 20), mesh, 0.21 * side, 0.12, 0.25).rotation.y = 0.5 * side;  // mic grille
+    // head in two halves: the front half (with ear tip) comes off to reveal the driver
+    const back = add(g, new THREE.SphereGeometry(0.34, 40, 28, Math.PI, Math.PI), shell, 0, 0, 0); back.scale.set(1, 0.92, 0.86);
+    const cap = new THREE.Group(); g.add(cap); caps.push(cap);
+    const front = add(cap, new THREE.SphereGeometry(0.34, 40, 28, 0, Math.PI), shell, 0, 0, 0); front.scale.set(1, 0.92, 0.86);
+    const tip = add(cap, new THREE.SphereGeometry(0.2, 32, 20), silicone, -0.18 * side, 0.04, 0.22); tip.scale.set(0.9, 0.9, 1.1);
+    add(cap, new THREE.CircleGeometry(0.06, 20), mesh, 0.21 * side, 0.12, 0.25).rotation.y = 0.5 * side;  // mic grille
+    add(g, new THREE.TorusGeometry(0.34, 0.008, 8, 64), red, 0, 0, 0).scale.set(1, 0.92, 1);         // parting line
     const stem = add(g, new THREE.CapsuleGeometry(0.11, 0.78, 8, 20), shell, 0.06 * side, -0.55, 0); stem.rotation.z = -0.08 * side;
     add(g, new THREE.CylinderGeometry(0.112, 0.112, 0.05, 24), red, 0.1 * side, -0.97, 0).rotation.z = -0.08 * side;
     return g;
@@ -103,8 +132,8 @@ export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
   add(driver, new THREE.SphereGeometry(0.07, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), steel, 0, 0.03, 0);
   add(driver, new THREE.CylinderGeometry(0.15, 0.15, 0.08, 32), steel, 0, -0.06, 0);
   add(driver, new THREE.CylinderGeometry(0.1, 0.1, 0.1, 32), red, 0, -0.14, 0);
-  driver.position.copy(budR.position); driver.rotation.set(0.9, 0, -0.6);
-  group.add(driver);
+  driver.rotation.x = Math.PI / 2; driver.scale.setScalar(0.92);
+  budR.add(driver);                                // sits inside the right earbud's head
 
   // battery (inside the case)
   const battery = new THREE.Group();
@@ -125,42 +154,51 @@ export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
   pcb.position.set(0.25, 0.62, 0.08);
   group.add(pcb);
 
-  // explosion paths (group space)
-  type Part = { obj: THREE.Object3D; base: THREE.Vector3; off: THREE.Vector3; rot?: [THREE.Euler, THREE.Euler] };
-  const parts: Part[] = [
-    { obj: hinge, base: hinge.position.clone(), off: new THREE.Vector3(-0.15, 1.25, -0.9) },
-    { obj: budL, base: budL.position.clone(), off: new THREE.Vector3(-1.75, 1.55, 0.6), rot: [budL.rotation.clone(), new THREE.Euler(0.15, 0.9, 0.35)] },
-    { obj: budR, base: budR.position.clone(), off: new THREE.Vector3(-0.55, 2.0, 0.35), rot: [budR.rotation.clone(), new THREE.Euler(0.1, -0.2, 0.25)] },
-    { obj: driver, base: driver.position.clone(), off: new THREE.Vector3(0.55, 1.45, 1.0), rot: [driver.rotation.clone(), new THREE.Euler(1.2, 0.3, -0.9)] },
-    { obj: battery, base: battery.position.clone(), off: new THREE.Vector3(1.4, 1.05, -0.4), rot: [battery.rotation.clone(), new THREE.Euler(0.25, -0.35, 0.15)] },
-    { obj: pcb, base: pcb.position.clone(), off: new THREE.Vector3(1.05, 0.25, 1.35), rot: [pcb.rotation.clone(), new THREE.Euler(0.55, -0.25, 0.2)] },
+  // staged explosion on straight, collision-free paths (group space):
+  // lid off → buds up and aside → earbud cap off, driver out → insert up → board up → battery up
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  type Step = { obj: THREE.Object3D; from: number; to: number; off: THREE.Vector3 };
+  const steps: Step[] = [
+    { obj: hinge, from: 0.0, to: 0.16, off: V(0, 1.6, -1.2) },
+    { obj: budL, from: 0.12, to: 0.28, off: V(0, 1.15, 0) }, { obj: budL, from: 0.26, to: 0.42, off: V(-1.95, 0.15, 0.25) },
+    { obj: budR, from: 0.14, to: 0.30, off: V(0, 1.15, 0) }, { obj: budR, from: 0.28, to: 0.44, off: V(1.95, 0.15, 0.25) },
+    { obj: caps[1], from: 0.44, to: 0.56, off: V(0, 0, 0.62) },
+    { obj: driver, from: 0.52, to: 0.66, off: V(0, 0, 0.34) },
+    { obj: insert, from: 0.42, to: 0.56, off: V(0, 2.45, 0) },
+    { obj: pcb, from: 0.56, to: 0.72, off: V(0, 1.95, 0) },
+    { obj: battery, from: 0.68, to: 0.86, off: V(0, 1.45, 0) },
   ];
+  const bases = new Map<THREE.Object3D, THREE.Vector3>();
+  steps.forEach((st) => { if (!bases.has(st.obj)) bases.set(st.obj, st.obj.position.clone()); });
+  const turnR = budR.rotation.clone(), turnL = budL.rotation.clone();
   const labelObj: Record<number, THREE.Object3D> = { 0: driver, 1: battery, 2: pcb };
   const state = { p: 0 };
   const labels = [...el.querySelectorAll<HTMLElement>('[data-label]')];
   const section = el.closest('section') ?? el;
   gsap.to(state, { p: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 70%', end: 'bottom 60%', scrub: 0.6 } });
   const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-  const tmp = new THREE.Quaternion(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  const o3 = (st: { obj: THREE.Object3D; from: number; to: number; off: THREE.Vector3 }) => st.obj.position.addScaledVector(st.off, ease((state.p - st.from) / (st.to - st.from)));
   el.dataset.ready = 'true';
 
   let t = 0;
   return (dt: number) => {
     t += dt;
-    parts.forEach((pt, i) => {
-      const k = ease((state.p - i * 0.04) / 0.8);
-      pt.obj.position.copy(pt.base).addScaledVector(pt.off, k);
-      pt.obj.position.y += Math.sin(t * 1.3 + i) * 0.025 * k;      // a little float once apart
-      if (pt.rot) { qa.setFromEuler(pt.rot[0]); qb.setFromEuler(pt.rot[1]); pt.obj.quaternion.copy(tmp.slerpQuaternions(qa, qb, k)); }
-    });
-    group.rotation.y = -0.42 + state.p * 0.25;
+    bases.forEach((b, o) => o.position.copy(b));
+    steps.forEach((st) => { o3(st); });
+    // once beside the case the buds turn so the opened right bud faces the viewer
+    const k = ease((state.p - 0.3) / 0.2);
+    budR.rotation.set(turnR.x, turnR.y * (1 - k) - 0.25 * k, turnR.z);
+    budL.rotation.set(turnL.x, turnL.y * (1 - k) + 0.6 * k, turnL.z);
+    const f = Math.min(1, state.p * 1.5);
+    [budL, budR, insert, pcb, battery].forEach((o, i) => (o.position.y += Math.sin(t * 1.2 + i) * 0.02 * f));
+    group.rotation.y = -0.42 + state.p * 0.2;
     const r = el.getBoundingClientRect();
     labels.forEach((lab) => {
       const obj = labelObj[Number(lab.dataset.label)];
       if (!obj) return;
       const v = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()).project(camera);
       lab.style.transform = `translate(${(v.x * 0.5 + 0.5) * r.width}px, ${(-v.y * 0.5 + 0.5) * r.height}px)`;
-      lab.style.opacity = String(Math.min(1, Math.max(0, (state.p - 0.45) * 3)));
+      lab.style.opacity = String(Math.min(1, Math.max(0, (state.p - 0.62) * 4)));
     });
   };
 }
