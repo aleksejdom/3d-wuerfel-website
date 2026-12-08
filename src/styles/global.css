@@ -203,3 +203,8 @@ body[data-branch='architektur'] .cta { background: radial-gradient(55% 70% at 92
 /* accent for text, icons and chart lines: pulled toward the text colour so it keeps contrast (WCAG AA) on dark pages */
 body { --accent-fg: color-mix(in oklab, var(--accent) 55%, var(--ink)); }
 html[data-theme='dark'] body { --accent-fg: color-mix(in oklab, var(--accent) 22%, var(--ink)); }
+
+/* drain panel: model choice only before opening, slider + back only while open */
+[data-drain] .drain__group .kicker { margin-bottom: 14px; }
+[data-drain].is-active .drain__group { display: none; }
+[data-drain]:not(.is-open) .drain__range, [data-drain]:not(.is-open) .drain__actions { display: none; }

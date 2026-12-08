@@ -245,7 +245,6 @@ export function initDrain(root: HTMLElement) {
   const labels = [...root.querySelectorAll<HTMLButtonElement>('[data-drain-part]')];
   const layerLabels = [...root.querySelectorAll<HTMLElement>('[data-drain-layer]')];
   const range = root.querySelector<HTMLInputElement>('[data-drain-range]')!;
-  const cleanBtn = root.querySelector<HTMLButtonElement>('[data-drain-clean]')!;
   const resetBtn = root.querySelector<HTMLButtonElement>('[data-drain-reset]')!;
   const title = root.querySelector<HTMLElement>('[data-drain-title]')!;
   const text = root.querySelector<HTMLElement>('[data-drain-text]')!;
@@ -270,25 +269,26 @@ export function initDrain(root: HTMLElement) {
   const explodeTo = (targets: Partial<Record<PartKey, number>>, d = 0.9) =>
     (Object.keys(parts) as PartKey[]).forEach((k) => gsap.to(parts[k], { e: targets[k] ?? 0, duration: d, ease: 'power3.inOut' }));
 
+  const ASSEMBLE_TEXT = 'Schieber nach rechts: Die Teile setzen sich zusammen. Nach links: Die Rinne zerlegt sich wieder. Teile antippen für Details.';
   const open = () => {
     if (st.mode === 'open') return;
     st.mode = 'open';
+    root.classList.add('is-active');   // model choice is locked while the floor is open
     hotspot.classList.add('is-hidden');
     setStep(2);
     const tl = gsap.timeline();
     tl.to(camera.position, { ...xyz(CAM.floor.pos), duration: 1.6, ease: 'power3.inOut' }, 0)
       .to(look, { ...xyz(CAM.floor.look), duration: 1.6, ease: 'power3.inOut' }, 0)
       .to(st, { cut: 1, duration: 1.2, ease: 'power2.inOut', onUpdate: () => setCut(st.cut) }, 0.9)
-      .add(() => { explodeTo({ abdeckung: 1, haarsieb: 1, geruch: model === 'edelstahl' ? 1 : 0.0 }); range.value = '0'; range.disabled = false; cleanBtn.disabled = false; root.classList.add('is-open'); }, 1.9)
-      .add(() => select('haarsieb'), 2.6);
+      .add(() => { explodeTo({ abdeckung: 1, haarsieb: 1, geruch: model === 'edelstahl' ? 1 : 0.0 }); range.value = '0'; range.disabled = false; root.classList.add('is-open'); title.textContent = 'Auseinander ↔ Montiert'; text.textContent = ASSEMBLE_TEXT; }, 1.9);
   };
   const close = () => {
     st.mode = 'closed';
-    root.classList.remove('is-open');
+    root.classList.remove('is-open', 'is-active');
     select(null);
-    title.textContent = 'Klicken Sie auf die Rinne';
-    text.textContent = 'Der Hotspot führt Sie auf Bodenhöhe und öffnet den Boden im Schnitt.';
-    range.disabled = true; cleanBtn.disabled = true; range.value = '0';
+    title.textContent = 'Modell wählen, dann Rinne ansehen';
+    text.textContent = 'Klicken Sie auf „Duschrinne ansehen“: Die Kamera fährt auf Bodenhöhe und der Boden öffnet sich im Schnitt.';
+    range.disabled = true; range.value = '0';
     explodeTo({}, 0.6);
     const tl = gsap.timeline();
     tl.to(st, { cut: 0, duration: 0.9, ease: 'power2.inOut', onUpdate: () => setCut(st.cut) }, 0.4)
@@ -301,29 +301,22 @@ export function initDrain(root: HTMLElement) {
   hotspot.addEventListener('click', open);
   resetBtn.addEventListener('click', close);
   labels.forEach((l) => l.addEventListener('click', () => select(l.dataset.drainPart as PartKey)));
+  // 0 = apart, 100 = assembled: every removable part follows the slider directly (no lag, no overshoot)
+  const lifts = (k: PartKey) => k === 'abdeckung' || k === 'haarsieb' || (k === 'geruch' && model === 'edelstahl');
   range.addEventListener('input', () => {
+    if (st.mode !== 'open') return;
     setStep(3);
-    const v = 1 - Number(range.value) / 100;   // 0 = apart, 100 = assembled
+    const v = 1 - Number(range.value) / 100;
     (Object.keys(parts) as PartKey[]).forEach((k) => {
-      const lifts = k === 'abdeckung' || k === 'haarsieb' || (k === 'geruch' && model === 'edelstahl');
-      gsap.to(parts[k], { e: lifts ? v : 0, duration: 0.25, ease: 'power2.out' });
+      gsap.killTweensOf(parts[k], 'e');
+      gsap.to(parts[k], { e: lifts(k) ? v : 0, duration: 0.18, ease: 'power1.out', overwrite: 'auto' });
     });
-  });
-  cleanBtn.addEventListener('click', () => {
-    setStep(3);
-    const rem = DRAIN_MODELS[model].removable;
-    const t: Partial<Record<PartKey, number>> = {};
-    rem.forEach((k) => (t[k] = 1.15));
-    explodeTo(t, 1.0);
-    range.value = '0';
-    title.textContent = 'Reinigung';
-    text.textContent = `Beim Modell „${DRAIN_MODELS[model].label}“ lassen sich ${rem.map((k) => DRAIN_PARTS[k].label).join(', ').replace(/, ([^,]*)$/, ' und $1')} ohne Werkzeug zur Reinigung entnehmen.`;
+    if (!selected) { title.textContent = Number(range.value) > 95 ? 'Montiert' : Number(range.value) < 5 ? 'Auseinander' : 'Zusammenbau'; text.textContent = ASSEMBLE_TEXT; }
   });
   root.querySelectorAll<HTMLButtonElement>('[data-drain-model]').forEach((b) => b.addEventListener('click', () => {
     root.querySelectorAll('[data-drain-model]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     model = b.dataset.drainModel as ModelKey;
     applyModel();
-    if (st.mode === 'open') explodeTo({ abdeckung: 1, haarsieb: 1, geruch: model === 'edelstahl' ? 1 : 0 });
     if (selected) select(selected);
   }));
 
