@@ -104,7 +104,7 @@ const data = {
       <div class="rotor__window" data-rotor>
         <ul class="rotor__list" data-rotor-list>
           {content.branches.map((b, i) => (
-            <li class={i === 0 ? 'is-on' : ''}><a class="rotor__link" href={`/${b.slug}`}>
+            <li class={i === 0 ? 'is-on' : ''}><a class="rotor__link" href={`/${b.slug}`} style={`--rc:${({ schreiner: '#5FAE83', metall: '#FF6A1A', medizin: '#7FD9BA', architektur: '#D2AE7E', sanitaer: '#6E9BFF', agenturen: '#FF5A3D' } as Record<string, string>)[b.slug] ?? 'currentColor'}`}>
               <span>{b.name}</span><ArrowUpRight class="rotor__arrow" size={56} stroke-width={2.2} aria-hidden="true" />
             </a></li>
           ))}
@@ -442,7 +442,7 @@ const data = {
   .rotor__list li { position: absolute; inset: 0; translate: 0 105%; opacity: 0; transition: translate .7s cubic-bezier(.7,0,.2,1), opacity .5s; }
   .rotor__list li.is-on { translate: 0 0; opacity: 1; }
   .rotor__list li.is-out { translate: 0 -105%; opacity: 0; }
-  .rotor__link { display: inline-flex; align-items: center; gap: .18em; color: var(--accent-fg); text-decoration: none; white-space: nowrap; }
+  .rotor__link { display: inline-flex; align-items: center; gap: .18em; color: var(--rc); text-decoration: none; white-space: nowrap; }
   .rotor__link span { background: linear-gradient(currentColor, currentColor) 0 92% / 0 .06em no-repeat; transition: background-size .4s cubic-bezier(.2,.8,.2,1); }
   .rotor :global(.rotor__arrow) { width: .62em; height: .62em; flex: none; opacity: 0; translate: -.2em .1em; transition: opacity .25s, translate .35s cubic-bezier(.2,.8,.2,1); }
   .rotor__window:hover .rotor__link span, .rotor__link:focus-visible span { background-size: 100% .06em; }
@@ -453,6 +453,7 @@ const data = {
     .rotor__window { height: 2.3em; }
     .rotor :global(.rotor__arrow) { opacity: 1; translate: 0 0; }
   }
+  :global(html:not([data-theme='dark'])) .rotor__link { color: color-mix(in oklab, var(--rc) 72%, #000); }
   @media (prefers-reduced-motion: reduce) { .rotor__list li { transition: none; } }
 </style>
 
