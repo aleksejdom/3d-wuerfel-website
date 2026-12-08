@@ -150,7 +150,7 @@ const jsonld = [
       <>
         <section class="xhero" data-xhero aria-label={hero.kicker}>
           <figure class="xhero__media" data-xhero-media>
-            <img src={hero.image} alt={hero.imageLabel ?? ''} fetchpriority="high" data-xhero-img />
+            <img src={hero.image} alt={hero.imageLabel ?? ''} fetchpriority="high" data-xhero-img style={`--focus-m:${(hero as { mobileFocus?: string }).mobileFocus ?? '50%'}`} />
             <span class="xhero__shade" aria-hidden="true"></span>
             <div class="xhero__copy" data-xhero-copy>
               <p class="kicker xhero__kicker">{hero.kicker}</p>
@@ -771,7 +771,7 @@ const jsonld = [
     <section class="sec wrap overview" aria-labelledby="overview-title">
       <header class="sec__head">
         <p class="kicker">Alles auf einen Blick</p>
-        <h2 class="h2" id="overview-title" data-split>Acht Leistungen.<br /> Ein Ansprechpartner.</h2>
+        <h2 class="h2" id="overview-title" data-split data-label="Acht Leistungen. Ein Ansprechpartner.">Acht Leistungen.<br /> <span class="d-only">Ein Ansprechpartner.</span><span class="m-only">Ein Ansprech-<br />partner.</span></h2>
       </header>
       <ol class="stack" data-stack>
         {services.map((s, i) => (
@@ -1397,6 +1397,7 @@ const jsonld = [
   .arrow[data-car='1']:hover:not(:disabled) svg { transform: translateX(3px); }
   .arrow[data-car='-1']:hover:not(:disabled) svg { transform: translateX(-3px); }
   .arrow:disabled { opacity: .28; cursor: default; }
+  .m-only { display: none; }
   .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: min(46%, 640px); gap: clamp(14px, 1.8vw, 26px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
   .carousel::-webkit-scrollbar { display: none; }
   .carousel[data-drag] { cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -1595,6 +1596,13 @@ const jsonld = [
     .switch { right: 12px; }
     .sec__head--row { flex-direction: column; align-items: flex-start; }
     .carousel { grid-auto-columns: 84%; }
+    .d-only { display: none; }
+    .m-only { display: inline; }
+    /* phone: keep the hero motif in frame (per-branch horizontal focus point) */
+    .xhero__media img { object-position: var(--focus-m, 50%) 50%; }
+    /* bento: card titles readable, stat value at text size */
+    .bento .kicker { font-size: 14px; letter-spacing: .1em; }
+    .bento__stat b, .bento__stat span { font-size: 16px; line-height: 1.3; letter-spacing: 0; }
     .arrows { display: none; }
     .fields { grid-template-columns: 1fr; }
     .cubenav { top: auto; bottom: 12px; right: 50%; translate: 50% 0; flex-direction: row; border-radius: 999px; padding: 4px 10px; }
@@ -2065,6 +2073,7 @@ const jsonld = [
         aria: /^H[1-6]$/.test(el.tagName) ? 'auto' : 'none',
         onSplit: (self) => {
           gsap.set(el, { visibility: 'visible' });
+          if (el.dataset.label) el.setAttribute('aria-label', el.dataset.label);
           if (hero) {
             return gsap.from(self.words, { yPercent: 115, rotate: 4, duration: 1.1, ease: 'expo.out', stagger: 0.07, delay: 0.15 });
           }

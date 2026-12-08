@@ -146,7 +146,8 @@
         "statement": "Wir machen Ihr Handwerk sichtbar, bevor der Auftrag unterschrieben ist.",
         "image": "/media/schreiner-hero.webp",
         "imageLabel": "3D-Rendering · Küche in Räuchereiche",
-        "metaDescription": "3D-Visualisierung, Konfigurator und AR für Schreinereien: Aus CAD-Daten oder Skizze werden fotorealistische Möbelbilder und Filme. Antwort in 24 h."
+        "metaDescription": "3D-Visualisierung, Konfigurator und AR für Schreinereien: Aus CAD-Daten oder Skizze werden fotorealistische Möbelbilder und Filme. Antwort in 24 h.",
+        "mobileFocus": "60%"
       },
       "demo": "sideboard",
       "theme": {
@@ -458,7 +459,8 @@
         ],
         "image": "/media/metall-hero2.webp",
         "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl",
-        "metaDescription": "3D-Produktbilder, Explosionsdarstellungen und AR für Metall- und Maschinenbau: aus STEP-, SolidWorks- oder Inventor-Daten. Antwort in 24 h."
+        "metaDescription": "3D-Produktbilder, Explosionsdarstellungen und AR für Metall- und Maschinenbau: aus STEP-, SolidWorks- oder Inventor-Daten. Antwort in 24 h.",
+        "mobileFocus": "84%"
       },
       "ui": {
         "subject": "Absperrschieber",
@@ -689,7 +691,8 @@
         ],
         "image": "/media/medizin-hero.webp",
         "imageLabel": "3D-Rendering · Behandlungsraum mit Dentaleinheit",
-        "metaDescription": "3D-Visualisierung für Medizintechnik, Dental und Praxen: Produktbilder, anatomische 3D-Modelle, AR und Praxis-Rundgänge. Antwort in 24 h."
+        "metaDescription": "3D-Visualisierung für Medizintechnik, Dental und Praxen: Produktbilder, anatomische 3D-Modelle, AR und Praxis-Rundgänge. Antwort in 24 h.",
+        "mobileFocus": "72%"
       },
       "ui": {
         "subject": "Behandlungsstuhl",
@@ -914,7 +917,8 @@
         ],
         "image": "/media/architektur-hero.webp",
         "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne",
-        "metaDescription": "Architekturvisualisierung, Rundgänge und Fotomontagen für Architekten, Bauträger und Makler: aus Plänen oder Skizze. Antwort in 24 h."
+        "metaDescription": "Architekturvisualisierung, Rundgänge und Fotomontagen für Architekten, Bauträger und Makler: aus Plänen oder Skizze. Antwort in 24 h.",
+        "mobileFocus": "74%"
       },
       "ui": {
         "subject": "Fassade",
@@ -1394,7 +1398,8 @@
         ],
         "image": "/media/agenturen-hero.webp",
         "imageLabel": "3D-Rendering · Serum mit Faltschachtel",
-        "metaDescription": "3D im White Label für Agenturen: Packshots, Farbvarianten, Explosionsbilder, AR und WebGL-Kampagnen, mit NDA. Antwort in 24 h."
+        "metaDescription": "3D im White Label für Agenturen: Packshots, Farbvarianten, Explosionsbilder, AR und WebGL-Kampagnen, mit NDA. Antwort in 24 h.",
+        "mobileFocus": "70%"
       },
       "ui": {
         "subject": "Serum",
