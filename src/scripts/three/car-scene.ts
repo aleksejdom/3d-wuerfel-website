@@ -180,7 +180,26 @@ export async function createCubeScene(opts: SceneOptions) {
 
   // ---------- ramps: wedges the car can drive up and jump off ----------
   interface Ramp { c: THREE.Vector3; yaw: number; len: number; wid: number; hgt: number; mesh: THREE.Mesh; rb?: RAPIER.RigidBody }
-  const rampMat = new THREE.MeshStandardMaterial({ color: '#d8d0c4', roughness: 0.75 });
+  // skate-park style ramp: painted body, birch plywood deck with screw rows, steel coping and kick plate
+  const rampMat = new THREE.MeshStandardMaterial({ color: '#3a3936', roughness: 0.8 });
+  const deckTex = (() => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#e2cfa8'; g.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 90; i++) {           // birch grain
+      g.strokeStyle = `rgba(150,110,60,${0.06 + Math.random() * 0.1})`; g.lineWidth = 1 + Math.random() * 1.5;
+      const y = Math.random() * 256; g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= 512; x += 64) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 4);
+      g.stroke();
+    }
+    for (const y of [0, 128, 256]) { g.fillStyle = 'rgba(90,60,30,.35)'; g.fillRect(0, y - 1.5, 512, 3); }   // sheet joints
+    g.fillStyle = 'rgba(60,55,50,.75)';
+    for (const y of [10, 118, 138, 246]) for (let x = 24; x < 512; x += 48) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }  // screws
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  })();
+  const deckMat = new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.7 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: '#c9ccd0', roughness: 0.28, metalness: 1 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#c8a776', roughness: 0.75 });
   const stripeMat = new THREE.MeshBasicMaterial({ color: opts.accent });
   const ramps: Ramp[] = [];
   const addRamp = (x: number, z: number, yaw: number, len = 1.9, wid = 1.3, hgt = 0.55) => {
@@ -193,14 +212,33 @@ export async function createCubeScene(opts: SceneOptions) {
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.position.set(x, 0, z);
     mesh.rotation.y = yaw;
+    const slope = Math.atan2(hgt, len), L = Math.hypot(len, hgt);
+    const sh = <T extends THREE.Mesh>(m: T) => { m.castShadow = true; m.receiveShadow = true; mesh.add(m); return m; };
+    // plywood deck lying on the slope
+    const deck = sh(new THREE.Mesh(new THREE.BoxGeometry(L, 0.02, wid * 0.98), deckMat));
+    deck.position.set(0, hgt / 2 + 0.012, 0); deck.rotation.z = slope;
+    // steel coping along the top edge, kick plate at the bottom
+    const coping = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, wid, 18).rotateX(Math.PI / 2), steelMat));
+    coping.position.set(len / 2 - 0.02, hgt + 0.012, 0);
+    const kick = sh(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, wid * 0.98), steelMat));
+    kick.position.set(-len / 2 + 0.1, 0.03, 0); kick.rotation.z = slope;
+    // accent band along both side edges of the slope
+    for (const zz of [-wid / 2 - 0.002, wid / 2 + 0.002]) {
+      const band = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.06), stripeMat);
+      band.position.set(0, hgt / 2 - 0.02, zz); band.rotation.set(0, zz < 0 ? Math.PI : 0, zz < 0 ? -slope : slope); mesh.add(band);
+    }
+    // timber frame visible at the open back: posts and a cross brace
+    for (const zz of [-wid / 2 + 0.06, 0, wid / 2 - 0.06]) {
+      const post = sh(new THREE.Mesh(new THREE.BoxGeometry(0.06, hgt, 0.06), frameMat)); post.position.set(len / 2 + 0.03, hgt / 2, zz);
+    }
+    const brace = sh(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, wid), frameMat)); brace.position.set(len / 2 + 0.03, hgt * 0.45, 0);
     // chevrons on the slope show the driving direction
-    const slope = Math.atan2(hgt, len);
     for (let i = 0; i < 3; i++) {
       const shape = new THREE.Shape();
       shape.moveTo(-0.09, -0.22); shape.lineTo(0.05, 0); shape.lineTo(-0.09, 0.22); shape.lineTo(-0.03, 0.22); shape.lineTo(0.11, 0); shape.lineTo(-0.03, -0.22);
       const chev = new THREE.Mesh(new THREE.ShapeGeometry(shape), stripeMat);
       const u = -len / 2 + len * (0.3 + i * 0.22);
-      chev.position.set(u, (hgt * (u + len / 2)) / len + 0.006, 0);
+      chev.position.set(u, (hgt * (u + len / 2)) / len + 0.026, 0);
       chev.rotation.set(-Math.PI / 2, 0, 0);
       chev.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), slope);
       mesh.add(chev);
