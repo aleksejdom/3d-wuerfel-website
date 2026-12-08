@@ -424,13 +424,13 @@ const data = {
   .tabbar { display: none; }
   @media (max-width: 900px) {
     .tabbar {
-      display: block; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 50;
-      border-radius: 22px; background: color-mix(in oklab, var(--bg) 93%, transparent); transition: translate .35s cubic-bezier(.2,.8,.2,1), opacity .3s; border: 1px solid var(--line);
+      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding-bottom: env(safe-area-inset-bottom);
+      border-radius: 20px 20px 0 0; border-bottom: 0; background: color-mix(in oklab, var(--bg) 93%, transparent); transition: translate .35s cubic-bezier(.2,.8,.2,1), opacity .3s; border: 1px solid var(--line);
       backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 30px rgb(0 0 0 / .28);
       -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
       mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
     }
-    .tabbar.is-away { translate: 0 calc(100% + 24px); opacity: 0; pointer-events: none; }
+    .tabbar.is-away { translate: 0 100%; opacity: 0; pointer-events: none; }
     .tabbar__list { display: flex; gap: 2px; margin: 0; padding: 7px 10px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
     .tabbar__list::-webkit-scrollbar { display: none; }
     .tabbar__list li { flex: none; scroll-snap-align: start; }
@@ -439,7 +439,7 @@ const data = {
     .tabbar__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--tb-bg); color: var(--tb-ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 3px 8px rgb(0 0 0 / .22); }
     .tabbar__name { font: 500 11.5px/1.1 var(--sans); white-space: nowrap; }
     /* keep the page end clear of the bar */
-    :global(body) { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+    :global(body) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   }
   /* branch rotor */
   .rotor { padding-block: clamp(72px, 10vw, 150px); }

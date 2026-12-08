@@ -1,6 +1,6 @@
 ---
 import { servicesFor, type Branch, type Content } from '../lib/content';
-import { ArrowUp, ArrowUpRight, Monitor, Moon, Sun } from '@lucide/astro';
+import { ArrowUp, ArrowUpRight, ChevronDown, Monitor, Moon, Sun } from '@lucide/astro';
 interface Props { content: Content; branch?: Branch }
 const { content, branch } = Astro.props;
 const current = branch ?? content.branches[0];
@@ -15,22 +15,22 @@ const year = new Date().getFullYear();
         <a class="sf__mail" href={`mailto:${content.site.email}`}>{content.site.email} <ArrowUpRight size={22} stroke-width={1.6} /></a>
       </div>
       <nav class="sf__cols" aria-label="Fußnavigation">
-        <div class="sf__col sf__col--wide">
-          <p class="sf__label">Leistungen</p>
+        <details class="sf__col sf__col--wide" open data-acc>
+          <summary class="sf__label">Leistungen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
           <ul>{services.map((s) => <li><a href={`/${current.slug}/${s.slug}`}>{s.cube.replace(/­/g, '')}</a></li>)}</ul>
-        </div>
-        <div class="sf__col">
-          <p class="sf__label">Branchen</p>
+        </details>
+        <details class="sf__col" open data-acc>
+          <summary class="sf__label">Branchen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
           <ul>{content.branches.map((b) => <li><a href={`/${b.slug}`} aria-current={b.slug === branch?.slug ? 'page' : undefined}>{b.name}</a></li>)}</ul>
-        </div>
-        <div class="sf__col">
-          <p class="sf__label">Kontakt</p>
+        </details>
+        <details class="sf__col" open data-acc>
+          <summary class="sf__label">Kontakt<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
           <ul>
             <li><a href={`/${current.slug}#anfrage`}>Projekt anfragen</a></li>
             <li><a href={`mailto:${content.site.email}`}>E-Mail schreiben</a></li>
             <li><a href="/">Zu den Würfeln</a></li>
           </ul>
-        </div>
+        </details>
       </nav>
     </div>
 
@@ -71,6 +71,9 @@ const year = new Date().getFullYear();
   .sf__mail:hover { color: #fff; }
   .sf__cols { display: grid; grid-template-columns: 1.3fr 1fr .8fr; gap: 32px; }
   .sf__label { margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px solid rgb(255 255 255 / .16); font: 400 13px/1 var(--mono); color: rgb(244 242 238 / .55); }
+  .sf__col summary { list-style: none; display: flex; align-items: center; justify-content: space-between; cursor: default; }
+  .sf__col summary::-webkit-details-marker { display: none; }
+  .sf__col :global(.sf__chev) { display: none; }
   .sf__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .sf__col--wide ul { grid-template-columns: 1fr 1fr; column-gap: 20px; }
   .sf__col a { color: #f4f2ee; text-decoration: none; font-size: 15px; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ease); }
@@ -93,7 +96,24 @@ const year = new Date().getFullYear();
     .sf__cols { grid-template-columns: 1fr 1fr; }
     .sf__col--wide { grid-column: 1 / -1; }
   }
+  /* phone: the three link groups fold into accordions */
+  @media (max-width: 760px) {
+    .sf__cols { grid-template-columns: 1fr; gap: 0; }
+    .sf__col { border-bottom: 1px solid rgb(255 255 255 / .16); }
+    .sf__col summary { margin: 0; padding: 18px 0; border: 0; cursor: pointer; font: 500 17px/1 var(--head); letter-spacing: -0.01em; color: #f4f2ee; }
+    .sf__col :global(.sf__chev) { display: block; transition: rotate .3s var(--ease); color: rgb(244 242 238 / .6); }
+    .sf__col[open] :global(.sf__chev) { rotate: 180deg; }
+    .sf__col ul, .sf__col--wide ul { grid-template-columns: 1fr; gap: 14px; padding: 0 0 20px; }
+  }
 </style>
+<script>
+  // phone: accordions start closed; desktop keeps all groups open and not foldable
+  const mq = matchMedia('(max-width: 760px)');
+  const accs = [...document.querySelectorAll<HTMLDetailsElement>('[data-acc]')];
+  const sync = () => accs.forEach((d) => (d.open = !mq.matches));
+  sync(); mq.addEventListener('change', sync);
+  accs.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => { if (!mq.matches) e.preventDefault(); }));
+</script>
 
 <script>
   import { gsap } from 'gsap';
