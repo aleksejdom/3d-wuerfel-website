@@ -8,7 +8,7 @@ import type { Content } from '../lib/content';
 interface Props { content: Content; title: string; description: string; path: string }
 const { content, title, description, path } = Astro.props;
 ---
-<Base title={`${title} – ${content.site.name}, 3D-Agentur Stuttgart`} description={description} canonical={path}>
+<Base title={`${title} – ${content.site.name} Stuttgart`} description={description} canonical={path}>
   <meta name="robots" content="noindex, follow" slot="head" />
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
