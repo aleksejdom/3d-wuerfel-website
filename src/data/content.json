@@ -542,7 +542,7 @@
       },
       "sections": {
         "konfigurator": {
-          "headline": "Jede Variante. Ohne Prototyp.",
+          "headline": "Jede Variante.\nOhne Prototyp.",
           "text": "Mint, Anthrazit, Sand oder Weiß: Polster, Lackierung und Ausführung wechseln live am Produkt. Ihr Vertrieb zeigt jede Variante, ohne einen Prototyp zu bauen.",
           "options": [
             "Mint",
@@ -676,7 +676,7 @@
       "hero": {
         "kicker": "Für Medizintechnik, Dental & Praxen",
         "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
-        "lead": "DMW Agency erstellt 3D-Visualisierungen für Medizintechnik, Dentalindustrie und Arztpraxen.\nAus CAD-Daten, Grundrissen oder Skizzen entstehen fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und virtuelle Praxisrundgänge.\nSo verstehen Ärzte, Patienten und Einkäufer komplexe Geräte und neue Räume, bevor produziert oder umgebaut wird.",
+        "lead": "DMW Agency erstellt 3D-Visualisierungen für Medizintechnik, Dental und Arztpraxen.\nAus CAD-Daten, Grundrissen oder Skizzen entstehen Produktbilder, Explosionsdarstellungen, AR-Modelle und virtuelle Rundgänge.\nÄrzte, Patienten und Einkäufer verstehen Geräte und Räume, bevor produziert oder umgebaut wird.",
         "highlight": "bevor produziert oder umgebaut wird",
         "statement": "Wir machen sichtbar, was noch nicht existiert.",
         "proof": [
