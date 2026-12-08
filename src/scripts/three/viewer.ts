@@ -15,6 +15,7 @@ import { initShoe } from './shoe-viewer';
 import { initEarbuds } from './earbuds-viewer';
 import { makeCubeMaterial } from './cube-materials';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { aoRenderer } from './pbr';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -81,8 +82,8 @@ export function initViewer(el: HTMLElement) {
   const material = el.dataset.material || 'eiche';
   const { renderer, scene, camera } = baseScene(el);
   if (kind === 'villa') return runLoop(el, initVilla(el, renderer, scene, camera), () => renderer.render(scene, camera));
-  if (kind === 'empfang') return runLoop(el, initReception(el, renderer, scene, camera), () => renderer.render(scene, camera));
-  if (kind === 'kueche') return runLoop(el, initKitchen(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'empfang') { const t = initReception(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
+  if (kind === 'kueche') { const t = initKitchen(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'greifer') return runLoop(el, initGripViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'schaedel') return runLoop(el, initSkull(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'schuh') return runLoop(el, initShoe(el, renderer, scene, camera), () => renderer.render(scene, camera));

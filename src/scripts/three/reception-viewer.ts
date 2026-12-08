@@ -4,6 +4,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { makeMaterial } from './materials';
+import { boxUV, photoConcrete, photoWood } from './pbr';
+
+const WOODS: Record<string, 'eiche' | 'nussbaum' | 'esche'> = { eiche: 'eiche', nussbaum: 'nussbaum', esche: 'esche', holz: 'eiche' };
+/** lamella finish: photographed veneers for the woods, satin lacquer for the colours */
+function lamellaMat(key: string): THREE.Material {
+  if (WOODS[key]) return photoWood(WOODS[key]);
+  const m = makeMaterial(key);
+  if ((m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) Object.assign(m, { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35 });
+  else m.roughness = Math.min(m.roughness, 0.6);
+  return m;
+}
 
 /**
  * Reception set for the Schreiner AR section, from the uploaded scene (/models/empfang.glb):
@@ -42,20 +53,18 @@ export function initReception(el: HTMLElement, renderer: THREE.WebGLRenderer, sc
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.addEventListener('start', () => (controls.autoRotate = false));
 
-  const tex = (src: string, rep: number) => {
-    const t = new THREE.TextureLoader().load(src);
-    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep);
-    return t;
-  };
-  const concrete = new THREE.MeshStandardMaterial({ map: tex('/models/tex/beton.jpg', 0.02), color: '#a39b91', roughness: 0.9 });
-  const solid = new THREE.MeshPhysicalMaterial({ color: '#f1efea', roughness: 0.35, clearcoat: 0.5 });
-  const greens = ['#3f6b35', '#56803f', '#2f5a2c', '#6a8f4a'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide }));
-  const olive = new THREE.MeshStandardMaterial({ color: '#8a9a5f', roughness: 0.7, side: THREE.DoubleSide });
+  const concrete = photoConcrete('#c9c3bb');
+  // mineral solid surface: warm white, satin, a hint of translucency at the edges
+  const solid = new THREE.MeshPhysicalMaterial({ color: '#efece6', roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.25, sheen: 0.2, sheenColor: new THREE.Color('#ffffff') });
+  // leaves: muted natural greens with a waxy sheen and light passing through, not flat game colours
+  const leaf = (c: string) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.48, sheen: 0.6, sheenRoughness: 0.4, sheenColor: new THREE.Color('#c8e0a8'), transmission: 0.08, thickness: 0.2, side: THREE.DoubleSide });
+  const greens = ['#3d5a32', '#4c6b3a', '#33502c', '#5c7546', '#46613a'].map(leaf);
+  const olive = new THREE.MeshPhysicalMaterial({ color: '#8b8a6a', roughness: 0.62, sheen: 0.4, sheenColor: new THREE.Color('#d9d4b0'), side: THREE.DoubleSide });
   const chrome = new THREE.MeshStandardMaterial({ color: '#d6d8db', metalness: 1, roughness: 0.18 });
   const leather = new THREE.MeshPhysicalMaterial({ color: '#2f2a27', roughness: 0.55, sheen: 0.3, sheenColor: new THREE.Color('#6b5d55') });
   const rubber = new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.7 });
   const brass = new THREE.MeshStandardMaterial({ color: '#c8a35c', metalness: 1, roughness: 0.28 });
-  let lamella: THREE.Material = makeMaterial('eiche');
+  let lamella: THREE.Material = lamellaMat('eiche');
 
   const set = new THREE.Group(); set.name = 'Empfang';
   set.rotation.y = Math.PI;                 // modelled facing −z; the visitor side faces the camera
@@ -81,15 +90,15 @@ export function initReception(el: HTMLElement, renderer: THREE.WebGLRenderer, sc
       m.castShadow = true; m.receiveShadow = true;
       if (/^Mac_Manitor/.test(n)) macBox = new THREE.Box3().setFromObject(m).applyMatrix4(set.matrixWorld.clone().invert());
       if (/^Mac_/.test(n)) { m.removeFromParent(); return; }      // replaced by a plain laptop below
-      if (/Reception_Desk/.test(n)) { m.material = lamella; deskMeshes.push(m); }
+      if (/Reception_Desk/.test(n)) { m.geometry = boxUV(m.geometry, m.matrixWorld, { grain: 1, tile: 0.8 }); m.material = lamella; deskMeshes.push(m); }
       else if (/Reception_Add/.test(n)) { m.material = solid; deskMeshes.push(m); }
-      else if (/Wall/.test(n)) m.material = concrete;
+      else if (/Wall/.test(n)) { m.geometry = boxUV(m.geometry, m.matrixWorld, { grain: 0, tile: 2.2 }); m.material = concrete; }
       else if (/Structure/.test(n)) m.material = chrome;            // office chair frame
       else if (/Seating/.test(n)) m.material = leather;
       else if (/Wheel/.test(n)) m.material = rubber;
       else if (/Vase/.test(n)) { m.material = brass; vase = m; }
       else if (/Dried_Branch/.test(n)) { m.material = olive; m.castShadow = false; branches.push(m); }
-      else { m.material = greens[gi++ % greens.length]; m.castShadow = false; }
+      else { m.material = greens[gi++ % greens.length]; }
     });
     // counter parts (and what stands on it) into their own group so the length scales them along x
     [...deskMeshes, ...(vase ? [vase] : []), ...branches].forEach((m) => desk.attach(m));
@@ -120,7 +129,7 @@ export function initReception(el: HTMLElement, renderer: THREE.WebGLRenderer, sc
   }
 
   el.addEventListener('ad3d:material', ((e: CustomEvent<string>) => {
-    lamella = makeMaterial(e.detail);
+    lamella = lamellaMat(e.detail);
     deskMeshes.forEach((m) => { if (m.material !== solid) m.material = lamella; });
   }) as EventListener);
   el.addEventListener('ad3d:length', ((e: CustomEvent<number>) => {

@@ -5,7 +5,7 @@ import SiteFooter from './SiteFooter.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import BranchMenu from './BranchMenu.astro';
 import { createChallenge } from '../lib/captcha';
-import { Box, Check, X, ArrowLeft, ArrowRight, ArrowUpRight, BadgeEuro, Camera, ChevronDown, Clock, Heart, MessageCircle, MoveHorizontal, Rotate3d, Search, Send, ShieldCheck, Upload } from '@lucide/astro';
+import { Box, Check, Clapperboard, Grid3x3, MoreHorizontal, Play, X, ArrowLeft, ArrowRight, ArrowUpRight, BadgeEuro, Camera, ChevronDown, Clock, Heart, MessageCircle, MoveHorizontal, Rotate3d, Search, Send, ShieldCheck, Upload } from '@lucide/astro';
 import { servicesFor, type Branch, type Content } from '../lib/content';
 import { OPTION_MATERIALS, SWATCH } from '../scripts/three/materials';
 import { TILE_LOOKS } from '../scripts/three/tiles';
@@ -64,8 +64,11 @@ const summary = branch.summary ?? [];
 // one picture per service for the stacked overview cards (falls back to a material gradient)
 const thumbs = [
   sec.konfigurator.images?.[0] ?? sec.konfigurator.image, sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => /Sideboard|Schnitt/.test(c.title)) ?? cards[1])?.image,
-  sec.ar.image, web?.social, cards[0]?.image, sec.konzept.image,
+  sec.ar.cardImage ?? sec.ar.image, sec.websites.cardImage ?? web?.social, sec.extra.cardImage ?? cards[0]?.image, sec.konzept.image,
 ];
+// several posts for the social-media feed in the phone (unique branch images, social motif first)
+const feed = [...new Set([web?.social, ...thumbs, sec.visualisierung.imageBefore, sec.konzept.image].filter((x): x is string => !!x))].slice(0, 9);
+const handle = (web?.domain ?? 'ihre-marke.de').split('.')[0];
 const stackHead = [
   sec.konfigurator.headline, sec.visualisierung.headline, sec.fotomontage.headline, sec.explosion.headline,
   sec.ar.headline, sec.websites.headline, sec.extra.headline, sec.konzept.headline,
@@ -150,7 +153,7 @@ const jsonld = [
               <p class="kicker xhero__kicker">{hero.kicker}</p>
               <h1 class="xhero__title" data-split="hero">{hero.headline}</h1>
             </div>
-            {hero.imageLabel && <figcaption class="pill glass xhero__label">{hero.imageLabel}</figcaption>}
+            {hero.imageLabel && <figcaption class="note xhero__label">{hero.imageLabel}</figcaption>}
             <a class="xhero__scroll" href="#einstieg" aria-label="Weiter scrollen"><span></span></a>
           </figure>
         </section>
@@ -217,7 +220,7 @@ const jsonld = [
         <div class="tiles">
           <div class="viewer card tiles__stage" data-viewer data-mode="konfig" data-kind="dusche" data-material="travertin" id="konfig-viewer">
             <span class="viewer__hint chip">Ziehen zum Drehen</span>
-            <span class="pill glass tiles__now" data-tile-now>Travertinoptik in Sand</span>
+            <span class="note tiles__now" data-tile-now>Travertinoptik in Sand</span>
           </div>
           <div class="tiles__panel card card--white" data-tile-panel>
             <div class="tiles__group">
@@ -301,8 +304,8 @@ const jsonld = [
           {scenes.length
             ? scenes.map((s, i) => <img class={`room__after${i === 0 ? ' is-scene' : ''}`} data-scene={i} data-scene-label={s.label} src={s.image} alt={`${ui.roomAfter}: ${s.label}`} loading="lazy" />)
             : <img class="room__after" src={sec.fotomontage.imageAfter} alt={ui.roomAfter} loading="lazy" />}
-          <span class="pill glass room__pill room__pill--a">{ui.roomPill}</span>
-          <span class="pill glass room__pill room__pill--b" data-room-label>Vorher</span>
+          <span class="note room__pill room__pill--a">{ui.roomPill}</span>
+          <span class="note room__pill room__pill--b" data-room-label>Vorher</span>
           <button type="button" class="switch glass" data-room-switch role="switch" aria-checked="false" aria-label="Vorher / Nachher umschalten"><span></span></button>
         </figure>
       ) : (
@@ -442,10 +445,10 @@ const jsonld = [
             <h2 class="h2" data-split>{sec.explosion.headline}</h2>
           </hgroup>
           <p class="lead">{sec.explosion.text}</p>
-          <p class="kicker kicker--muted">Scrollen zum Zerlegen</p>
+          <p class="kicker kicker--muted">{sec.explosion.model === 'kueche' ? 'Scrollen zum Zusammenbauen' : 'Scrollen zum Zerlegen'}</p>
         </header>
         <div class="viewer viewer--explode" data-viewer data-mode="explode" data-kind={sec.explosion.model ?? branch.demo} data-material={branch.demo === 'sideboard' ? 'nussbaum' : mat}>
-          {(sec.explosion.labels ?? []).map((l, i) => <span class="part-label pill glass" data-label={i}><i></i>{l}</span>)}
+          {(sec.explosion.labels ?? []).map((l, i) => <span class="part-label note" data-label={i}><i></i>{l}</span>)}
         </div>
         <span class="progress" aria-hidden="true"><i></i></span>
       </div>
@@ -591,13 +594,19 @@ const jsonld = [
       <div class="bento">
         <article class="bento__card bento__card--big">
           <p class="kicker">Individuelles Webdesign</p>
-          <div class="browser">
-            <span class="browser__bar"><i></i><i></i><i></i><span>{web?.domain ?? 'ihre-website.de'}</span></span>
-            <div class="browser__page">
-              {web?.site ? <img src={web.site} alt="" loading="lazy" /> : <span class="browser__fill"></span>}
-              <span class="browser__nav"><b>{web?.domain?.split('.')[0].replace(/-/g, ' ') ?? branch.name}</b><span>Leistungen · Projekte · Kontakt</span></span>
-              <span class="browser__hero">{ui.browserHero}<small>Jetzt anfragen</small></span>
+          <div class="laptop">
+            <div class="laptop__lid">
+              <span class="laptop__cam" aria-hidden="true"></span>
+              <div class="browser">
+                <span class="browser__bar"><i></i><i></i><i></i><span>{web?.domain ?? 'ihre-website.de'}</span></span>
+                <div class="browser__page">
+                  {web?.site ? <img src={web.site} alt="" loading="lazy" /> : <span class="browser__fill"></span>}
+                  <span class="browser__nav"><b>{web?.domain?.split('.')[0].replace(/-/g, ' ') ?? branch.name}</b><span>Leistungen · Projekte · Kontakt</span></span>
+                  <span class="browser__hero">{ui.browserHero}<small>Jetzt anfragen</small></span>
+                </div>
+              </div>
             </div>
+            <div class="laptop__base" aria-hidden="true"><span></span></div>
           </div>
         </article>
         <article class="bento__card">
@@ -610,9 +619,16 @@ const jsonld = [
         </article>
         <article class="bento__card">
           <p class="kicker">Social Media Content</p>
-          <div class="mini-phone">
-            {web?.social ? <img src={web.social} alt="" loading="lazy" /> : <span class="phone__fill"></span>}
-            <span class="mini-phone__ui"><Heart size={14} /><MessageCircle size={14} /><Send size={14} /></span>
+          <div class="mini-phone" aria-hidden="true">
+            <span class="ig__top"><b>{handle}</b><MoreHorizontal size={12} /></span>
+            <span class="ig__head">
+              <span class="ig__avatar">{feed[0] ? <img src={feed[0]} alt="" loading="lazy" /> : null}</span>
+              <span class="ig__stats"><span><b>{feed.length * 14}</b>Beiträge</span><span><b>2.481</b>Follower</span><span><b>312</b>Gefolgt</span></span>
+            </span>
+            <span class="ig__tabs"><Grid3x3 size={11} /><Clapperboard size={11} /></span>
+            <span class="ig__grid">
+              {feed.map((src, i) => <span class={`ig__post${i === 1 ? ' ig__post--reel' : ''}`}><img src={src} alt="" loading="lazy" />{i === 1 && <Play size={9} />}</span>)}
+            </span>
           </div>
         </article>
         <article class="bento__card bento__card--chart" data-chart>
@@ -686,8 +702,8 @@ const jsonld = [
       {sec.konzept.image ? (
         <figure class="sketch media" data-sketch data-fx>
           <img src={sec.konzept.image} alt="Skizze wird zur Visualisierung" loading="lazy" />
-          <span class="pill glass sketch__a">Skizze</span>
-          <span class="pill glass sketch__b">Visualisierung</span>
+          <span class="note sketch__a">Skizze</span>
+          <span class="note sketch__b">Visualisierung</span>
         </figure>
       ) : (
         <div class="viewer card compare" data-viewer data-mode="compare" data-style="sketch" data-kind={branch.demo} data-material={mat}>
@@ -894,7 +910,7 @@ const jsonld = [
   .xhero__copy { position: absolute; left: 0; right: 0; top: clamp(170px, 24vh, 250px); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding: 0 24px; color: #fff; }
   .xhero__kicker { opacity: .85; }
   .xhero__title { margin: 0; font-size: clamp(42px, 6.2vw, 104px); letter-spacing: -0.05em; line-height: .95; max-width: 16ch; text-wrap: balance; text-shadow: 0 2px 40px rgb(0 0 0 / .25); }
-  .xhero__label { position: absolute; right: 24px; bottom: 24px; z-index: 2; font-size: 14px; color: #fff; background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .3); }
+  .xhero__label { position: absolute; right: 24px; bottom: 24px; z-index: 2; }
   .xhero__scroll { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; z-index: 2; width: 28px; height: 46px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .7); }
   .xhero__scroll span { position: absolute; left: 50%; top: 9px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: wheel 1.8s ease-in-out infinite; }
   @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
@@ -944,6 +960,12 @@ const jsonld = [
   .media { position: relative; overflow: hidden; border-radius: clamp(22px, 2.6vw, 36px); background: linear-gradient(135deg, color-mix(in oklab, var(--ink) 8%, var(--bg)), color-mix(in oklab, var(--ink) 16%, var(--bg))); margin: 0; }
   .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .glass { background: color-mix(in oklab, var(--bg) 55%, transparent); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border: 1px solid color-mix(in oklab, #fff 55%, transparent); box-shadow: 0 10px 30px rgb(0 0 0 / .08); }
+  /* non-interactive hints: flat caption tags, never pill-shaped like buttons */
+  .note {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 0; border-radius: 3px;
+    font: 500 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+    background: rgb(17 17 17 / .62); color: #f4f0ea; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
   .pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 15px; white-space: nowrap; }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
   .chip--line { background: transparent; border: 1.5px solid var(--accent); color: var(--ink); padding: 8px 18px; font-size: 15px; }
@@ -1021,7 +1043,7 @@ const jsonld = [
   /* shower tile configurator */
   .tiles { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
   .tiles__stage { aspect-ratio: 4 / 3; position: relative; }
-  .tiles__now { position: absolute; left: 18px; top: 18px; font-size: 14px; pointer-events: none; }
+  .tiles__now { position: absolute; left: 18px; top: 18px; pointer-events: none; }
   .tiles__panel { padding: clamp(22px, 2.4vw, 34px); display: flex; flex-direction: column; gap: 28px; border-radius: clamp(22px, 2.6vw, 36px); }
   .tiles__group { display: grid; gap: 14px; }
   .tiles__shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1074,8 +1096,8 @@ const jsonld = [
   .scenes__btn { cursor: pointer; background: none; color: inherit; font: inherit; transition: background .3s, color .3s, border-color .3s; }
   .scenes__btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .room__pill { position: absolute; z-index: 2; }
-  .room__pill--a { left: -6%; top: 16%; }
-  .room__pill--b { left: -4%; bottom: 10%; }
+  .room__pill--a { left: 16px; top: 16px; }
+  .room__pill--b { left: 16px; bottom: 16px; }
   .switch { position: absolute; right: -18px; top: 52%; width: 74px; height: 40px; border-radius: 999px; padding: 4px; cursor: pointer; z-index: 3; background: var(--accent); border-color: var(--accent); }
   .switch span { display: block; width: 32px; height: 32px; border-radius: 50%; background: #fff; transition: translate .35s var(--ease); }
   .switch[aria-checked='true'] span { translate: 34px 0; }
@@ -1084,7 +1106,7 @@ const jsonld = [
   .sec--tall { display: block; height: 240vh; padding: 0; }
   .sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
   .viewer--explode { aspect-ratio: 1 / 1; max-height: 82vh; cursor: default; }
-  .part-label { position: absolute; left: 0; top: 0; opacity: 0; font-size: 14px; pointer-events: none; padding: 8px 14px; }
+  .part-label { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
   .part-label i { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--accent); background: #fff; }
   .progress { position: absolute; right: 0; top: 14vh; bottom: 14vh; width: 3px; border-radius: 3px; background: var(--line); }
   .progress i { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--p, 0) * 100%); background: var(--accent); border-radius: inherit; }
@@ -1146,13 +1168,26 @@ const jsonld = [
   .bento__card--green li:first-child { border-top: 0; padding-top: 6px; }
   .bento__card--green li :global(svg) { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: color-mix(in oklab, var(--accent-ink) 14%, transparent); }
   .bento__card--green .kicker { margin-bottom: 6px; }
-  .browser { flex: 1; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 24px 50px rgb(0 0 0 / .14); display: flex; flex-direction: column; transform: perspective(1400px) rotateY(-7deg) rotateX(3deg); transform-origin: left center; }
-  .browser__bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: #f1eee9; font: 500 12px var(--mono); color: #5f5c57; }
+  /* laptop mockup around the browser */
+  .laptop { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; perspective: 1600px; padding: 4% 0 6%; }
+  .laptop__lid {
+    position: relative; width: 90%; aspect-ratio: 16 / 10.4; padding: 2.4% 2.4% 3.2%; border-radius: 18px 18px 6px 6px;
+    background: linear-gradient(#2b2a2d, #1b1a1d); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 30px 60px rgb(0 0 0 / .25);
+    display: flex; transform-origin: center bottom;
+  }
+  .laptop__cam { position: absolute; top: 1%; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #3a3a3e; }
+  .laptop__base {
+    position: relative; width: 100%; height: clamp(12px, 1.4vw, 18px); border-radius: 2px 2px 14px 14px;
+    background: linear-gradient(#d9d6d1, #a9a6a1 70%, #8d8a85); box-shadow: 0 18px 28px rgb(0 0 0 / .25);
+  }
+  .laptop__base span { position: absolute; left: 50%; top: 0; width: 16%; height: 40%; translate: -50% 0; border-radius: 0 0 8px 8px; background: #b9b6b0; }
+  .browser { flex: 1; border-radius: 4px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .browser__bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #f1eee9; font: 500 12px var(--mono); color: #5f5c57; }
   .browser__bar i { width: 9px; height: 9px; border-radius: 50%; background: #d4cfc7; }
   .browser__bar span { margin-left: 10px; padding: 3px 12px; border-radius: 6px; background: #fff; }
-  .browser__page { position: relative; flex: 1; min-height: 260px; }
+  .browser__page { position: relative; flex: 1; min-height: 0; }
   .browser__page img, .browser__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: linear-gradient(135deg, #d9c5a8, #a8885f); }
-  .browser__nav { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 10px 16px; background: rgb(255 255 255 / .9); font-size: 12px; text-transform: capitalize; }
+  .browser__nav { position: absolute; left: 0; right: 0; top: 0; display: flex; white-space: nowrap; gap: 10px; justify-content: space-between; padding: 10px 16px; background: rgb(255 255 255 / .9); font-size: 12px; text-transform: capitalize; }
   .browser__nav { color: #1b1a17; }
   .browser__nav span { color: #5f5c57; text-transform: none; }
   .browser__hero { position: absolute; left: 7%; bottom: 12%; color: #fff; font: 600 clamp(20px, 2.4vw, 34px)/1 var(--head); letter-spacing: -0.03em; text-shadow: 0 2px 20px rgb(0 0 0 / .35); display: flex; flex-direction: column; gap: 12px; }
@@ -1166,10 +1201,25 @@ const jsonld = [
   .serp__hit em { font-style: normal; color: #8a5a00; }
   .serp__line { height: 8px; border-radius: 4px; background: #eceae6; }
   .serp__line--s { width: 60%; }
-  .mini-phone { position: relative; align-self: center; width: 46%; aspect-ratio: 9 / 18; border-radius: 22px; border: 5px solid #1d1b1f; overflow: hidden; background: #1d1b1f; margin-bottom: -60px; box-shadow: 0 16px 30px rgb(0 0 0 / .2); }
-  .mini-phone img, .mini-phone .phone__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
-  .mini-phone__ui { position: absolute; right: 6px; top: 40%; display: flex; flex-direction: column; gap: 10px; font-style: normal; color: #fff; font-size: 13px; }
-  .mini-phone__ui i { font-style: normal; text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
+  .mini-phone {
+    position: relative; align-self: center; width: min(64%, 210px); aspect-ratio: 9 / 18.5; border-radius: 26px; border: 6px solid #1d1b1f;
+    overflow: hidden; background: #fff; color: #111; margin-bottom: -90px; box-shadow: 0 16px 30px rgb(0 0 0 / .22);
+    display: flex; flex-direction: column; font-family: system-ui, sans-serif;
+  }
+  .ig__top { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 14px 10px 6px; font-size: 10px; }
+  .ig__top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ig__head { display: flex; align-items: center; gap: 8px; padding: 4px 10px 8px; }
+  .ig__avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; padding: 2px; background: conic-gradient(#f9ce34, #ee2a7b, #6228d7, #f9ce34); }
+  .ig__avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #fff; display: block; }
+  .ig__stats { flex: 1; display: flex; justify-content: space-between; font-size: 7px; color: #555; text-align: center; }
+  .ig__stats span { display: flex; flex-direction: column; gap: 1px; }
+  .ig__stats b { font-size: 10px; color: #111; }
+  .ig__tabs { display: flex; justify-content: space-around; padding: 5px 0; border-top: 1px solid #eee; color: #111; }
+  .ig__tabs :global(svg:last-child) { opacity: .4; }
+  .ig__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
+  .ig__post { position: relative; aspect-ratio: 4 / 5; background: #e9e6e1; overflow: hidden; }
+  .ig__post img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ig__post :global(svg) { position: absolute; right: 4px; top: 4px; color: #fff; fill: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
   .bento__card--chart { background: var(--surface); }
   .bars { flex: 1; display: flex; align-items: flex-end; gap: 8%; padding: 0 4px; border-bottom: 1px solid var(--line); min-height: 140px; background: linear-gradient(transparent calc(50% - .5px), var(--line) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)); }
   .bars span { flex: 1; height: 0; border-radius: 6px 6px 0 0; background: color-mix(in oklab, var(--accent) 55%, var(--bg)); transition: height 1s var(--ease) var(--d); }
@@ -1382,8 +1432,7 @@ const jsonld = [
     .tile--panel .picker__chip { justify-self: center; margin-top: 2px; }
     .compare--wide { aspect-ratio: 4 / 3; }
     .compare__handle i { height: 80px; }
-    .room__pill--a { left: 12px; top: 12px; }
-    .room__pill--b { left: 12px; bottom: 12px; }
+
     .switch { right: 12px; }
     .sec__head--row { flex-direction: column; align-items: flex-start; }
     .carousel { grid-auto-columns: 84%; }
@@ -1407,7 +1456,15 @@ const jsonld = [
     .bento { grid-template-columns: 1fr; }
     .ar__side { grid-template-columns: 1fr; }
     .serp { margin-right: 0; }
-    .mini-phone { width: 52%; }
+    .mini-phone { width: 62%; }
+    .laptop__lid { width: 100%; padding: 3% 3% 4%; border-radius: 12px 12px 4px 4px; }
+    .browser__bar { padding: 4px 6px; font-size: 8px; gap: 4px; }
+    .browser__bar i { width: 6px; height: 6px; }
+    .browser__bar span { padding: 2px 8px; margin-left: 4px; }
+    .browser__nav { padding: 5px 8px; font-size: 9px; }
+    .browser__nav span { display: none; }
+    .browser__hero { font-size: 17px; gap: 6px; }
+    .browser__hero small { font-size: 9px; padding: 4px 8px; }
     .cta__cube { width: 220px; height: 200px; }
   }
   @media (max-width: 760px) {
@@ -1841,7 +1898,8 @@ const jsonld = [
     // 06 bento: cards scale up staggered, browser straightens, phone rises, search hit types in
     if (document.querySelector('.bento')) {
       gsap.from('.bento__card', { y: 50, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, scrollTrigger: once('.bento') });
-      gsap.fromTo('.browser', { rotateY: -22, rotateX: 8 }, { rotateY: -3, rotateX: 1, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center center', scrub: true } });
+      gsap.fromTo('.laptop__lid', { rotateX: -38 }, { rotateX: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center center', scrub: true } });
+      gsap.fromTo('.ig__post', { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out', stagger: 0.06, delay: 0.6, scrollTrigger: once('.bento') });
       gsap.fromTo('.mini-phone', { yPercent: 35 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center 40%', scrub: true } });
       gsap.from('.serp__hit, .serp__line', { x: 30, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.12, delay: 0.5, scrollTrigger: once('.bento') });
       gsap.from('.bento__card--green li', { x: -24, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1, delay: 0.4, scrollTrigger: once('.bento__card--green') });

@@ -193,12 +193,12 @@
         "fotomontage": {
           "headline": "Ihr Möbel. Im Zuhause Ihres Kunden.",
           "text": "Ein Foto vom Raum reicht. Wir setzen den Einbauschrank millimetergenau in die Nische, mit echtem Licht und Schatten.",
-          "imageBefore": "/media/schreiner-raum-vorher.webp",
-          "imageAfter": "/media/schreiner-raum-nachher.webp"
+          "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-wohnraum-vorher.webp",
+          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-wohnraum-nachher-v2.webp"
         },
         "explosion": {
           "headline": "Handwerk, das man sieht.",
-          "text": "Arbeitsplatte, Fronten, Korpus: Die Explosionsdarstellung zerlegt die Einbauküche aus Ulme in ihre Bauteile und zeigt, was in Ihrer Arbeit steckt.",
+          "text": "Brett für Brett: Die Explosionsdarstellung baut die Einbauküche aus Ulme aus ihren Einzelteilen zusammen und zeigt, was in Ihrer Arbeit steckt.",
           "labels": [
             "Arbeitsplatte",
             "Unterschränke",
@@ -210,7 +210,8 @@
           "headline": "Die Theke. In jeder Länge, in jeder Farbe.",
           "text": "Empfang mit Lamellentheke, Betonrückwand, Schirm und Pflanzenstreifen: Länge der Theke von 2,30 bis 3,40 m einstellen, Holz oder Lackfarbe wählen und alles per Smartphone in echter Größe in den Raum stellen. Ohne App.",
           "image": "/media/schreiner-ar-raum.webp",
-          "kind": "empfang"
+          "kind": "empfang",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-ar-handy.webp"
         },
         "websites": {
           "headline": "Gesehen werden.",
@@ -225,7 +226,8 @@
             "social": "/media/schreiner-social.webp",
             "search": "Schreinerei Einbauküche",
             "domain": "schreinerei-mustermann.de"
-          }
+          },
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-website-laptop.webp"
         },
         "extra": {
           "headline": "Kamerafahrten, die verkaufen.",
@@ -265,7 +267,8 @@
               "title": "Sideboard als Produktfilm",
               "image": "/media/schreiner-sideboard-film.webp"
             }
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-animation-gui.webp"
         },
         "konzept": {
           "headline": "Von der Skizze zum Bild.",

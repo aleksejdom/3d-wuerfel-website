@@ -14,6 +14,8 @@ export interface Section {
   formats?: string[];
   labels?: string[];
   points?: string[];
+  /** picture for the stacked overview card, if different from the section image */
+  cardImage?: string;
   imageBefore?: string;
   imageAfter?: string;
   video?: string;
