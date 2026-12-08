@@ -40,7 +40,14 @@ export function initChair(el: HTMLElement, renderer: THREE.WebGLRenderer, scene:
     root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     scene.add(root);
     const h = b2.max.y - b2.min.y;
-    target.set(0, h * 0.42, 0); controls.target.copy(target);
+    target.set(0, h * 0.45, 0); controls.target.copy(target);
+    // frame the whole unit tightly: distance from the bounding sphere and the narrower field of view
+    const fit = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
+    const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+    const dist = fit.radius / Math.sin(Math.min(vfov, hfov) / 2) * 0.92;
+    const dir = camera.position.clone().sub(target).normalize();
+    camera.position.copy(target).addScaledVector(dir, dist);
+    controls.minDistance = dist * 0.6; controls.maxDistance = dist * 1.6;
     el.dataset.ready = 'true';
   });
   return () => controls.update();
