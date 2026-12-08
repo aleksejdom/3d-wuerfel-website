@@ -6,7 +6,7 @@ import { dedup, prune, weld, simplify, textureCompress, quantize } from '@gltf-t
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 
-export async function optimizeGlb(path, { triangles = 120000, texSize = 2048, baseSize = texSize, normalSize = texSize } = {}) {
+export async function optimizeGlb(path, { triangles = 120000, texSize = 2048, baseSize = texSize, normalSize = texSize, normalFormat = 'png' } = {}) {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   const doc = await io.read(path);
   let tris = 0;
@@ -18,7 +18,7 @@ export async function optimizeGlb(path, { triangles = 120000, texSize = 2048, ba
     ...(ratio < 1 ? [simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.0005 })] : []),
     textureCompress({ encoder: sharp, targetFormat: 'jpeg', resize: [baseSize, baseSize], quality: 90, slots: /^baseColorTexture$/ }),
     textureCompress({ encoder: sharp, targetFormat: 'jpeg', resize: [texSize, texSize], quality: 88, slots: /^(?!normalTexture|baseColorTexture).*$/ }),
-    textureCompress({ encoder: sharp, targetFormat: 'png', resize: [normalSize, normalSize], slots: /^normalTexture$/ }),
+    textureCompress({ encoder: sharp, targetFormat: normalFormat, resize: [normalSize, normalSize], quality: 92, slots: /^normalTexture$/ }),
     quantize(), prune(),
   );
   await io.write(path, doc);

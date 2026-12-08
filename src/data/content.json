@@ -619,7 +619,8 @@
             "site": "/media/medizin-katalog.webp",
             "social": "/media/medizin-social.webp",
             "search": "Medizintechnik Hersteller",
-            "domain": "medtech-mustermann.de"
+            "domain": "medtech-mustermann.de",
+            "model3d": "/models/behandlungsstuhl.glb"
           },
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-website-laptop.webp",
           "site": "/media/medizin-ct-website.webp"

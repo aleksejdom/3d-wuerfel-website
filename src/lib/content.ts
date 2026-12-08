@@ -39,7 +39,7 @@ export interface Section {
   /** carousel cards (extra) */
   cards?: { title: string; image: string; path?: boolean }[];
   /** websites bento */
-  web?: { site: string; social: string; search: string; domain: string };
+  web?: { site: string; social: string; search: string; domain: string; model3d?: string };
 }
 
 export interface Branch {

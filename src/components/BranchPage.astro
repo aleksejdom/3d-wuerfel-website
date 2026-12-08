@@ -632,10 +632,14 @@ const jsonld = [
               <span class="laptop__cam" aria-hidden="true"></span>
               <div class="browser">
                 <span class="browser__bar"><i></i><i></i><i></i><span>{web?.domain ?? 'ihre-website.de'}</span></span>
-                <div class="browser__page" data-site>
+                <div class={`browser__page${web?.model3d ? ' browser__page--3d' : ''}`} data-site>
                   <div class="browser__scroll">
                     <div class="browser__first">
-                      {web?.site ? <img src={web.site} alt={`3D-Website für ${branch.name}`} loading="lazy" /> : <span class="browser__fill"></span>}
+                      {web?.model3d ? (
+                        <div class="browser__stage" data-mini-model={web.model3d} aria-label={`Interaktives 3D-Modell auf einer Website für ${branch.name}`} role="img">
+                          <span class="browser__drag" aria-hidden="true"><span class="browser__drag-dot"></span>Ziehen zum Drehen</span>
+                        </div>
+                      ) : web?.site ? <img src={web.site} alt={`3D-Website für ${branch.name}`} loading="lazy" /> : <span class="browser__fill"></span>}
                       <span class="browser__hero">{ui.browserHero}<small data-cta>Jetzt anfragen</small></span>
                     </div>
                     <div class="browser__more" aria-hidden="true">
@@ -1308,6 +1312,18 @@ const jsonld = [
   .browser__bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #f1eee9; font: 500 12px var(--mono); color: #5f5c57; }
   .browser__bar i { width: 9px; height: 9px; border-radius: 50%; background: #d4cfc7; }
   .browser__bar span { margin-left: 10px; padding: 3px 12px; border-radius: 6px; background: #fff; }
+  /* website card with a live 3D object: no auto-scroll or fake cursor, the visitor turns the model */
+  .browser__page--3d .browser__first { background: radial-gradient(120% 90% at 70% 40%, #f4fbf8 0%, #cfeee2 55%, #a9dcc8 100%); }
+  .browser__page--3d.browser__page .browser__scroll { animation: none !important; }
+  .browser__page--3d .browser__cursor, .browser__page--3d .browser__more { display: none; }
+  .browser__stage { position: absolute; inset: 0 0 0 40%; cursor: grab; touch-action: pan-y; }
+  .browser__stage:active { cursor: grabbing; }
+  .browser__stage :global(canvas) { display: block; width: 100% !important; height: 100% !important; }
+  .browser__page--3d .browser__hero { color: #0f2a22; text-shadow: none; pointer-events: none; max-width: 44%; font-size: clamp(17px, 1.9vw, 27px); }
+  .browser__drag { position: absolute; right: 4%; bottom: 6%; display: inline-flex; align-items: center; gap: 6px; font: 500 10px var(--sans); color: #0f2a22; background: rgb(255 255 255 / .75); padding: 5px 9px; border-radius: 999px; pointer-events: none; transition: opacity .4s; }
+  .browser__drag-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: drag-pulse 1.6s ease-in-out infinite; }
+  @keyframes drag-pulse { 50% { transform: translateX(6px); } }
+  .browser__stage.is-touched .browser__drag { opacity: 0; }
   .browser__page { position: relative; flex: 1; min-height: 0; }
   .browser__page { overflow: hidden; }
   .browser__scroll { position: absolute; inset: 0; }
@@ -1781,6 +1797,15 @@ const jsonld = [
 
   document.querySelectorAll<HTMLElement>('[data-viewer]:not([data-mode="cube"]), [data-grip-stage], [data-ear-stage], [data-drain-stage]').forEach((st) => attachLoader(st));
   initViewers();
+  // interactive 3D object inside the laptop mockup (website card)
+  document.querySelectorAll<HTMLElement>('[data-mini-model]').forEach((mm) => {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('../scripts/three/mini-model').then((m) => m.mountMiniModel(mm));
+    }, { rootMargin: '400px' });
+    io.observe(mm);
+  });
   const gripRoot = document.querySelector<HTMLElement>('[data-grip]');
   if (gripRoot) {
     const io = new IntersectionObserver(([e]) => {

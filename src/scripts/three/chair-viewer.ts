@@ -3,12 +3,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
- * Dental treatment unit for the Medizin AR section, /models/behandlungsstuhl.glb.
- * The model is scaled to real size (about 1.9 m long) and set on the floor, so the same GLB
- * can be placed 1:1 in the practice room in AR.
+ * Dental treatment unit for the Medizin AR section, /models/behandlungsstuhl.glb:
+ * a modelled unit (leather, brushed aluminium, control panel textures) in real size, set on the floor,
+ * so the same GLB is placed 1:1 in the practice room in AR.
  */
 export const CHAIR_SRC = '/models/behandlungsstuhl.glb';
-const REAL_LENGTH = 1.9;   // metres, longest horizontal side
+const REAL_LENGTH = 2.0;   // metres, longest horizontal side (sanity check only)
 
 export function initChair(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   camera.fov = 32; camera.near = 0.05; camera.far = 30; camera.updateProjectionMatrix();
@@ -32,9 +32,10 @@ export function initChair(el: HTMLElement, renderer: THREE.WebGLRenderer, scene:
 
   new GLTFLoader().load(CHAIR_SRC, (gltf) => {
     const root = gltf.scene;
+    // the model is built in metres; only rescale a file that is clearly in other units
     const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
-    const s = REAL_LENGTH / Math.max(size.x, size.z);
-    root.scale.setScalar(s);
+    const longest = Math.max(size.x, size.z);
+    if (longest < REAL_LENGTH * 0.5 || longest > REAL_LENGTH * 2) root.scale.setScalar(REAL_LENGTH / longest);
     const b2 = new THREE.Box3().setFromObject(root), c = b2.getCenter(new THREE.Vector3());
     root.position.set(-c.x, -b2.min.y, -c.z);
     root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
