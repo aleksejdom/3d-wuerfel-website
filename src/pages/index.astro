@@ -8,6 +8,26 @@ import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
 import BranchMenu from '../components/BranchMenu.astro';
 
+// small looping hover animations, one per service (drawn in the card where the text was)
+const SVC_ANIM: Record<string, string> = {
+  // configurator: the product swaps colour while the swatch underneath lights up
+  konfigurator: `<rect class="k-prod" x="70" y="8" width="80" height="50" rx="10"/><g class="k-sw">${[0, 1, 2, 3].map((i) => `<circle cx="${80 + i * 20}" cy="76" r="6" style="--d:${i * 0.8}s"/>`).join('')}</g>`,
+  // visualisation: CAD wireframe cube turns into a shaded render
+  visualisierung: `<g class="v-wire"><path d="M110 10 L150 30 L150 70 L110 88 L70 70 L70 30 Z M70 30 L110 50 L150 30 M110 50 L110 88"/></g><g class="v-solid"><path class="t" d="M110 10 L150 30 L110 50 L70 30 Z"/><path class="l" d="M70 30 L110 50 L110 88 L70 70 Z"/><path class="r" d="M150 30 L110 50 L110 88 L150 70 Z"/></g>`,
+  // photomontage: a product drops into the customer's photo
+  fotomontage: `<rect class="f-photo" x="40" y="6" width="140" height="80" rx="8"/><path class="f-hill" d="M40 70 L80 44 L110 62 L140 40 L180 66 L180 86 L40 86 Z"/><circle class="f-sun" cx="155" cy="24" r="7"/><rect class="f-obj" x="98" y="40" width="26" height="26" rx="4"/>`,
+  // exploded view: three plates move apart and back together
+  explosion: `${[0, 1, 2, 3].map((i) => `<rect class="e-part" x="70" y="${38 + i * 6}" width="80" height="12" rx="4" style="--o:${(i - 1.5) * 16}px"/>`).join('')}`,
+  // AR: a cube appears above the phone, the scan ring pulses
+  ar: `<rect class="a-phone" x="92" y="30" width="36" height="58" rx="7"/><ellipse class="a-ring" cx="110" cy="26" rx="26" ry="7"/><rect class="a-cube" x="98" y="2" width="24" height="22" rx="4"/>`,
+  // 3D website: browser with a turning 3D object and a clicking cursor
+  websites: `<rect class="w-win" x="40" y="4" width="140" height="82" rx="8"/><path class="w-bar" d="M40 18 H180"/><circle class="w-dot" cx="50" cy="11" r="2.5"/><circle class="w-dot" cx="58" cy="11" r="2.5"/><rect class="w-line" x="52" y="32" width="50" height="6" rx="3"/><rect class="w-line" x="52" y="44" width="36" height="6" rx="3"/><rect class="w-btn" x="52" y="60" width="34" height="12" rx="6"/><rect class="w-obj" x="128" y="34" width="30" height="30" rx="5"/><path class="w-cursor" d="M0 0 L12 8 L6 9 L4 15 Z"/>`,
+  // animation: a camera dot travels along a dashed path, play badge pulses
+  extra: `<path class="x-path" d="M20 74 C 60 74, 70 20, 110 30 S 170 70, 200 16"/><circle class="x-cam" r="6"/><circle class="x-play-bg" cx="200" cy="16" r="10"/><path class="x-play" d="M197 11 L205 16 L197 21 Z"/>`,
+  // concept: a sketch draws itself, then fills in colour
+  konzept: `<path class="c-fill" d="M60 80 L60 40 L110 12 L160 40 L160 80 Z"/><path class="c-line" pathLength="1" d="M60 80 L60 40 L110 12 L160 40 L160 80 Z M95 80 L95 56 L125 56 L125 80"/>`,
+};
+
 const content = await getContent();
 const first = content.branches[0];
 const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
@@ -66,11 +86,12 @@ const data = {
       </div>
       <ol class="services__grid">
         {servicesFor(content, first).map((s, i) => (
-          <li>
+          <li style={`--i:${i}`}>
             <div class="service-card" data-service-key={s.key}>
-              <span class="label">{String(i + 1).padStart(2, '0')}</span>
+              <span class="label service-card__num">{String(i + 1).padStart(2, '0')}</span>
               <span class="service-card__title" data-service-title>{s.cube}</span>
               <span class="service-card__text" data-service-text>{s.kurz}</span>
+              <svg class={`svc-anim svc-anim--${s.key}`} viewBox="0 0 220 90" aria-hidden="true" set:html={SVC_ANIM[s.key] ?? ''} />
             </div>
           </li>
         ))}
@@ -114,35 +135,24 @@ const data = {
         ))}
       </div>
       <div class="hero__fade" aria-hidden="true"></div>
+      <nav class="mnav glass" aria-label="Fahrzeug und Branche" data-mnav>
+        <span class="mnav__label">Fahrzeug:</span>
+        <div class="mnav__dd">
+          <button type="button" class="mnav__pill mnav__pill--branch" aria-expanded="false" aria-controls="mnav-branches" data-mnav-toggle>
+            <span class="swatch" data-mnav-swatch style={`background:${SWATCH[first.material] ?? '#ddd'}`}></span>
+            <span class="mnav__txt" data-mnav-branch>{first.short.split(/\s*[&·,]\s*|\s+und\s+/)[0]}</span>
+            <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
+          </button>
+          <ul class="mnav__list" id="mnav-branches" hidden>
+            {content.branches.map((b) => (
+              <li><button type="button" class="mnav__item" data-mnav-branch-pick={b.slug}>
+                <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>{b.short}
+              </button></li>
+            ))}
+          </ul>
+        </div>
+      </nav>
     </section>
-    <nav class="mnav glass" aria-label="Branche und Leistungen" data-mnav>
-      <div class="mnav__dd">
-        <button type="button" class="mnav__pill mnav__pill--branch" aria-expanded="false" aria-controls="mnav-branches" data-mnav-toggle>
-          <span class="swatch" data-mnav-swatch style={`background:${SWATCH[first.material] ?? '#ddd'}`}></span>
-          <span class="mnav__txt" data-mnav-branch>{first.short.split(/\s*[&·,]\s*|\s+und\s+/)[0]}</span>
-          <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
-        </button>
-        <ul class="mnav__list" id="mnav-branches" hidden>
-          {content.branches.map((b) => (
-            <li><button type="button" class="mnav__item" data-mnav-branch-pick={b.slug}>
-              <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>{b.short}
-            </button></li>
-          ))}
-        </ul>
-      </div>
-      <ChevronsRight class="mnav__sep" size={18} stroke-width={1.8} aria-hidden="true" />
-      <div class="mnav__dd mnav__dd--svc">
-        <button type="button" class="mnav__pill" aria-expanded="false" aria-controls="mnav-services" data-mnav-toggle>
-          <span class="mnav__txt">Leistungen</span>
-          <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
-        </button>
-        <ul class="mnav__list mnav__list--right" id="mnav-services" hidden>
-          {servicesFor(content, first).map((s) => (
-            <li><a class="mnav__item" href={`/${first.slug}/${s.slug}`} data-service-key={s.key}><span data-service-title>{s.cube}</span><span hidden data-service-text></span></a></li>
-          ))}
-        </ul>
-      </div>
-    </nav>
 
 
     {(content.site.summary ?? []).length > 0 && (
@@ -299,6 +309,12 @@ const data = {
   }
   .service-card__title { font: 600 24px/1.1 var(--head); letter-spacing: -0.02em; hyphens: manual; }
   .service-card__text { color: var(--muted); font-size: 15px; }
+  /* phone: services as stacking cards while scrolling, no hover animation */
+  @media (max-width: 760px) {
+    .services__grid li { position: sticky; top: calc(96px + var(--i) * 10px); }
+    .service-card { min-height: 150px; box-shadow: 0 -10px 30px rgb(0 0 0 / .28); background: var(--card); }
+    .svc-anim { display: none; }
+  }
   @media (max-width: 760px) {
     .hero__copy { padding-top: 104px; padding-bottom: 20px; }
     .display { font-size: 40px; }
@@ -322,12 +338,14 @@ const data = {
     /* phone: the branch bar becomes Branche » Leistungen + a jump to the next section */
     .branchbar { display: none; }
     .mnav {
-      position: relative; margin: 12px 16px 0; z-index: 6;
+      position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); margin: 0; z-index: 6;
       display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px;
     }
     .mnav__dd { position: relative; min-width: 0; }
     .mnav__dd:first-child { flex: 1 1 auto; }
     .mnav__dd--svc { flex: none; }
+    .mnav__label { flex: none; padding-left: 10px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .mnav__dd:first-of-type { flex: 1 1 auto; }
     .mnav__pill {
       display: inline-flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 10px 0 12px;
       border-radius: 999px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); font-size: 14px; cursor: pointer;

@@ -708,12 +708,15 @@ export async function createCubeScene(opts: SceneOptions) {
     buildField();
   };
   resize();
-  // two ramps on one line, high edges facing each other: up the first, over the gap, down the second
-  {
+  // desktop: two ramps on one line, high edges facing each other (up the first, over the gap, down the second);
+  // phone: one ramp in the middle, driven up away from the viewer
+  if (mobile) {
+    addRamp(0, Math.min((field.minZ + field.maxZ) / 2 + 1.1, field.maxZ - 2.4), Math.PI / 2, 1.7, 1.2, 0.5);
+  } else {
     const w = field.maxX - field.minX;
-    const len = mobile ? 1.5 : 1.9, gap = mobile ? 1.2 : 2.4;
+    const len = 1.9, gap = 2.4;
     const d = Math.min(gap / 2 + len / 2, w / 2 - len / 2 - 0.3);
-    const z = mobile ? Math.min((field.minZ + field.maxZ) / 2 + 1.1, field.maxZ - 2.4) : (field.minZ + field.maxZ) / 2 + 0.6;
+    const z = (field.minZ + field.maxZ) / 2 + 0.6;
     addRamp(-d, z, 0, len, 1.3, 0.5);
     addRamp(d, z, Math.PI, len, 1.3, 0.5);
   }

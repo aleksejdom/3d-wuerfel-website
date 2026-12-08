@@ -208,3 +208,61 @@ html[data-theme='dark'] body { --accent-fg: color-mix(in oklab, var(--accent) 22
 [data-drain] .drain__group .kicker { margin-bottom: 14px; }
 [data-drain].is-active .drain__group { display: none; }
 [data-drain]:not(.is-open) .drain__range, [data-drain]:not(.is-open) .drain__actions { display: none; }
+
+/* start page: service cards, hover animations (svg comes in via set:html, so these rules are global) */
+  .service-card { position: relative; overflow: hidden; min-height: 186px; }
+.service-card__num, .service-card__title, .service-card__text { transition: opacity .3s, translate .45s cubic-bezier(.2,.8,.2,1); }
+.svc-anim { position: absolute; left: 26px; right: 26px; bottom: 18px; width: calc(100% - 52px); height: 96px; opacity: 0; translate: 0 14px; transition: opacity .35s .08s, translate .45s .08s cubic-bezier(.2,.8,.2,1); pointer-events: none; overflow: visible; }
+.svc-anim * { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+@media (hover: hover) and (min-width: 761px) {
+  .service-card:hover .service-card__num { opacity: 0; translate: 0 -10px; }
+  .service-card:hover .service-card__title { translate: 0 -26px; }
+  .service-card:hover .service-card__text { opacity: 0; translate: 0 -8px; }
+  .service-card:hover .svc-anim { opacity: 1; translate: none; }
+  .service-card:hover .svc-anim * { animation-play-state: running; }
+}
+.svc-anim * { animation-play-state: paused; }
+/* konfigurator */
+.k-prod { fill: var(--accent-fg) !important; animation: k-col 3.2s steps(1) infinite; }
+@keyframes k-col { 0% { fill: #c79a5f; } 25% { fill: #6b4a33; } 50% { fill: #e6dccb; } 75% { fill: #f4f2ee; } }
+.k-sw circle { animation: k-sw 3.2s infinite; animation-delay: var(--d); }
+@keyframes k-sw { 0%, 24% { fill: var(--ink); r: 8px; } 25%, 100% { fill: transparent; r: 6px; } }
+/* visualisierung */
+.v-solid path { stroke: none; }
+.v-solid .t { fill: color-mix(in oklab, var(--accent-fg) 60%, #fff); } .v-solid .l { fill: var(--accent-fg); } .v-solid .r { fill: color-mix(in oklab, var(--accent-fg) 70%, #000); }
+.v-solid { animation: v-solid 3s ease-in-out infinite; } .v-wire { animation: v-wire 3s ease-in-out infinite; }
+@keyframes v-solid { 0%, 35% { opacity: 0; } 55%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes v-wire { 0%, 35% { opacity: 1; } 55%, 85% { opacity: .15; } 100% { opacity: 1; } }
+/* fotomontage */
+.f-hill { fill: color-mix(in oklab, var(--ink) 12%, transparent) !important; stroke: none !important; }
+.f-sun { fill: color-mix(in oklab, var(--ink) 25%, transparent) !important; stroke: none !important; }
+.f-obj { fill: var(--accent-fg) !important; stroke: none !important; animation: f-drop 2.6s cubic-bezier(.3,1.4,.5,1) infinite; }
+@keyframes f-drop { 0% { translate: 0 -60px; opacity: 0; } 20% { opacity: 1; } 40%, 85% { translate: 0 0; opacity: 1; } 100% { opacity: 0; } }
+/* explosion */
+.e-part { fill: var(--card) !important; animation: e-out 2.8s cubic-bezier(.6,0,.2,1) infinite; }
+.e-part:nth-child(2) { fill: var(--accent-fg) !important; }
+@keyframes e-out { 0%, 15%, 100% { translate: 0 0; } 45%, 70% { translate: 0 var(--o); } }
+/* ar */
+.a-cube { fill: var(--accent-fg) !important; stroke: none !important; animation: a-float 2.4s ease-in-out infinite; }
+@keyframes a-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.a-ring { transform-box: fill-box; transform-origin: center; animation: a-ring 2.4s ease-out infinite; }
+@keyframes a-ring { 0% { scale: .6; opacity: 1; } 100% { scale: 1.3; opacity: 0; } }
+/* websites */
+.w-line, .w-dot { fill: color-mix(in oklab, var(--ink) 25%, transparent) !important; stroke: none !important; }
+.w-btn { fill: var(--accent-fg) !important; stroke: none !important; animation: w-click 3s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes w-click { 0%, 62% { scale: 1; } 66% { scale: .85; } 72%, 100% { scale: 1; } }
+.w-obj { fill: color-mix(in oklab, var(--accent-fg) 70%, #fff) !important; transform-box: fill-box; transform-origin: center; animation: w-spin 3s linear infinite; }
+@keyframes w-spin { to { rotate: 360deg; } }
+.w-cursor { fill: var(--ink) !important; stroke: var(--card) !important; stroke-width: 1 !important; animation: w-cur 3s cubic-bezier(.5,0,.2,1) infinite; }
+@keyframes w-cur { 0% { translate: 160px 80px; } 60%, 75% { translate: 70px 66px; } 100% { translate: 160px 80px; } }
+/* animationen */
+.x-path { stroke-dasharray: 4 6; opacity: .6; }
+.x-cam { fill: var(--accent-fg) !important; stroke: none !important; offset-path: path('M20 74 C 60 74, 70 20, 110 30 S 170 70, 200 16'); animation: x-move 2.8s ease-in-out infinite; }
+@keyframes x-move { 0% { offset-distance: 0%; } 85%, 100% { offset-distance: 100%; } }
+.x-play-bg { fill: var(--ink) !important; stroke: none !important; }
+.x-play { fill: var(--card) !important; stroke: none !important; }
+/* konzept */
+.c-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: c-draw 3.2s ease-in-out infinite; }
+.c-fill { fill: var(--accent-fg) !important; stroke: none !important; opacity: 0; animation: c-fill 3.2s ease-in-out infinite; }
+@keyframes c-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes c-fill { 0%, 45% { opacity: 0; } 65%, 90% { opacity: .85; } 100% { opacity: 0; } }
