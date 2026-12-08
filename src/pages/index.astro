@@ -131,17 +131,17 @@ const data = {
 
     <section class="services wrap" id="leistungen">
       <div class="services__head">
-        <p class="label">Alle Leistungen – <span data-branch-name>{first.name}</span></p>
-        <h2 class="h2">Lieber klicken als werfen?</h2>
+        <p class="label">Erleben, Verstehen, Kaufen</p>
+        <h2 class="h2">Leistungsübersicht</h2>
       </div>
       <ol class="services__grid">
         {servicesFor(content, first).map((s, i) => (
           <li>
-            <a class="service-card" href={`/${first.slug}/${s.slug}`} data-service-key={s.key}>
+            <div class="service-card" data-service-key={s.key}>
               <span class="label">{String(i + 1).padStart(2, '0')}</span>
               <span class="service-card__title" data-service-title>{s.cube}</span>
               <span class="service-card__text" data-service-text>{s.kurz}</span>
-            </a>
+            </div>
           </li>
         ))}
       </ol>
@@ -268,9 +268,8 @@ const data = {
   .services__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
   .service-card {
     display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 26px; border-radius: var(--radius);
-    background: var(--card); border: 1px solid var(--line); text-decoration: none; transition: transform .35s var(--ease), border-color .3s;
+    background: var(--card); border: 1px solid var(--line);
   }
-  .service-card:hover { transform: translateY(-4px); border-color: var(--ink); }
   .service-card__title { font: 600 24px/1.1 var(--head); letter-spacing: -0.02em; hyphens: manual; }
   .service-card__text { color: var(--muted); font-size: 15px; }
   @media (max-width: 760px) {
@@ -365,10 +364,10 @@ const data = {
     st.setProperty('--accent', b.theme.accent); st.setProperty('--accent-ink', b.theme.accentInk);
     document.querySelectorAll('[data-branch-name]').forEach((n) => (n.textContent = b.name));
     const list = servicesOf(b);
-    document.querySelectorAll<HTMLAnchorElement>('[data-service-key]').forEach((a) => {
+    document.querySelectorAll<HTMLElement>('[data-service-key]').forEach((a) => {
       const sv = list.find((x) => x.key === a.dataset.serviceKey);
       if (!sv) return;
-      a.href = `/${b.slug}/${sv.slug}`;
+      if (a instanceof HTMLAnchorElement) a.href = `/${b.slug}/${sv.slug}`;
       a.querySelector('[data-service-title]')!.textContent = sv.cube;
       a.querySelector('[data-service-text]')!.textContent = sv.kurz;
     });
