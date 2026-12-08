@@ -599,7 +599,7 @@ const jsonld = [
                 <span class="arui__hint">Fläche erkannt · tippen zum Platzieren</span>
               </span>
             </div>
-            <button type="button" class="ar__open-btn" data-ar-open><span class="ar__open-tag">AR</span><Box size={20} stroke-width={1.8} /><span>{ui.arOpen}</span></button>
+            <button type="button" class="ar__open-btn" data-ar-open><span class="ar__open-icons" aria-hidden="true"><span class="ar__open-tag">AR</span><Box size={18} stroke-width={1.8} /></span><span>{ui.arOpen}</span></button>
           </div>
         </div>
       </div>
@@ -1207,6 +1207,8 @@ const jsonld = [
   .ar__phone-card--solo .ar__open-btn { position: relative; justify-content: flex-start; text-align: left; line-height: 1.2; padding: 15px 20px; font-size: 16px; gap: 10px; box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
   .ar__phone-card--solo .ar__open-btn::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--accent-ink); opacity: 0; animation: ar-cta 2.6s ease-out infinite; pointer-events: none; }
   @keyframes ar-cta { 0% { opacity: .55; transform: scale(.98); } 70%, 100% { opacity: 0; transform: scale(1.07); } }
+  .ar__open-icons { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: none; }
+  .ar__phone-card--solo .ar__open-btn { gap: 16px; }
   .ar__open-tag { padding: 4px 7px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: 700 11px/1 var(--mono); letter-spacing: .08em; }
   .ar__open-note { margin: -6px 0 0; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in oklab, var(--accent-ink) 75%, transparent); }
   /* AR overlay inside the phone: live badge, scan corners, placement ring on the floor */
@@ -1601,6 +1603,10 @@ const jsonld = [
     .sec__head--row { flex-direction: column; align-items: flex-start; }
     .carousel { grid-auto-columns: 84%; }
     .d-only { display: none; }
+    /* photomontage toggles: compact row below the picture */
+    .layers--below { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+    .layers--below .layers__btn { min-height: 38px; padding: 0 6px; gap: 5px; font-size: 12px; line-height: 1.15; justify-content: center; text-align: left; }
+    .layers--below .layers__box { width: 18px; height: 18px; }
     .chips:has(.note--line) { display: none; }
     .m-only { display: inline; }
     /* phone: keep the hero motif in frame (per-branch horizontal focus point) */
@@ -2054,6 +2060,20 @@ const jsonld = [
       gsap.to(car, { scrollLeft: goal, duration: 0.7, ease: 'power3.inOut', onComplete: () => car.classList.remove('is-drag') });
     }),
   );
+
+  // phone: the photomontage toggles move below the picture
+  {
+    const layersEl = document.querySelector<HTMLElement>('.layers');
+    const fig = document.querySelector<HTMLElement>('[data-layered]');
+    if (layersEl && fig) {
+      const home = layersEl.parentElement!, next = layersEl.nextSibling;
+      const place = (m: MediaQueryList | MediaQueryListEvent) => {
+        if (m.matches) { fig.after(layersEl); layersEl.classList.add('layers--below'); }
+        else { home.insertBefore(layersEl, next); layersEl.classList.remove('layers--below'); }
+      };
+      const mq = matchMedia('(max-width: 900px)'); place(mq); mq.addEventListener('change', place);
+    }
+  }
 
   // phone: the carousel is driven by the page scroll. The section pins, vertical scrolling moves the slides
   // sideways, and after the last slide the page scrolls on as normal.
