@@ -630,11 +630,15 @@ const jsonld = [
         </article>
         <article class="bento__card">
           <p class="kicker">Top-Ranking sichern</p>
-          <div class="serp">
-            <span class="serp__q"><b aria-hidden="true"><Search size={15} stroke-width={2.2} /></b>{web?.search ?? `${branch.name} in der Nähe`}</span>
-            <span class="serp__hit"><small>{web?.domain ?? 'ihre-website.de'}</small><strong>{branch.name} – {ui.serpTitle}</strong><em>★★★★★ 4,9 · 33 Bewertungen</em></span>
-            <span class="serp__line"></span><span class="serp__line serp__line--s"></span>
+          <div class="serp" data-serp aria-hidden="true">
+            <span class="serp__q"><b><Search size={15} stroke-width={2.2} /></b><span class="serp__typed" data-typed={web?.search ?? `${branch.name} in der Nähe`}></span><i class="serp__caret"></i></span>
+            <ol class="serp__list">
+              <li class="serp__row serp__row--own" data-own><span class="serp__pos" data-pos>4</span><span class="serp__hit"><small>{web?.domain ?? 'ihre-website.de'}</small><strong>{branch.name} – {ui.serpTitle}</strong><em>★★★★★ 4,9 · 33 Bewertungen</em></span></li>
+              <li class="serp__row"><span class="serp__pos">·</span><span class="serp__hit serp__hit--ghost"><small></small><strong></strong></span></li>
+              <li class="serp__row"><span class="serp__pos">·</span><span class="serp__hit serp__hit--ghost"><small></small><strong></strong></span></li>
+            </ol>
           </div>
+          <p class="bento__stat"><b data-count="1" data-from="9" data-prefix="Platz ">Platz 1</b><span>bei Google für Ihre Leistung</span></p>
         </article>
         <article class="bento__card">
           <p class="kicker">Social Media Content</p>
@@ -652,7 +656,16 @@ const jsonld = [
         </article>
         <article class="bento__card bento__card--chart" data-chart>
           <p class="kicker">Mehr Anfragen</p>
-          <div class="bars">{chart.map((v, i) => <span style={`--h:${v}%;--d:${i * 70}ms`}></span>)}</div>
+          <p class="bento__stat"><b data-count="184" data-prefix="+" data-suffix=" %">+184 %</b><span>Anfragen in 12 Monaten</span></p>
+          <svg class="growth" viewBox="0 0 300 138" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs>
+            {[0.25, 0.5, 0.75].map((f) => <line class="growth__grid" x1="0" x2="300" y1={120 * f} y2={120 * f} />)}
+            <path class="growth__area" d="M0.0,79.0 L50.0,63.8 L100.0,70.3 L150.0,54.1 L200.0,40.1 L250.0,45.5 L300.0,20.6 L300,120 L0,120 Z" fill="url(#growthFill)" />
+            <path class="growth__line" d="M0.0,79.0 L50.0,63.8 L100.0,70.3 L150.0,54.1 L200.0,40.1 L250.0,45.5 L300.0,20.6" pathLength="1" />
+            {[[0.0, 79.0], [50.0, 63.8], [100.0, 70.3], [150.0, 54.1], [200.0, 40.1], [250.0, 45.5], [300.0, 20.6]].map(([x, y], i) => <circle class="growth__dot" cx={x} cy={y} r="3.2" style={`--d:${0.15 + i * 0.12}s`} />)}
+            <circle class="growth__pulse" cx="300.0" cy="20.6" r="6" />
+            {['Jan', 'Mär', 'Mai', 'Jul', 'Sep', 'Nov', 'Dez'].map((m, i) => <text class="growth__m" x={[[0.0, 79.0], [50.0, 63.8], [100.0, 70.3], [150.0, 54.1], [200.0, 40.1], [250.0, 45.5], [300.0, 20.6]][i][0]} y="135" text-anchor={i === 0 ? 'start' : i === 6 ? 'end' : 'middle'}>{m}</text>)}
+          </svg>
         </article>
         <article class="bento__card bento__card--green">
           <p class="kicker">Inklusive</p>
@@ -1229,15 +1242,26 @@ const jsonld = [
   .browser__nav span { color: #5f5c57; text-transform: none; }
   .browser__hero { position: absolute; left: 7%; bottom: 12%; color: #fff; font: 600 clamp(20px, 2.4vw, 34px)/1 var(--head); letter-spacing: -0.03em; text-shadow: 0 2px 20px rgb(0 0 0 / .35); display: flex; flex-direction: column; gap: 12px; }
   .browser__hero small { font: 500 12px var(--sans); background: var(--accent); color: var(--accent-ink); text-shadow: none; width: fit-content; padding: 7px 12px; border-radius: 6px; letter-spacing: 0; }
-  .serp { background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 14px 30px rgb(0 0 0 / .08); font-family: system-ui, sans-serif; margin-right: -40px; }
-  .serp__q { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid #e3e3e3; font-size: 13px; color: #202124; }
-  .serp__q b { font: 700 16px/1 system-ui; color: #5f6368; }
-  .serp__hit { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+  .serp { background: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 30px rgb(0 0 0 / .08); font-family: system-ui, sans-serif; color: #202124; }
+  .serp__q { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid #e3e3e3; font-size: 13px; min-height: 36px; }
+  .serp__q b { display: grid; color: #5f6368; }
+  .serp__caret { width: 1.5px; height: 15px; background: #1a73e8; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .serp__list { position: relative; list-style: none; margin: 0; padding: 0; height: calc(3 * 58px); }
+  .serp__row { position: absolute; left: 0; right: 0; height: 52px; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; transition: transform .8s cubic-bezier(.2,.8,.2,1), background .4s; }
+  .serp__pos { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f1f3f4; color: #5f6368; font: 600 11px/1 system-ui; }
+  .serp__row--own { z-index: 2; }
+  .serp__row--own.is-top { background: color-mix(in oklab, var(--accent) 10%, #fff); }
+  .serp__row--own.is-top .serp__pos { background: var(--accent); color: var(--accent-ink); }
+  .serp__hit { display: flex; flex-direction: column; gap: 2px; font-size: 11px; min-width: 0; }
   .serp__hit small { color: #4d5156; }
-  .serp__hit strong { color: #1a0dab; font-weight: 500; font-size: 15px; }
+  .serp__hit strong { color: #1a0dab; font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .serp__hit em { font-style: normal; color: #8a5a00; }
-  .serp__line { height: 8px; border-radius: 4px; background: #eceae6; }
-  .serp__line--s { width: 60%; }
+  .serp__hit--ghost small, .serp__hit--ghost strong { display: block; height: 7px; border-radius: 4px; background: #eceae6; }
+  .serp__hit--ghost strong { height: 9px; width: 80%; background: #dfe3ea; }
+  .bento__stat { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: auto 0 0; }
+  .bento__stat b { font: 600 clamp(28px, 2.6vw, 40px)/1 var(--head); letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bento__stat span { color: var(--muted); font-size: 14px; }
   .mini-phone {
     position: relative; align-self: center; width: min(64%, 210px); aspect-ratio: 9 / 18.5; border-radius: 26px; border: 6px solid #1d1b1f;
     overflow: hidden; background: #fff; color: #111; margin-bottom: -90px; box-shadow: 0 16px 30px rgb(0 0 0 / .22);
@@ -1258,10 +1282,18 @@ const jsonld = [
   .ig__post img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ig__post :global(svg) { position: absolute; right: 4px; top: 4px; color: #fff; fill: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
   .bento__card--chart { background: var(--surface); }
-  .bars { flex: 1; display: flex; align-items: flex-end; gap: 8%; padding: 0 4px; border-bottom: 1px solid var(--line); min-height: 140px; background: linear-gradient(transparent calc(50% - .5px), var(--line) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)); }
-  .bars span { flex: 1; height: 0; border-radius: 6px 6px 0 0; background: color-mix(in oklab, var(--accent) 55%, var(--bg)); transition: height 1s var(--ease) var(--d); }
-  .bars span:nth-child(even) { background: var(--accent); }
-  .bento__card--chart.is-in .bars span { height: var(--h); }
+  .growth { flex: 1; width: 100%; min-height: 130px; overflow: visible; }
+  .growth__grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .growth__line { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1); }
+  .growth__area { opacity: 0; transform: translateY(12px); transition: opacity 1s .6s, transform 1.2s .6s cubic-bezier(.2,.8,.2,1); }
+  .growth__dot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .3s var(--d); }
+  .growth__pulse { fill: var(--accent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .growth__m { fill: var(--muted); font: 500 9px var(--mono); }
+  .bento__card--chart.is-in .growth__line { stroke-dashoffset: 0; }
+  .bento__card--chart.is-in .growth__area { opacity: 1; transform: none; }
+  .bento__card--chart.is-in .growth__dot { opacity: 1; }
+  .bento__card--chart.is-in .growth__pulse { animation: pulse 1.8s 1.8s ease-out infinite; }
+  @keyframes pulse { 0% { opacity: .55; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.6); } }
 
   /* 07 carousel */
   .arrows { display: flex; align-items: center; gap: 12px; flex: none; }
@@ -1492,7 +1524,6 @@ const jsonld = [
   @media (max-width: 640px) {
     .bento { grid-template-columns: 1fr; }
     .ar__side { grid-template-columns: 1fr; }
-    .serp { margin-right: 0; }
     .mini-phone { width: 62%; }
     .laptop__lid { width: 100%; padding: 3% 3% 4%; border-radius: 12px 12px 4px 4px; }
     .browser__bar { padding: 4px 6px; font-size: 8px; gap: 4px; }
@@ -1770,6 +1801,40 @@ const jsonld = [
   const chartEl = document.querySelector('[data-chart]');
   if (chartEl) new IntersectionObserver(([e]) => chartEl.classList.toggle('is-in', e.isIntersecting), { threshold: 0.35 }).observe(chartEl);
 
+  // counters in the bento (+184 %, Platz 1) run once when they come into view
+  document.querySelectorAll<HTMLElement>('.bento [data-count]').forEach((el) => {
+    const to = Number(el.dataset.count), from = Number(el.dataset.from ?? 0), pre = el.dataset.prefix ?? '', suf = el.dataset.suffix ?? '';
+    el.textContent = `${pre}${from}${suf}`;
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return; o.disconnect();
+      const v = { n: from };
+      gsap.to(v, { n: to, duration: 1.8, delay: 0.5, ease: 'power2.out', onUpdate: () => (el.textContent = `${pre}${Math.round(v.n)}${suf}`) });
+    }, { threshold: 0.5 }).observe(el);
+  });
+
+  // search card: the query is typed, then the own result climbs to position 1
+  const serp = document.querySelector<HTMLElement>('[data-serp]');
+  if (serp) {
+    const typed = serp.querySelector<HTMLElement>('[data-typed]')!, q = typed.dataset.typed ?? '';
+    const rows = [...serp.querySelectorAll<HTMLElement>('.serp__row')];
+    const own = rows[0], ghosts = rows.slice(1), ROW = 58;
+    const place = (slots: number[]) => {
+      rows.forEach((r, i) => (r.style.transform = `translateY(${slots[i] * ROW}px)`));
+      own.querySelector<HTMLElement>('[data-pos]')!.textContent = String(slots[0] + 1);
+      ghosts.forEach((g, i) => (g.querySelector<HTMLElement>('.serp__pos')!.textContent = String(slots[i + 1] + 1)));
+    };
+    place([2, 0, 1]);
+    let played = false;
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || played) return; played = true;
+      typed.textContent = '';
+      [...q].forEach((ch, i) => setTimeout(() => (typed.textContent += ch), 300 + i * 55));
+      const t0 = 300 + q.length * 55 + 500;
+      setTimeout(() => place([1, 0, 2]), t0);
+      setTimeout(() => { place([0, 1, 2]); own.classList.add('is-top'); }, t0 + 900);
+    }, { threshold: 0.5 }).observe(serp);
+  }
+
   // FAQ: smooth open / close (native <details> stays accessible and readable for search engines)
   const closeItem = (o: HTMLDetailsElement) => {
     const b = o.querySelector<HTMLElement>('.faq__a')!;
@@ -1954,7 +2019,6 @@ const jsonld = [
       gsap.fromTo('.laptop__lid', { rotateX: -38 }, { rotateX: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center center', scrub: true } });
       gsap.fromTo('.ig__post', { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out', stagger: 0.06, delay: 0.6, scrollTrigger: once('.bento') });
       gsap.fromTo('.mini-phone', { yPercent: 35 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center 40%', scrub: true } });
-      gsap.from('.serp__hit, .serp__line', { x: 30, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.12, delay: 0.5, scrollTrigger: once('.bento') });
       gsap.from('.bento__card--green li', { x: -24, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1, delay: 0.4, scrollTrigger: once('.bento__card--green') });
     }
 
