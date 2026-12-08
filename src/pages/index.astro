@@ -16,7 +16,7 @@ const jsonld = [
     '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${site}/#org`,
     name: content.site.name, url: site, email: content.site.email,
     description: content.site.sub,
-    slogan: content.site.claim,
+    slogan: content.site.claim.replace(/\n/g, ' '),
     areaServed: ['Deutschland', 'Österreich', 'Schweiz'],
     address: { '@type': 'PostalAddress', streetAddress: 'Arnoldstr. 16', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
     telephone: '+49 159 06372543',
@@ -56,7 +56,7 @@ const data = {
 
   <main>
     <section class="hero__copy wrap" aria-label="Einleitung">
-      <h1 class="display">{content.site.claim}</h1>
+      <h1 class="display">{content.site.claim.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h1>
       <p class="lead">{content.site.sub}</p>
     </section>
     <section class="services wrap" id="leistungen">
@@ -263,7 +263,7 @@ const data = {
   .branchbar :global(.branchbar__chev) { display: none; }
   .mnav { display: none; }
   .home-summary { padding: 0 0 100px; display: flex; flex-direction: column; gap: 32px; }
-  .home-summary__head { display: flex; flex-direction: column; gap: 16px; margin: 0; padding-top: 28px; }
+  .home-summary__head { display: flex; flex-direction: column; gap: 16px; margin: 0; padding-top: clamp(56px, 7vw, 104px); }
   .home-summary__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
   .home-summary__list li { display: flex; gap: 14px; align-items: flex-start; padding: 18px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
   .home-summary__list :global(.home-summary__icon) { flex: none; margin-top: 3px; color: var(--ink); }
