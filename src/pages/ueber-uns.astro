@@ -17,9 +17,12 @@ const jsonld = [{
   },
 }];
 ---
-<LegalPage content={content} index title="Über uns" pageTitle="Über DMW Agency – Aleksej Domowets, 3D-Artist Stuttgart" description="DMW Agency ist die 3D-Agentur von Aleksej Domowets aus Stuttgart: 3D-Artist und Digital Designer, der jedes Modell selbst baut, von der Skizze bis zur 3D-Website." path="/ueber-uns" jsonld={jsonld}>
+<LegalPage content={content} index title="Über uns" pageTitle="Über DMW Agency – Aleksej Domowets, 3D-Artist Stuttgart" description="DMW Agency ist ein unabhängiges, inhabergeführtes 3D- und Digitalstudio aus Stuttgart, gegründet von Aleksej Domowets: persönlich, kreativ, technisch präzise." path="/ueber-uns" jsonld={jsonld}>
   <img class="about__photo" src={person?.photo ?? '/img/aleksej.webp?v=2'} alt={`${person?.name ?? 'Aleksej Domowets'}, Gründer von DMW Agency`} width="160" height="160" />
-  <p><strong>DMW Agency ist die 3D-Agentur von Aleksej Domowets aus Stuttgart.</strong> Aleksej ist 3D-Artist und Digital Designer. Er baut jedes 3D-Modell selbst, von der Skizze oder den CAD-Daten bis zum fertigen Rendering, Konfigurator oder zur 3D-Website.</p>
+  <p class="about__claim">Persönlich. Kreativ. Technisch präzise.</p>
+  <p>DMW Agency ist ein unabhängiges, inhabergeführtes 3D- und Digitalstudio aus Stuttgart, gegründet von Aleksej Domowets.</p>
+  <p>Ich verbinde fotorealistische 3D-Visualisierungen, interaktive Technologien und digitales Design zu Lösungen, die komplexe Produkte verständlich und erlebbar machen.</p>
+  <p>Von der ersten Idee bis zum fertigen Ergebnis profitieren Sie von direkter Kommunikation, kurzen Entscheidungswegen und persönlicher Betreuung – ohne Umwege.</p>
 
   <h2>Erfahrung aus der Werbeagentur</h2>
   <p>Vor DMW Agency hat Aleksej mehrere Jahre in einer Werbeagentur für Industriemarken gearbeitet, an der Schnittstelle von Art Direction, 3D, Webentwicklung und Online-Marketing. Daraus kommt der Anspruch: Ein 3D-Bild soll nicht nur gut aussehen, sondern verkaufen und auf der Website Anfragen bringen.</p>
@@ -38,5 +41,6 @@ const jsonld = [{
 </LegalPage>
 
 <style>
+  .about__claim { font: 600 clamp(24px, 2.6vw, 34px)/1.15 var(--head); letter-spacing: -0.02em; color: var(--ink) !important; margin-bottom: 18px !important; }
   .about__photo { display: block; width: 160px; height: 160px; border-radius: 50%; object-fit: cover; margin: 0 0 28px; }
 </style>
