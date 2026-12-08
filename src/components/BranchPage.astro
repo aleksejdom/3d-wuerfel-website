@@ -909,10 +909,15 @@ const jsonld = [
     <div class="dial__bg" aria-hidden="true"></div>
     <nav class="dial__wheel" id="dial-menu" aria-label="Leistungen" data-dial-wheel>
       {services.map((s, i) => (
-        <a href={`#${s.slug}`} class="dial__item" data-dial-item={i} style={`--i:${i}`} tabindex="-1"><span>{s.cube.replace(/­/g, '')}</span></a>
+        <a href={`#${s.slug}`} class="dial__item" data-dial-item={i} data-set="svc" style={`--i:${i}`} tabindex="-1"><span>{s.cube.replace(/­/g, '')}</span></a>
       ))}
+      {content.branches.map((b) => (
+        <a href={`/${b.slug}`} class={`dial__item${b.slug === branch.slug ? ' is-here' : ''}`} data-set="br" tabindex="-1" hidden><span>{b.name}</span></a>
+      ))}
+
     </nav>
     <p class="dial__hint" aria-hidden="true">Drehen &amp; antippen</p>
+    <button type="button" class="dial__switch" data-dial-switch aria-pressed="false">Branchen</button>
   </div>
   <button type="button" class="dial__fab" data-dial-toggle aria-expanded="false" aria-controls="dial-menu">
     <span class="vh" data-dial-label>Leistungen öffnen, Abschnitt</span>
@@ -1596,6 +1601,7 @@ const jsonld = [
     .sec__head--row { flex-direction: column; align-items: flex-start; }
     .carousel { grid-auto-columns: 84%; }
     .d-only { display: none; }
+    .chips:has(.note--line) { display: none; }
     .m-only { display: inline; }
     /* phone: keep the hero motif in frame (per-branch horizontal focus point) */
     .xhero__media img { object-position: var(--focus-m, 50%) 50%; }
@@ -1695,6 +1701,11 @@ const jsonld = [
     .dial__item span { display: inline-block; padding: 8px 4px; transition: scale .3s var(--ease), color .3s, font-weight .3s; transform-origin: 100% 50%; }
     .dial:global(.is-open) .dial__item { transition-delay: calc(var(--i) * 25ms); }
     .dial__item:global(.is-focus) span { font-weight: 700; scale: 1.14; }
+    .dial__item[hidden] { display: none; }
+    .dial__switch { position: absolute; left: 20px; top: calc(124px + env(safe-area-inset-top)); padding: 12px 18px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 15px/1 var(--sans); box-shadow: 0 8px 22px rgb(0 0 0 / .28); cursor: pointer; opacity: 0; translate: 0 12px; pointer-events: none; transition: opacity .3s .15s, translate .4s .15s var(--ease); }
+    .dial:global(.is-open) .dial__switch { opacity: 1; translate: none; pointer-events: auto; }
+    .dial__item.is-here span::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+    .dial__wheel:global(.is-swap) .dial__item { transition: opacity .18s; opacity: 0 !important; }
     .dial__item:global(.is-current) span::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
     .dial__wheel:global(.is-snapping) .dial__item { transition: transform .35s var(--ease), opacity .35s var(--ease); }
     .dial__hint { position: absolute; left: 20px; top: calc(96px + env(safe-area-inset-top)); margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); opacity: 0; transition: opacity .3s .3s; }
@@ -2226,16 +2237,20 @@ const jsonld = [
 
   // phone thumb dial: labels sit on an arc around the button; drag with the thumb to turn, tap a label to jump
   function dialCurrent(i: number) {
-    document.querySelectorAll<HTMLElement>('[data-dial-item]').forEach((it, k) => it.classList.toggle('is-current', k === i));
+    document.querySelectorAll<HTMLElement>('[data-dial-item]').forEach((it) => it.classList.toggle('is-current', Number(it.dataset.dialItem) === i));
     const c = document.querySelector('[data-dial-count]'); if (c) c.textContent = `${i + 1}/8`;
   }
   {
     const dial = document.querySelector<HTMLElement>('[data-dial]')!;
     const wheel = dial.querySelector<HTMLElement>('[data-dial-wheel]')!;
     const fab = document.querySelector<HTMLButtonElement>('[data-dial-toggle]')!;
-    const dItems = [...wheel.querySelectorAll<HTMLAnchorElement>('[data-dial-item]')];
-    // endless loop: all labels share one arc (N × STEP fits inside the visible quarter), turning wraps around
-    const N = dItems.length, STEP = 12.5, FOCUS = 50, TOTAL = N * STEP, HALF = TOTAL / 2;
+    // two sets share the wheel: the services ("svc", plus a highlighted "Branchen" switch) and the branches ("br")
+    const allItems = [...wheel.querySelectorAll<HTMLAnchorElement>('[data-set]')];
+    let set: 'svc' | 'br' = 'svc';
+    let dItems = allItems.filter((it) => it.dataset.set === set);
+    // endless loop: all labels share one arc (about 100°, inside the visible quarter), turning wraps around
+    const FOCUS = 50;
+    let N = dItems.length, STEP = 100 / N, TOTAL = N * STEP, HALF = TOTAL / 2;
     let rot = 0, open = false;
     const mod = (v: number, m: number) => ((v % m) + m) % m;
     const focusOf = () => mod(Math.round(-rot / STEP), N);
@@ -2263,7 +2278,21 @@ const jsonld = [
       target += Math.round((rot - target) / TOTAL) * TOTAL;
       rot = target; wheel.classList.add('is-snapping'); paint(); setTimeout(() => wheel.classList.remove('is-snapping'), 380);
     };
+    const useSet = (next: 'svc' | 'br', animate = true) => {
+      const apply = () => {
+        set = next;
+        allItems.forEach((it) => { it.hidden = it.dataset.set !== set; delete it.dataset.a; });
+        dItems = allItems.filter((it) => it.dataset.set === set);
+        N = dItems.length; STEP = 100 / N; TOTAL = N * STEP; HALF = TOTAL / 2;
+        const here = set === 'br' ? Math.max(0, dItems.findIndex((it) => it.classList.contains('is-here'))) : current;
+        rot = -here * STEP; paint();
+      };
+      if (!animate) return apply();
+      wheel.classList.add('is-swap');
+      setTimeout(() => { apply(); requestAnimationFrame(() => wheel.classList.remove('is-swap')); }, 180);
+    };
     const setOpen = (v: boolean) => {
+      if (!v && set !== 'svc') setTimeout(() => useSet('svc', false), 350);   // closing always brings the services back
       open = v; dial.classList.toggle('is-open', v);
       fab.setAttribute('aria-expanded', String(v)); fab.querySelector('[data-dial-label]')!.textContent = v ? 'Leistungen schließen, Abschnitt' : 'Leistungen öffnen, Abschnitt';
       if (v) snapTo(current); else paint();
@@ -2302,10 +2331,17 @@ const jsonld = [
     };
     dial.addEventListener('pointerup', end);
     dial.addEventListener('pointercancel', () => { if (drag) { drag = null; snapTo(focusOf()); } });
-    dItems.forEach((it) => it.addEventListener('click', (e) => {
+    allItems.forEach((it) => it.addEventListener('click', (e) => {
       if (!open || performance.now() - draggedAt < 250) { e.preventDefault(); return; }
       setOpen(false);
     }));
+    // highlighted switch: services ↔ branches
+    const sw = dial.querySelector<HTMLButtonElement>('[data-dial-switch]')!;
+    const syncSwitch = (next: 'svc' | 'br') => { sw.textContent = next === 'br' ? 'Leistungen' : 'Branchen'; sw.setAttribute('aria-pressed', String(next === 'br')); };
+    sw.addEventListener('click', (e) => { e.stopPropagation(); const next = set === 'svc' ? 'br' : 'svc'; useSet(next); syncSwitch(next); });
+    sw.addEventListener('pointerdown', (e) => e.stopPropagation());
+    sw.addEventListener('pointerup', (e) => e.stopPropagation());
+    fab.addEventListener('click', () => { if (!open) syncSwitch('svc'); });
     paint();
   }
   render();
