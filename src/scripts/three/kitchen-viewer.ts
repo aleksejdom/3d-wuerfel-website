@@ -11,10 +11,8 @@ import { boxUV, photoConcrete, photoWood } from './pbr';
  */
 export const KITCHEN_SRC = '/models/kueche.glb';
 
-type Piece = { mesh: THREE.Object3D; to: THREE.Vector3; from: THREE.Vector3; rot: THREE.Euler; t0: number; label?: number };
+type Piece = { mesh: THREE.Object3D; to: THREE.Vector3; from: THREE.Vector3; t0: number; label?: number };
 
-/** seeded random, so the cloud of boards looks the same on every visit */
-function rng(seed: number) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
 
 /** Split a (non-indexed) geometry into its connected parts: one part per board, handle or panel. */
 function islands(g: THREE.BufferGeometry) {
@@ -77,6 +75,8 @@ export function initKitchen(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
   const black = new THREE.MeshStandardMaterial({ color: '#1c1c1e', metalness: 0.6, roughness: 0.4 });
 
   const pieces: Piece[] = [];
+  // blueprint of the finished kitchen: thin outlines that fade while the boards arrive
+  const ghostMat = new THREE.LineBasicMaterial({ color: '#8c8478', transparent: true, opacity: 0.4, depthWrite: false });
   const state = { p: 0 };
   const group = new THREE.Group();
   group.rotation.y = 0.38;
@@ -88,83 +88,101 @@ export function initKitchen(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
     group.add(root);
     root.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
-    const r = rng(42);
 
-    // 1) collect the top-level parts of the kitchen
+    // 1) collect the parts. Cabinets and frame are cut into single boards and every board gets a role
+    //    from its shape inside its unit (bottom, side, back, top, shelf, front, handle). Each part comes in
+    //    along ONE straight axis into free space, so nothing passes through what is already standing.
     const tops = [...(root.children.length === 1 ? root.children[0].children : root.children)];
     const built = new THREE.Group(); root.add(built);
-    type Raw = { obj: THREE.Object3D; order: number; label?: number };
+    const ghost = new THREE.Group(); root.add(ghost);
+    type Raw = { obj: THREE.Object3D; order: number; dir: THREE.Vector3; dist: number; label?: number; kind?: 'baseFront' | 'wallFront' };
     const raw: Raw[] = [];
-    tops.forEach((node) => {
-      const n = node.name.replace(/_/g, ' ');
+    const FRONT = new THREE.Vector3(0, 0, 1), BACK = new THREE.Vector3(0, 0, -1), UP = new THREE.Vector3(0, 1, 0);
+    const units = tops.map((node) => {
+      const b = new THREE.Box3().setFromObject(node).applyMatrix4(inv);
+      return { node, n: node.name.replace(/_/g, ' '), box: b };
+    });
+    // left-to-right index of each unit within its row
+    const rowIndex = (u: (typeof units)[number]) => {
+      const row = units.filter((x) => x.n.split(' ')[0] === u.n.split(' ')[0]).sort((a, b) => a.box.min.x - b.box.min.x);
+      return row.indexOf(u);
+    };
+    units.forEach((u) => {
+      const { node, n, box } = u;
       const meshes: THREE.Mesh[] = [];
       node.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
-      const woodish = /cabinet|frame/.test(n);
-      if (woodish) {
-        // cabinets and frame: cut into single boards, each with real-size UVs and grain along its length
-        const isTop = /top cabinet/.test(n), isBottom = /bottom cabinet/.test(n);
+      if (/cabinet|frame/.test(n)) {
+        const isFrame = /frame/.test(n), isWall = /top cabinet/.test(n);
+        const ui = rowIndex(u) * 0.1;
+        const c0 = box.getCenter(new THREE.Vector3()), s0 = box.getSize(new THREE.Vector3());
         meshes.forEach((m) => {
           const wood = /wood/.test((m.material as THREE.Material).name);
           const g = bake(m, inv.clone().multiply(m.matrixWorld));
           islands(g).forEach((part) => {
             part.computeBoundingBox();
-            const c = part.boundingBox!.getCenter(new THREE.Vector3());
+            const pb = part.boundingBox!, c = pb.getCenter(new THREE.Vector3()), sz = pb.getSize(new THREE.Vector3());
             part.translate(-c.x, -c.y, -c.z);
             const mesh = new THREE.Mesh(wood ? boxUV(part, new THREE.Matrix4().makeTranslation(c.x, c.y, c.z)) : part, wood ? elm : black);
-            mesh.position.copy(c); mesh.castShadow = mesh.receiveShadow = true;
+            mesh.position.copy(c); mesh.castShadow = mesh.receiveShadow = true; mesh.visible = false;
             built.add(mesh);
-            const order = /frame/.test(n) ? 0 : isBottom ? 1 : 3;
-            raw.push({ obj: mesh, order: order + c.y * 0.1 + (wood ? 0 : 0.05) });
-            void isTop;
+            if (wood) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(part, 30), ghostMat); l.position.copy(c); ghost.add(l); }
+            // role of the board inside its unit
+            const thin = sz.x <= sz.y && sz.x <= sz.z ? 'x' : sz.y <= sz.z ? 'y' : 'z';
+            let sub = 4, dir = FRONT, front = false;
+            if (!wood) { sub = 6; front = true; }                                   // handle, after its front
+            else if (thin === 'y') sub = c.y < box.min.y + s0.y * 0.25 ? 0 : c.y > box.max.y - s0.y * 0.15 ? 3 : 4;   // bottom / top / shelf
+            else if (thin === 'x') sub = 1;                                         // side
+            else if (c.z < c0.z) { sub = 2; dir = BACK; }                           // back panel from behind
+            else { sub = 5; front = true; }                                         // door / drawer front
+            const phase = isFrame ? 0 : isWall ? (front ? 7 : 6) : (front ? 3 : 1);
+            raw.push({ obj: mesh, order: phase + ui + sub * 0.01 + c.x * 0.0001, dir, dist: dir === BACK ? 0.7 : 1.0, kind: front && wood ? (isWall ? 'wallFront' : 'baseFront') : undefined });
           });
         });
         node.removeFromParent();
         return;
       }
-      // everything else travels in one piece
+      // appliances, worktop, splashback: one piece each
       meshes.forEach((m) => {
         m.castShadow = true; m.receiveShadow = true;
         const swap = (mat: THREE.Material) => /concrete/.test(mat.name) ? concrete : /brushed_metall|black_matte|metall_black/.test(mat.name) ? black : mat;
         m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
       });
-      const box = new THREE.Box3().setFromObject(node).applyMatrix4(inv);
       const c = box.getCenter(new THREE.Vector3());
-      const pivot = new THREE.Group(); pivot.position.copy(c); built.add(pivot);
+      const pivot = new THREE.Group(); pivot.position.copy(c); pivot.visible = false; built.add(pivot);
       pivot.attach(node);
-      const order = /skirting/.test(n) ? 0.5 : /countertop/.test(n) ? 2 : /FRANKE|hob|rh-335/.test(n) ? 2.4 : /Oven/.test(n) ? 2.6 : /hood/.test(n) ? 4 : 2.8;
-      raw.push({ obj: pivot, order, label: /countertop/.test(n) ? 0 : undefined });
+      const fromTop = /countertop|FRANKE|hob|rh-335/.test(n);
+      const order = /Oven/.test(n) ? 2 : /skirting/.test(n) ? 4 : /countertop/.test(n) ? 5 : /FRANKE/.test(n) ? 5.3 : /hob/.test(n) ? 5.4 : /rh-335/.test(n) ? 5.6 : /hood/.test(n) ? 8 : 5.8;
+      raw.push({ obj: pivot, order, dir: fromTop ? UP : /skirting/.test(n) ? BACK : FRONT, dist: fromTop ? 0.6 : 0.9, label: /countertop/.test(n) ? 0 : undefined });
     });
 
-    // 2) labels on one board of the base and wall units
+    // 2) labels on the biggest front of the base and of the wall units
     const sorted = raw.sort((a, b) => a.order - b.order);
-    // label the biggest board (a front) of the base and the wall units
-    const size = (o: THREE.Object3D) => { const v = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); return v.x * v.y; };
-    const biggest = (lo: number, hi: number) => sorted.filter((x) => x.order >= lo && x.order < hi).sort((a, b) => size(b.obj) - size(a.obj))[0];
-    const base = biggest(1, 2), wall = biggest(3, 4);
+    const area = (o: THREE.Object3D) => { const v = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); return v.x * v.y; };
+    const biggest = (k: Raw['kind']) => sorted.filter((x) => x.kind === k).sort((a, b) => area(b.obj) - area(a.obj))[0];
+    const base = biggest('baseFront'), wall = biggest('wallFront');
     if (base) base.label = 1;
     if (wall) wall.label = 2;
 
-    // 3) start positions: a loose cloud of boards in front of and above the kitchen
+    // 3) one after another, overlapping a little: a few parts are in motion at any time
     const N = sorted.length;
     sorted.forEach((x, i) => {
       const to = x.obj.position.clone();
-      const side = Math.sign(to.x - 0.1) || (r() < 0.5 ? -1 : 1);
-      const from = to.clone().add(new THREE.Vector3(side * (0.25 + r() * 0.7), 0.35 + r() * 0.8, 0.9 + r() * 1.3));
-      const rot = new THREE.Euler((r() - 0.5) * 0.9, (r() - 0.5) * 1.1, (r() - 0.5) * 0.7);
-      pieces.push({ mesh: x.obj, to, from, rot, t0: (i / Math.max(1, N - 1)) * 0.72, label: x.label });
+      pieces.push({ mesh: x.obj, to, from: to.clone().addScaledVector(x.dir, x.dist), t0: (i / N) * 0.86, label: x.label });
     });
     apply();
     el.dataset.ready = 'true';
   });
 
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-  const local = (pc: Piece) => Math.min(1, Math.max(0, (state.p - pc.t0) / 0.24));
+  const DUR = 0.09;
+  const local = (pc: Piece) => Math.min(1, Math.max(0, (state.p - pc.t0) / DUR));
   function apply() {
     pieces.forEach((pc) => {
-      const e = ease(local(pc));
-      pc.mesh.position.lerpVectors(pc.from, pc.to, e);
-      pc.mesh.rotation.set(pc.rot.x * (1 - e), pc.rot.y * (1 - e), pc.rot.z * (1 - e));
+      const t = local(pc);
+      pc.mesh.visible = state.p > pc.t0;
+      pc.mesh.position.lerpVectors(pc.from, pc.to, ease(t));
     });
+    ghostMat.opacity = 0.4 * Math.max(0, 1 - state.p * 1.15);
   }
 
   const labels = [...el.querySelectorAll<HTMLElement>('[data-label]')];

@@ -63,7 +63,8 @@ const trust = content.site.trust;
 const summary = branch.summary ?? [];
 // one picture per service for the stacked overview cards (falls back to a material gradient)
 const thumbs = [
-  sec.konfigurator.images?.[0] ?? sec.konfigurator.image, sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => /Sideboard|Schnitt/.test(c.title)) ?? cards[1])?.image,
+  sec.konfigurator.cardImage ?? sec.konfigurator.images?.[0] ?? sec.konfigurator.image, sec.visualisierung.cardImage ?? sec.visualisierung.imageAfter, sec.fotomontage.cardImage ?? sec.fotomontage.imageAfter,
+  sec.explosion.cardImage ?? (cards.find((c) => /Sideboard|Schnitt/.test(c.title)) ?? cards[1])?.image,
   sec.ar.cardImage ?? sec.ar.image, sec.websites.cardImage ?? web?.social, sec.extra.cardImage ?? cards[0]?.image, sec.konzept.image,
 ];
 // several posts for the social-media feed in the phone (unique branch images, social motif first)

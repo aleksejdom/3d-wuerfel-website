@@ -175,7 +175,8 @@
             "/media/schreiner-kueche-nussbaum.webp",
             "/media/schreiner-kueche-esche.webp",
             "/media/schreiner-kueche-lackweiss.webp"
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-konfigurator-ui.webp"
         },
         "visualisierung": {
           "headline": "Aus CAD wird Verkauf.",
@@ -188,7 +189,8 @@
             "Skizze"
           ],
           "imageBefore": "/media/schreiner-schrank-cad.webp",
-          "imageAfter": "/media/schreiner-schrank-render.webp"
+          "imageAfter": "/media/schreiner-schrank-render.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-cad-real.webp"
         },
         "fotomontage": {
           "headline": "Ihr Möbel. Im Zuhause Ihres Kunden.",
@@ -204,7 +206,8 @@
             "Unterschränke",
             "Oberschränke"
           ],
-          "model": "kueche"
+          "model": "kueche",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-sideboard-explosion.webp"
         },
         "ar": {
           "headline": "Die Theke. In jeder Länge, in jeder Farbe.",
