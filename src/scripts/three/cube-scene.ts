@@ -110,7 +110,7 @@ export async function createCubeScene(opts: SceneOptions) {
 
   const camera = new THREE.PerspectiveCamera(mobile ? 42 : 34, 1, 0.1, 100);
   if (mobile) { camera.position.set(0, 5.4, 11.5); camera.lookAt(0, 1.5, -1.4); }
-  else { camera.position.set(-3.2, 9.6, 12.2); camera.lookAt(-3.2, 0, -0.4); }
+  else { camera.position.set(0, 9.6, 12.2); camera.lookAt(0, 0, -0.4); }
   camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
@@ -306,11 +306,11 @@ export async function createCubeScene(opts: SceneOptions) {
 
   const spawnPos = (i: number) => {
     if (mobile) return new THREE.Vector3((Math.random() - 0.5) * 4, 2 + i * 0.6, -1.4 + Math.random() * 3.6);
-    // a random point in the visible part of the floor (right of the headline), away from the hole
+    // a random point in the visible part of the floor, away from the hole
     const rc = new THREE.Raycaster();
     const p = new THREE.Vector3();
     for (let n = 0; n < 30; n++) {
-      rc.setFromCamera(new THREE.Vector2(-0.05 + Math.random() * 0.88, -0.75 + Math.random() * 1.3), camera);
+      rc.setFromCamera(new THREE.Vector2(-0.85 + Math.random() * 1.7, -0.75 + Math.random() * 1.3), camera);
       rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p);
       if (Math.abs(p.x) > 1.4 || Math.abs(p.z) > 1.4) break;
     }
@@ -370,7 +370,7 @@ export async function createCubeScene(opts: SceneOptions) {
   let locked = false;
   let lastMove = 0;
 
-  const setNdc = (e: PointerEvent) => {
+  const setNdc = (e: { clientX: number; clientY: number }) => {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
@@ -548,7 +548,18 @@ export async function createCubeScene(opts: SceneOptions) {
   };
 
   const el = renderer.domElement;
-  el.style.touchAction = 'none';
+  // the scene fills the whole screen: on touch devices a swipe on empty floor scrolls the page,
+  // only a touch that starts on a cube is taken over by the game
+  el.style.touchAction = mobile ? 'pan-y' : 'none';
+  let touchOnCube = false;
+  el.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    if (!t || locked) { touchOnCube = false; return; }
+    setNdc(t);
+    touchOnCube = !!pick();
+    if (touchOnCube) e.preventDefault();
+  }, { passive: false });
+  el.addEventListener('touchmove', (e) => { if (touchOnCube) e.preventDefault(); }, { passive: false });
 
 
   el.addEventListener('pointerdown', (e) => {

@@ -55,6 +55,14 @@ const data = {
   </header>
 
   <main>
+    <section class="hero__copy wrap" aria-label="Einleitung">
+      <h1 class="display">{content.site.claim}</h1>
+      <p class="lead">{content.site.sub}</p>
+      <p class="chip hero__hint" data-hint>
+        <span class="hero__hand"><Hand size={20} stroke-width={1.7} /></span>
+        <span data-hint-text>Leuchtende Würfel greifen und ins Loch werfen</span>
+      </p>
+    </section>
     <section class="hero" aria-label="Interaktive Würfelszene">
       <div class="stage" data-stage></div>
       <div class="loader" data-loader role="status" aria-live="polite">
@@ -66,14 +74,6 @@ const data = {
         </div>
         <p class="loader__text" data-loader-text>3D-Szene wird geladen</p>
         <span class="loader__bar" aria-hidden="true"><i></i></span>
-      </div>
-      <div class="hero__copy">
-        <h1 class="display">{content.site.claim}</h1>
-        <p class="lead">{content.site.sub}</p>
-        <p class="chip hero__hint" data-hint>
-          <span class="hero__hand"><Hand size={20} stroke-width={1.7} /></span>
-          <span data-hint-text>Leuchtende Würfel greifen und ins Loch werfen</span>
-        </p>
       </div>
 
       <div class="cube-label glass" data-label aria-hidden="true">
@@ -174,7 +174,7 @@ const data = {
   .stage { position: absolute; inset: 0; --fade: 0; }
   .stage :global(canvas) { width: 100% !important; height: 100% !important; }
   /* loader for the 3D scene: a cube assembles itself face by face */
-  .loader { position: absolute; z-index: 3; left: 72%; top: 47%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 18px; pointer-events: none; transition: opacity .6s var(--ease), scale .6s var(--ease); }
+  .loader { position: absolute; z-index: 3; left: 50%; top: 47%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 18px; pointer-events: none; transition: opacity .6s var(--ease), scale .6s var(--ease); }
   .loader.is-done { opacity: 0; scale: .8; }
   .loader__scene { position: relative; width: 120px; height: 120px; perspective: 600px; display: grid; place-items: center; }
   .loader__cube { position: relative; width: 56px; height: 56px; transform-style: preserve-3d; animation: lc-spin 2.4s cubic-bezier(.7, 0, .3, 1) infinite; }
@@ -201,10 +201,12 @@ const data = {
   @keyframes lc-bar { 0% { left: -40%; } 100% { left: 100%; } }
   @media (max-width: 760px) { .loader { left: 50%; top: 62%; } }
   .hero__fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+  /* headline above the game; the 3D scene gets the full viewport below it */
   .hero__copy {
-    position: absolute; left: max(24px, calc((100vw - 1320px) / 2)); top: 120px; max-width: 620px;
-    display: flex; flex-direction: column; gap: 18px; pointer-events: none;
+    padding-top: clamp(120px, 16vh, 170px); padding-bottom: clamp(28px, 5vh, 56px);
+    display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
   }
+  .hero__copy .lead { max-width: 640px; }
   .hero__hint {
     width: fit-content; pointer-events: auto; gap: 14px; padding: 12px 22px 12px 16px; font-size: 15px; line-height: 1.3;
     background: var(--accent); color: var(--accent-ink); border-color: transparent;
@@ -276,10 +278,9 @@ const data = {
   .service-card__title { font: 600 24px/1.1 var(--head); letter-spacing: -0.02em; hyphens: manual; }
   .service-card__text { color: var(--muted); font-size: 15px; }
   @media (max-width: 760px) {
-    .hero__copy { top: 92px; left: 20px; right: 20px; }
-    .hero__copy :global(.lead) { display: none; }
+    .hero__copy { padding-top: 104px; padding-bottom: 20px; }
     .display { font-size: 40px; }
-    .hero__hint { align-self: center; text-align: left; font-size: 15px; margin-top: 34px; }
+    .hero__hint { text-align: left; font-size: 15px; margin-top: 6px; }
     .hero__hint :global([data-hint-text]) { white-space: nowrap; }
     /* branch picker as a compact dropdown: current branch + chevron, tap opens the full list */
     .branchbar {
