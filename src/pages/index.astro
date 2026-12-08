@@ -534,14 +534,15 @@ const data = {
   .finish__table :global(.finish__empty) { grid-template-columns: 1fr !important; color: var(--muted); font-size: 13px; }
   .finish__actions { display: flex; gap: 10px; flex-wrap: wrap; }
   @media (max-width: 760px) {
-    .score { left: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); padding: 8px 12px; }
+    .score { left: 16px; bottom: auto; top: calc(16px + env(safe-area-inset-top)); padding: 8px 12px; transition: top .4s cubic-bezier(.2,.8,.2,1); }
+    :global(body:not(.is-playing)) .score { top: 96px; }
     .score__time { font-size: 22px; }
     .finish__row { grid-template-columns: 1fr; }
     .finish__card { padding: 20px; }
   }
   /* phone: vehicle picker is a round icon; tapping it slides the vehicle list out to the right */
   @media (max-width: 760px) {
-    .mnav { left: 16px; right: auto; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .mnav { left: 74px; right: auto; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .mnav__fab { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--bg); color: var(--ink); border: 1px solid var(--ink); cursor: pointer; box-shadow: 0 8px 20px rgb(0 0 0 / .25); }
     .mnav__fab .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .mnav__dot { position: absolute; right: -3px; top: -3px; width: 16px !important; height: 16px !important; border: 2px solid var(--bg); }
@@ -554,12 +555,13 @@ const data = {
     .nav { transition: translate .4s cubic-bezier(.2,.8,.2,1), opacity .3s; }
     :global(body.is-playing) .nav { translate: 0 -140%; opacity: 0; pointer-events: none; }
     .recall { transition: top .4s cubic-bezier(.2,.8,.2,1), transform .3s var(--ease); }
-    :global(body.is-playing) .recall { top: calc(16px + env(safe-area-inset-top)); }
+    /* game controls: recall + vehicle bottom left, joystick bottom right, time top left */
+    .recall { top: auto !important; bottom: calc(14px + env(safe-area-inset-bottom)); left: 16px !important; }
   }
   /* phone joystick, bottom right above the vehicle picker */
   .joy { display: none; }
   @media (max-width: 760px) {
-    .joy { display: grid; place-items: center; position: absolute; right: 18px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 6; width: 112px; height: 112px; border-radius: 50%;
+    .joy { display: grid; place-items: center; position: absolute; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 6; width: 112px; height: 112px; border-radius: 50%;
       background: color-mix(in oklab, var(--bg) 55%, transparent); border: 1.5px solid color-mix(in oklab, var(--ink) 30%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); touch-action: none; box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
     .joy::before { content: ''; position: absolute; inset: 22%; border-radius: 50%; border: 1px dashed color-mix(in oklab, var(--ink) 25%, transparent); }
     .joy__knob { width: 48px; height: 48px; border-radius: 50%; background: var(--accent-fg); box-shadow: 0 6px 16px rgb(0 0 0 / .35), inset 0 2px 0 rgb(255 255 255 / .25); transition: translate .18s cubic-bezier(.2,.8,.2,1); }
@@ -634,8 +636,17 @@ const data = {
       $('[data-score-total]').textContent = String(this.total);
       $('[data-score-time]').textContent = `${fmt(this.time)} s`;
     },
-    tick() { game.time = (performance.now() - game.t0) / 1000; game.render(); if (game.running) game.raf = requestAnimationFrame(game.tick); },
+    tick() { if (game.paused) return; game.time = (performance.now() - game.t0) / 1000; game.render(); if (game.running) game.raf = requestAnimationFrame(game.tick); },
+    paused: false, pausedAt: 0,
+    /** leaving the game section stops the clock (the scene stops rendering too) and resumes on return */
+    pause(on: boolean) {
+      if (!this.running || on === this.paused) return;
+      this.paused = on;
+      if (on) { this.pausedAt = performance.now(); cancelAnimationFrame(this.raf); }
+      else { this.t0 += performance.now() - this.pausedAt; this.tick(); }
+    },
     start() {
+      this.paused = false;
       this.running = true; this.t0 = performance.now(); this.time = 0;
       $('[data-score]').hidden = false; $('[data-finish]').hidden = true;
       cancelAnimationFrame(this.raf); this.tick();
@@ -800,7 +811,10 @@ const data = {
       heroEl.classList.remove('is-locked');
       game.start();
       // playing = game unlocked and filling most of the screen
-      new IntersectionObserver(([e]) => document.body.classList.toggle('is-playing', e.intersectionRatio > 0.7), { threshold: [0, 0.7, 1] }).observe(heroEl);
+      new IntersectionObserver(([e]) => {
+        document.body.classList.toggle('is-playing', e.intersectionRatio > 0.7);
+        game.pause(!e.isIntersecting);
+      }, { threshold: [0, 0.7, 1] }).observe(heroEl);
       if (hint) { hint.classList.remove('is-gone'); setTimeout(hideHint, 4500); }
     });
   } else {
