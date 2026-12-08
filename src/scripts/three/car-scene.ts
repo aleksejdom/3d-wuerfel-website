@@ -610,7 +610,7 @@ export async function createCubeScene(opts: SceneOptions) {
   };
   resize();
   if (mobile) {
-    addRamp(0, (field.minZ + field.maxZ) / 2 - 0.6, Math.PI / 2, 1.7, 1.2, 0.5);
+    addRamp(0, Math.min((field.minZ + field.maxZ) / 2 + 1.1, field.maxZ - 2.4), Math.PI / 2, 1.7, 1.2, 0.5);
   } else {
     const w = field.maxX - field.minX;
     addRamp(field.minX + w * 0.2, 0.6, 0.35);

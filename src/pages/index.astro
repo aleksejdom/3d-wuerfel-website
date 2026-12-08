@@ -77,14 +77,12 @@ const data = {
       </ol>
     </section>
 
-    <div class="play-head wrap">
-        <p class="chip hero__hint" data-hint>
+    <section class="hero" aria-label="Interaktive Würfelszene">
+      <div class="stage" data-stage></div>
+      <p class="chip hero__hint is-gone" data-hint aria-live="polite">
         <span class="hero__hand"><Hand size={20} stroke-width={1.7} /></span>
         <span data-hint-text>Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.</span>
       </p>
-    </div>
-    <section class="hero" aria-label="Interaktive Würfelszene">
-      <div class="stage" data-stage></div>
       <div class="loader" data-loader role="status" aria-live="polite">
         <div class="loader__scene" aria-hidden="true">
           <div class="loader__cube">
@@ -115,36 +113,36 @@ const data = {
           </button>
         ))}
       </div>
-      <nav class="mnav glass" aria-label="Branche und Leistungen" data-mnav>
-        <div class="mnav__dd">
-          <button type="button" class="mnav__pill mnav__pill--branch" aria-expanded="false" aria-controls="mnav-branches" data-mnav-toggle>
-            <span class="swatch" data-mnav-swatch style={`background:${SWATCH[first.material] ?? '#ddd'}`}></span>
-            <span class="mnav__txt" data-mnav-branch>{first.short.split(/\s*[&·,]\s*|\s+und\s+/)[0]}</span>
-            <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
-          </button>
-          <ul class="mnav__list" id="mnav-branches" hidden>
-            {content.branches.map((b) => (
-              <li><button type="button" class="mnav__item" data-mnav-branch-pick={b.slug}>
-                <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>{b.short}
-              </button></li>
-            ))}
-          </ul>
-        </div>
-        <ChevronsRight class="mnav__sep" size={18} stroke-width={1.8} aria-hidden="true" />
-        <div class="mnav__dd mnav__dd--svc">
-          <button type="button" class="mnav__pill" aria-expanded="false" aria-controls="mnav-services" data-mnav-toggle>
-            <span class="mnav__txt">Leistungen</span>
-            <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
-          </button>
-          <ul class="mnav__list mnav__list--right" id="mnav-services" hidden>
-            {servicesFor(content, first).map((s) => (
-              <li><a class="mnav__item" href={`/${first.slug}/${s.slug}`} data-service-key={s.key}><span data-service-title>{s.cube}</span><span hidden data-service-text></span></a></li>
-            ))}
-          </ul>
-        </div>
-      </nav>
       <div class="hero__fade" aria-hidden="true"></div>
     </section>
+    <nav class="mnav glass" aria-label="Branche und Leistungen" data-mnav>
+      <div class="mnav__dd">
+        <button type="button" class="mnav__pill mnav__pill--branch" aria-expanded="false" aria-controls="mnav-branches" data-mnav-toggle>
+          <span class="swatch" data-mnav-swatch style={`background:${SWATCH[first.material] ?? '#ddd'}`}></span>
+          <span class="mnav__txt" data-mnav-branch>{first.short.split(/\s*[&·,]\s*|\s+und\s+/)[0]}</span>
+          <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
+        </button>
+        <ul class="mnav__list" id="mnav-branches" hidden>
+          {content.branches.map((b) => (
+            <li><button type="button" class="mnav__item" data-mnav-branch-pick={b.slug}>
+              <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>{b.short}
+            </button></li>
+          ))}
+        </ul>
+      </div>
+      <ChevronsRight class="mnav__sep" size={18} stroke-width={1.8} aria-hidden="true" />
+      <div class="mnav__dd mnav__dd--svc">
+        <button type="button" class="mnav__pill" aria-expanded="false" aria-controls="mnav-services" data-mnav-toggle>
+          <span class="mnav__txt">Leistungen</span>
+          <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
+        </button>
+        <ul class="mnav__list mnav__list--right" id="mnav-services" hidden>
+          {servicesFor(content, first).map((s) => (
+            <li><a class="mnav__item" href={`/${first.slug}/${s.slug}`} data-service-key={s.key}><span data-service-title>{s.cube}</span><span hidden data-service-text></span></a></li>
+          ))}
+        </ul>
+      </div>
+    </nav>
 
 
     {(content.site.summary ?? []).length > 0 && (
@@ -203,8 +201,8 @@ const data = {
     display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
   }
   .hero__copy .lead { max-width: 640px; }
-  .play-head { display: flex; justify-content: center; padding-bottom: 18px; }
   .hero__hint {
+    position: absolute; z-index: 4; top: 104px; left: 50%; margin: 0 !important; translate: -50% 0;
     width: fit-content; pointer-events: auto; gap: 14px; padding: 12px 22px 12px 16px; font-size: 15px; line-height: 1.3;
     background: var(--accent); color: var(--accent-ink); border-color: transparent;
     box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent);
@@ -223,7 +221,7 @@ const data = {
   }
   @media (prefers-reduced-motion: reduce) { .hero__hint, .hero__hand { animation: none; } }
   .hero__hint { transition: opacity .45s var(--ease), translate .45s var(--ease), visibility 0s linear 0s; }
-  .hero__hint:global(.is-gone) { opacity: 0; translate: 0 -10px; visibility: hidden; pointer-events: none; transition: opacity .45s var(--ease), translate .45s var(--ease), visibility 0s linear .45s; }
+  .hero__hint:global(.is-gone) { opacity: 0; translate: -50% -10px; visibility: hidden; pointer-events: none; transition: opacity .45s var(--ease), translate .45s var(--ease), visibility 0s linear .45s; }
   .cube-label {
     position: absolute; left: 0; top: 0; z-index: 5; padding: 12px 16px; max-width: 260px;
     display: flex; flex-direction: column; gap: 4px; pointer-events: none;
@@ -283,7 +281,7 @@ const data = {
   @media (max-width: 760px) {
     .hero__copy { padding-top: 104px; padding-bottom: 20px; }
     .display { font-size: 40px; }
-    .hero__hint { text-align: left; font-size: 15px; margin-top: 6px; }
+    .hero__hint { text-align: left; font-size: 15px; top: 88px; }
     .hero__hint :global([data-hint-text]) { white-space: nowrap; }
     /* branch picker as a compact dropdown: current branch + chevron, tap opens the full list */
     .branchbar {
@@ -303,7 +301,7 @@ const data = {
     /* phone: the branch bar becomes Branche » Leistungen + a jump to the next section */
     .branchbar { display: none; }
     .mnav {
-      position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 6;
+      position: relative; margin: 12px 16px 0; z-index: 6;
       display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px;
     }
     .mnav__dd { position: relative; min-width: 0; }
@@ -454,6 +452,17 @@ const data = {
     // the scene is running: let the loader fold away
     const loader = document.querySelector<HTMLElement>('[data-loader]');
     requestAnimationFrame(() => { loader?.classList.add('is-done'); setTimeout(() => loader?.remove(), 700); });
+    // short intro hint inside the scene, the first time it is properly in view
+    const hint = document.querySelector<HTMLElement>('[data-hint]');
+    if (hint) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        hint.classList.remove('is-gone');
+        setTimeout(hideHint, 4500);
+      }, { threshold: 0.6 });
+      io.observe(document.querySelector('.hero')!);
+    }
   } else {
     document.querySelector('[data-loader-text]')!.textContent = 'Animationen sind reduziert – alle Leistungen finden Sie unten.';
     document.querySelector('.loader__scene')?.remove();
