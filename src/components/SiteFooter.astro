@@ -1,6 +1,6 @@
 ---
 import { servicesFor, type Branch, type Content } from '../lib/content';
-import { ArrowUp, ArrowUpRight, ChevronDown, Monitor, Moon, Sun } from '@lucide/astro';
+import { ArrowUp, ArrowUpRight, ChevronDown, Mail, Monitor, Moon, Send, Sun } from '@lucide/astro';
 interface Props { content: Content; branch?: Branch }
 const { content, branch } = Astro.props;
 const current = branch ?? content.branches[0];
@@ -26,9 +26,9 @@ const year = new Date().getFullYear();
         <details class="sf__col" open data-acc>
           <summary class="sf__label">Kontakt<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
           <ul>
-            <li><a href={`/${current.slug}#anfrage`}>Projekt anfragen</a></li>
-            <li><a href={`mailto:${content.site.email}`}>E-Mail schreiben</a></li>
-            <li><a href="/">Zu den Würfeln</a></li>
+            <li><a class="sf__ico" href={`/${current.slug}#anfrage`}><Send size={16} stroke-width={1.8} aria-hidden="true" />Projekt anfragen</a></li>
+            <li><a class="sf__ico" href={`mailto:${content.site.email}`}><Mail size={16} stroke-width={1.8} aria-hidden="true" />E-Mail schreiben</a></li>
+            <li><a class="sf__ico" href="/#spiel"><svg class="sf__pedal" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="2.5" width="12" height="16" rx="3" /><path d="M9 6.5h6M9 10h6M9 13.5h6M12 18.5v3" /></svg>Zum Spiel</a></li>
           </ul>
         </details>
       </nav>
@@ -77,6 +77,8 @@ const year = new Date().getFullYear();
   .sf__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .sf__col--wide ul { grid-template-columns: 1fr 1fr; column-gap: 20px; }
   .sf__col a { color: #f4f2ee; text-decoration: none; font-size: 15px; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ease); }
+  .sf__col a.sf__ico { display: inline-flex; align-items: center; gap: 10px; }
+  .sf__pedal { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
   .sf__col a:hover, .sf__col a[aria-current] { background-size: 100% 1px; }
   .sf__word { margin: clamp(40px, 7vw, 110px) 0 clamp(20px, 3vw, 40px); font: 600 18vw/0.82 var(--head); letter-spacing: -0.06em; white-space: nowrap; color: #f4f2ee; overflow: hidden; padding-bottom: .2em; margin-bottom: 0; }
   .sf__word span { display: inline-block; }
