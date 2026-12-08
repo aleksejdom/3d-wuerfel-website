@@ -600,7 +600,6 @@ const jsonld = [
               </span>
             </div>
             <button type="button" class="ar__open-btn" data-ar-open><span class="ar__open-tag">AR</span><Box size={20} stroke-width={1.8} /><span>{ui.arOpen}</span></button>
-            <p class="ar__open-note">Im Browser, ohne App</p>
           </div>
         </div>
       </div>
@@ -1200,7 +1199,7 @@ const jsonld = [
   .ar__open-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--accent-ink); color: var(--accent); font: 600 14px/1 var(--sans); cursor: pointer; transition: transform .3s var(--ease), opacity .3s; }
   .ar__open-btn:hover { transform: translateY(-2px); opacity: .92; }
   /* AR call to action: bigger, labelled AR and gently pulsing so the tile reads as an AR app */
-  .ar__phone-card--solo .ar__open-btn { position: relative; padding: 17px 20px; font-size: 16px; gap: 10px; box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
+  .ar__phone-card--solo .ar__open-btn { position: relative; justify-content: flex-start; text-align: left; line-height: 1.2; padding: 15px 20px; font-size: 16px; gap: 10px; box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
   .ar__phone-card--solo .ar__open-btn::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--accent-ink); opacity: 0; animation: ar-cta 2.6s ease-out infinite; pointer-events: none; }
   @keyframes ar-cta { 0% { opacity: .55; transform: scale(.98); } 70%, 100% { opacity: 0; transform: scale(1.07); } }
   .ar__open-tag { padding: 4px 7px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: 700 11px/1 var(--mono); letter-spacing: .08em; }
