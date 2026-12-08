@@ -114,6 +114,35 @@ const data = {
 
     <section class="hero is-locked" aria-label="Interaktive Würfelszene">
       <div class="stage" data-stage></div>
+      <div class="score" data-score hidden aria-live="off">
+        <span class="score__time" data-score-time>0,0 s</span>
+        <span class="score__cubes"><b data-score-left>0</b>/<span data-score-total>0</span> Würfel</span>
+      </div>
+      <div class="finish" data-finish hidden role="dialog" aria-modal="true" aria-labelledby="finish-title">
+        <div class="finish__card">
+          <p class="label finish__kicker">Geschafft! Alle Würfel zerlegt</p>
+          <p class="finish__time" id="finish-title"><span data-finish-time>0,0</span> s</p>
+          <form class="finish__form" data-hs-form novalidate>
+            <p class="finish__lead">Tragen Sie sich in die Bestenliste ein.</p>
+            <div class="finish__row">
+              <label><span>Name</span><input name="name" required minlength="2" maxlength="24" autocomplete="nickname" placeholder="Wird angezeigt" /></label>
+              <label><span>E-Mail</span><input name="email" type="email" required autocomplete="email" placeholder="Wird nicht angezeigt" /></label>
+            </div>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+            <label class="finish__consent"><input type="checkbox" name="lead" /><span>Ich bin einverstanden, dass DMW Agency mich per E-Mail zu 3D-Projekten kontaktiert. Widerruf jederzeit, Details in der <a href="/datenschutz#spiel">Datenschutzerklärung</a>.</span></label>
+            <button type="submit" class="finish__submit">In Bestenliste eintragen</button>
+            <p class="finish__msg" data-hs-msg role="status"></p>
+          </form>
+          <div class="finish__board">
+            <p class="label">Bestenliste</p>
+            <ol class="finish__table" data-hs-table><li class="finish__empty">Noch keine Einträge</li></ol>
+          </div>
+          <div class="finish__actions">
+            <button type="button" class="finish__again" data-hs-again>Nochmal spielen</button>
+            <button type="button" class="finish__close" data-hs-close>Schließen</button>
+          </div>
+        </div>
+      </div>
       <div class="joy" data-joy aria-label="Joystick: Fahrzeug steuern" role="application"><span class="joy__knob" data-joy-knob></span></div>
       <div class="gate" data-gate>
         <p class="gate__title">Auf Gaspedal drücken und Vorteile von 3D entdecken</p>
@@ -463,6 +492,48 @@ const data = {
   }
   :global(html:not([data-theme='dark'])) .rotor__link { color: color-mix(in oklab, var(--rc) 72%, #000); }
   @media (prefers-reduced-motion: reduce) { .rotor__list li { transition: none; } }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  /* timed game: score bottom left, result card with highscore list */
+  .score { position: absolute; left: max(24px, calc((100vw - 1320px) / 2)); bottom: 96px; z-index: 6; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 14px; background: color-mix(in oklab, var(--bg) 82%, transparent); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-variant-numeric: tabular-nums; }
+  .score[hidden] { display: none; }
+  .score__time { font: 700 26px/1 var(--head); letter-spacing: -0.02em; }
+  .score__cubes { font: 500 12px/1.2 var(--mono); color: var(--muted); }
+  .score__cubes b { color: var(--ink); }
+  .finish { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .finish[hidden] { display: none; }
+  .finish__card { width: min(560px, 100%); max-height: calc(100% - 20px); overflow: auto; display: grid; gap: 16px; padding: 26px; border-radius: 24px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 30px 80px rgb(0 0 0 / .45); animation: finish-in .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes finish-in { from { opacity: 0; transform: translateY(20px) scale(.96); } }
+  .finish__kicker { color: var(--accent-fg); }
+  .finish__time { margin: -6px 0 0; font: 700 clamp(48px, 8vw, 72px)/1 var(--head); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .finish__form { display: grid; gap: 12px; }
+  .finish__form[hidden] { display: none; }
+  .finish__lead { margin: 0; font-weight: 500; }
+  .finish__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .finish__row label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+  .finish__row input { min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+  .finish__consent { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+  .finish__consent input { margin-top: 2px; flex: none; }
+  .finish__consent a { color: inherit; }
+  .finish__submit, .finish__again { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent-fg); color: var(--bg); font: 700 15px/1 var(--sans); cursor: pointer; }
+  .finish__close { min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
+  .finish__submit:disabled { opacity: .5; }
+  .finish__msg { margin: 0; font-size: 13px; min-height: 1em; }
+  .finish__msg.is-error { color: #e5533d; }
+  .finish__board { display: grid; gap: 8px; }
+  .finish__table { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; counter-reset: r; }
+  .finish__table :global(li) { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+  .finish__table :global(li:nth-child(odd)) { background: var(--card); }
+  .finish__table :global(li.is-me) { background: color-mix(in oklab, var(--accent-fg) 22%, transparent); font-weight: 600; }
+  .finish__table :global(.r) { font: 500 12px/1 var(--mono); color: var(--muted); }
+  .finish__table :global(.t) { font: 600 14px/1 var(--mono); }
+  .finish__table :global(.finish__empty) { grid-template-columns: 1fr !important; color: var(--muted); font-size: 13px; }
+  .finish__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  @media (max-width: 760px) {
+    .score { left: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); padding: 8px 12px; }
+    .score__time { font-size: 22px; }
+    .finish__row { grid-template-columns: 1fr; }
+    .finish__card { padding: 20px; }
+  }
   /* phone: vehicle picker is a round icon; tapping it slides the vehicle list out to the right */
   @media (max-width: 760px) {
     .mnav { left: 16px; right: auto; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
@@ -548,6 +619,62 @@ const data = {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let scene: Awaited<ReturnType<typeof import('../scripts/three/car-scene').createCubeScene>> | null = null;
 
+  /* ---------- timed game: smash every cube as fast as possible, then enter the highscore list ---------- */
+  const fmt = (t: number) => t.toFixed(1).replace('.', ',');
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const game = {
+    running: false, t0: 0, time: 0, lost: 0, total: 0, raf: 0,
+    render() {
+      $('[data-score-left]').textContent = String(this.lost);
+      $('[data-score-total]').textContent = String(this.total);
+      $('[data-score-time]').textContent = `${fmt(this.time)} s`;
+    },
+    tick() { game.time = (performance.now() - game.t0) / 1000; game.render(); if (game.running) game.raf = requestAnimationFrame(game.tick); },
+    start() {
+      this.running = true; this.t0 = performance.now(); this.time = 0;
+      $('[data-score]').hidden = false; $('[data-finish]').hidden = true;
+      cancelAnimationFrame(this.raf); this.tick();
+    },
+    async finish() {
+      this.running = false; cancelAnimationFrame(this.raf);
+      this.time = (performance.now() - this.t0) / 1000; this.render();
+      $('[data-finish-time]').textContent = fmt(this.time);
+      const f = $<HTMLFormElement>('[data-hs-form]'); f.hidden = false; f.reset();
+      $('[data-hs-msg]').textContent = ''; $('[data-hs-msg]').classList.remove('is-error');
+      $('[data-finish]').hidden = false;
+      setTimeout(() => f.querySelector<HTMLInputElement>('input[name=name]')?.focus({ preventScroll: true }), 300);
+      fetch('/api/highscore').then((r) => r.json()).then((d) => drawTable(d.top)).catch(() => {});
+    },
+  };
+  const drawTable = (rows: { rank: number; name: string; time: number; id: string }[], me?: string) => {
+    const ol = $('[data-hs-table]');
+    ol.replaceChildren(...(rows.length ? rows.map((r) => {
+      const li = document.createElement('li'); if (r.id === me) li.className = 'is-me';
+      const a = document.createElement('span'); a.className = 'r'; a.textContent = `#${r.rank}`;
+      const b = document.createElement('span'); b.textContent = r.name;
+      const c = document.createElement('span'); c.className = 't'; c.textContent = `${fmt(r.time)} s`;
+      li.append(a, b, c); return li;
+    }) : [Object.assign(document.createElement('li'), { className: 'finish__empty', textContent: 'Noch keine Einträge – Sie können der Erste sein.' })]));
+  };
+  $<HTMLFormElement>('[data-hs-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.currentTarget as HTMLFormElement, msg = $('[data-hs-msg]'), btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const fd = new FormData(f);
+    msg.classList.remove('is-error'); msg.textContent = 'Wird eingetragen …'; btn.disabled = true;
+    try {
+      const res = await fetch('/api/highscore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        name: fd.get('name'), email: fd.get('email'), website: fd.get('website'), lead: fd.get('lead') === 'on', time: game.time, cubes: game.total,
+      }) });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.message || 'Eintragen hat nicht geklappt.');
+      msg.textContent = `Eingetragen – Platz ${d.rank}!`;
+      f.hidden = true; drawTable(d.top, d.id);
+    } catch (err) { msg.classList.add('is-error'); msg.textContent = (err as Error).message; }
+    finally { btn.disabled = false; }
+  });
+  $('[data-hs-again]').addEventListener('click', () => { scene?.recall(); game.start(); });
+  $('[data-hs-close]').addEventListener('click', () => { $('[data-finish]').hidden = true; });
+
   const recallBtn = document.querySelector<HTMLButtonElement>('[data-recall]')!;
   recallBtn.addEventListener('click', () => scene?.recall());
 
@@ -605,6 +732,8 @@ const data = {
       branch: current.slug,
       floor: getComputedStyle(document.body).getPropertyValue('--bg').trim() || current.theme.bg,
       onLostChange: (n) => {
+        game.lost = n; game.render();
+        if (game.running && game.total && n >= game.total) game.finish();
         recallBtn.hidden = n === 0;
         recallBtn.querySelector('[data-recall-count]')!.textContent = n ? String(n) : '';
         recallBtn.setAttribute('aria-label', n ? `Alle ${n} Würfel zurückholen` : 'Alle Würfel zurückholen');
@@ -618,6 +747,7 @@ const data = {
     const loader = document.querySelector<HTMLElement>('[data-loader]');
     requestAnimationFrame(() => { loader?.classList.add('is-done'); setTimeout(() => loader?.remove(), 700); });
     // short intro hint inside the scene, the first time it is properly in view
+    game.total = scene.cubeCount; game.render();
     // phone joystick: one thumb in the corner steers the vehicle
     {
       const joyEl = document.querySelector<HTMLElement>('[data-joy]');
@@ -641,6 +771,7 @@ const data = {
     document.querySelector('[data-gate-start]')?.addEventListener('click', () => {
       const heroEl = document.querySelector<HTMLElement>('.hero')!;
       heroEl.classList.remove('is-locked');
+      game.start();
       // playing = game unlocked and filling most of the screen
       new IntersectionObserver(([e]) => document.body.classList.toggle('is-playing', e.intersectionRatio > 0.7), { threshold: [0, 0.7, 1] }).observe(heroEl);
       if (hint) { hint.classList.remove('is-gone'); setTimeout(hideHint, 4500); }

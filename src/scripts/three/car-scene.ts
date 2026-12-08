@@ -785,5 +785,7 @@ export async function createCubeScene(opts: SceneOptions) {
       (scene.fog as THREE.Fog).color.set(color);
     },
     recall,
+    /** number of cubes in play (the goal of the timed game) */
+    get cubeCount() { return cubes.length; },
   };
 }

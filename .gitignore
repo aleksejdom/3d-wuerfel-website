@@ -4,3 +4,4 @@ dist
 .env
 *.zip
 public/media
+data
