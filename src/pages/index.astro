@@ -3,7 +3,7 @@ import LogoMark from '../components/LogoMark.astro';
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { ChevronDown, Hand, RotateCcw } from '@lucide/astro';
+import { ChevronDown, ChevronsRight, Hand, RotateCcw } from '@lucide/astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
 import BranchMenu from '../components/BranchMenu.astro';
@@ -89,6 +89,37 @@ const data = {
           </button>
         ))}
       </div>
+      <nav class="mnav glass" aria-label="Branche und Leistungen" data-mnav>
+        <div class="mnav__dd">
+          <button type="button" class="mnav__pill mnav__pill--branch" aria-expanded="false" aria-controls="mnav-branches" data-mnav-toggle>
+            <span class="swatch" data-mnav-swatch style={`background:${SWATCH[first.material] ?? '#ddd'}`}></span>
+            <span class="mnav__txt" data-mnav-branch>{first.short.split(/\s*[&·,]\s*|\s+und\s+/)[0]}</span>
+            <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
+          </button>
+          <ul class="mnav__list" id="mnav-branches" hidden>
+            {content.branches.map((b) => (
+              <li><button type="button" class="mnav__item" data-mnav-branch-pick={b.slug}>
+                <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>{b.short}
+              </button></li>
+            ))}
+          </ul>
+        </div>
+        <ChevronsRight class="mnav__sep" size={18} stroke-width={1.8} aria-hidden="true" />
+        <div class="mnav__dd mnav__dd--svc">
+          <button type="button" class="mnav__pill" aria-expanded="false" aria-controls="mnav-services" data-mnav-toggle>
+            <span class="mnav__txt">Leistungen</span>
+            <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
+          </button>
+          <ul class="mnav__list mnav__list--right" id="mnav-services" hidden>
+            {servicesFor(content, first).map((s) => (
+              <li><a class="mnav__item" href={`/${first.slug}/${s.slug}`} data-service-key={s.key}><span data-service-title>{s.cube}</span><span hidden data-service-text></span></a></li>
+            ))}
+          </ul>
+        </div>
+        <a class="mnav__down" href="#leistungen" aria-label="Weiter zu allen Leistungen" data-mnav-down>
+          <ChevronDown size={22} stroke-width={2.2} aria-hidden="true" />
+        </a>
+      </nav>
       <div class="hero__fade" aria-hidden="true"></div>
     </section>
 
@@ -205,6 +236,7 @@ const data = {
   }
   .branchbar__btn[aria-pressed='true'] { background: var(--bg); border-color: var(--ink); }
   .branchbar :global(.branchbar__chev) { display: none; }
+  .mnav { display: none; }
   .services { padding: 120px 0 80px; display: flex; flex-direction: column; gap: 40px; }
   .services__head { display: flex; flex-direction: column; gap: 16px; }
   .services__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
@@ -236,6 +268,46 @@ const data = {
     .branchbar :global(.branchbar__chev) { display: block; margin-left: auto; flex: none; transition: rotate .3s var(--ease); }
     .branchbar__btn:not([aria-pressed='true']) :global(.branchbar__chev) { display: none; }
     .branchbar:global(.is-open) .branchbar__btn[aria-pressed='true'] :global(.branchbar__chev) { rotate: 180deg; }
+    /* phone: the branch bar becomes Branche » Leistungen + a jump to the next section */
+    .branchbar { display: none; }
+    .mnav {
+      position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 6;
+      display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px;
+    }
+    .mnav__dd { position: relative; min-width: 0; }
+    .mnav__dd:first-child { flex: 1 1 auto; }
+    .mnav__dd--svc { flex: none; }
+    .mnav__pill {
+      display: inline-flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 10px 0 12px;
+      border-radius: 999px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); font-size: 14px; cursor: pointer;
+    }
+    .mnav__pill--branch { padding-left: 8px; }
+    .mnav__pill .swatch { width: 20px; height: 20px; }
+    .mnav__txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .mnav :global(.mnav__chev) { flex: none; margin-left: auto; transition: rotate .25s var(--ease); }
+    .mnav__pill[aria-expanded='true'] :global(.mnav__chev) { rotate: 180deg; }
+    .mnav :global(.mnav__sep) { flex: none; color: var(--muted); }
+    .mnav__down {
+      flex: none; width: 44px; height: 44px; margin-left: auto; display: grid; place-items: center; border-radius: 12px;
+      background: var(--ink); color: var(--bg); text-decoration: none;
+    }
+    .mnav__down:active { transform: scale(.94); }
+    .mnav__list {
+      position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 7; margin: 0; padding: 6px; list-style: none;
+      display: flex; flex-direction: column-reverse; gap: 2px; min-width: 100%; width: max-content; max-width: calc(100vw - 32px);
+      background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
+      box-shadow: 0 18px 50px -18px rgba(0, 0, 0, .4); animation: mnav-in .2s ease-out;
+    }
+    .mnav__list[hidden] { display: none; }
+    .mnav__list--right { left: auto; right: -52px; }
+    .mnav__item {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px;
+      background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
+    }
+    .mnav__item:active, .mnav__item:focus-visible { background: color-mix(in oklab, var(--ink) 8%, transparent); outline: none; }
+    .mnav__item[aria-current='true'] { font-weight: 600; }
+    .mnav__item .swatch { width: 18px; height: 18px; }
+    @keyframes mnav-in { from { opacity: 0; transform: translateY(6px); } }
     .toast { bottom: 140px; width: calc(100% - 32px); flex-wrap: wrap; row-gap: 10px; padding: 12px 12px 12px 18px; }
     .toast :global([data-text]) { flex: 1 1 170px; line-height: 1.35; }
     .toast :global(.btn) { flex: none; white-space: nowrap; margin-left: auto; }
@@ -268,10 +340,12 @@ const data = {
     st.setProperty('--accent', b.theme.accent); st.setProperty('--accent-ink', b.theme.accentInk);
     document.querySelectorAll('[data-branch-name]').forEach((n) => (n.textContent = b.name));
     const list = servicesOf(b);
-    document.querySelectorAll<HTMLAnchorElement>('[data-service-key]').forEach((a, i) => {
-      a.href = `/${b.slug}/${list[i].slug}`;
-      a.querySelector('[data-service-title]')!.textContent = list[i].cube;
-      a.querySelector('[data-service-text]')!.textContent = list[i].kurz;
+    document.querySelectorAll<HTMLAnchorElement>('[data-service-key]').forEach((a) => {
+      const sv = list.find((x) => x.key === a.dataset.serviceKey);
+      if (!sv) return;
+      a.href = `/${b.slug}/${sv.slug}`;
+      a.querySelector('[data-service-title]')!.textContent = sv.cube;
+      a.querySelector('[data-service-text]')!.textContent = sv.kurz;
     });
     document.querySelectorAll<HTMLAnchorElement>('[data-branch-link]').forEach((a) => (a.href = `/${b.slug}#${a.dataset.branchLink}`));
     document.addEventListener('click', (e) => {
@@ -293,6 +367,55 @@ const data = {
   const recallBtn = document.querySelector<HTMLButtonElement>('[data-recall]')!;
   recallBtn.addEventListener('click', () => scene?.recall());
 
+  const selectBranch = (b: Data['branches'][number]) => {
+      if (b.slug === current.slug) return;
+      current = b;
+      localStorage.setItem('ad3d-branch', b.slug);
+      applyTheme(b);
+      servicesOf(b).forEach((s, i) => Object.assign(sceneServices[i], s));
+      scene?.setMaterial(b.material, b.theme.accent);
+      scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim() || b.theme.bg);
+  };
+  document.querySelectorAll<HTMLButtonElement>('button[data-branch]').forEach((btn) =>
+    btn.addEventListener('click', () => selectBranch(data.branches.find((x) => x.slug === btn.dataset.branch)!)),
+  );
+
+  // phone navigation: Branche » Leistungen, plus a jump to the section below the scene
+  const mnav = document.querySelector<HTMLElement>('[data-mnav]')!;
+  const toggles = [...mnav.querySelectorAll<HTMLButtonElement>('[data-mnav-toggle]')];
+  const listOf = (t: HTMLButtonElement) => document.getElementById(t.getAttribute('aria-controls')!)!;
+  const closeAll = (except?: HTMLButtonElement) => toggles.forEach((t) => {
+    if (t === except) return;
+    t.setAttribute('aria-expanded', 'false'); listOf(t).hidden = true;
+  });
+  toggles.forEach((t) => t.addEventListener('click', () => {
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    closeAll(t);
+    t.setAttribute('aria-expanded', String(open)); listOf(t).hidden = !open;
+    if (open) listOf(t).querySelector<HTMLElement>('[aria-current="true"], .mnav__item')?.focus({ preventScroll: true });
+  }));
+  document.addEventListener('click', (e) => { if (!mnav.contains(e.target as Node)) closeAll(); });
+  mnav.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = toggles.find((t) => t.getAttribute('aria-expanded') === 'true');
+    closeAll(); open?.focus();
+  });
+  const syncMnav = () => {
+    mnav.querySelector('[data-mnav-branch]')!.textContent = current.short.split(/\s*[&·,]\s*|\s+und\s+/)[0];
+    mnav.querySelector('[data-mnav-toggle]')!.setAttribute('aria-label', `Branche: ${current.name}`);
+    mnav.querySelector<HTMLElement>('[data-mnav-swatch]')!.style.background =
+      (mnav.querySelector<HTMLElement>(`[data-mnav-branch-pick="${current.slug}"] .swatch`)?.style.background) || '';
+    mnav.querySelectorAll<HTMLButtonElement>('[data-mnav-branch-pick]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.mnavBranchPick === current.slug)));
+  };
+  syncMnav();
+  mnav.querySelectorAll<HTMLButtonElement>('[data-mnav-branch-pick]').forEach((btn) => btn.addEventListener('click', () => {
+    selectBranch(data.branches.find((x) => x.slug === btn.dataset.mnavBranchPick)!);
+    syncMnav(); closeAll(); toggles[0].focus({ preventScroll: true });
+  }));
+  mnav.querySelector('[data-mnav-down]')!.addEventListener('click', (e) => {
+    e.preventDefault(); closeAll();
+    document.getElementById('leistungen')!.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
   if (!reduce) {
     const { createCubeScene } = await import('../scripts/three/cube-scene');
     scene = await createCubeScene({
@@ -324,22 +447,4 @@ const data = {
 
   document.addEventListener('ad3d:theme', () => setTimeout(() => scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim()), 50));
 
-  document.querySelectorAll<HTMLButtonElement>('button[data-branch]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const b = data.branches.find((x) => x.slug === btn.dataset.branch)!;
-      const bar = btn.closest('.branchbar')!;
-      // phone: the current branch opens / closes the list, picking one closes it
-      if (matchMedia('(max-width: 760px)').matches) {
-        if (b.slug === current.slug) { bar.classList.toggle('is-open'); btn.setAttribute('aria-expanded', String(bar.classList.contains('is-open'))); return; }
-        bar.classList.remove('is-open');
-      }
-      if (b.slug === current.slug) return;
-      current = b;
-      localStorage.setItem('ad3d-branch', b.slug);
-      applyTheme(b);
-      servicesOf(b).forEach((s, i) => Object.assign(sceneServices[i], s));
-      scene?.setMaterial(b.material, b.theme.accent);
-      scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim() || b.theme.bg);
-    }),
-  );
 </script>
