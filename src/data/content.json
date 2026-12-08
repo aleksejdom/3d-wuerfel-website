@@ -336,7 +336,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-konfigurator-ui.webp"
         },
         "visualisierung": {
-          "headline": "Aus STEP wird Katalog.",
+          "headline": "Aus STEP\nwird Katalog.",
           "text": "Schicken Sie den CAD-Export. Sie bekommen Katalog- und Shopbilder in Studioqualität, schon bevor das erste Serienteil vom Band läuft.",
           "formats": [
             "STEP",
