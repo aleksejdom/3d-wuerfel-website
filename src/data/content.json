@@ -162,7 +162,7 @@
       },
       "sections": {
         "konfigurator": {
-          "headline": "Ihr Kunde wählt. Sofort.",
+          "headline": "Ihr Kunde wählt.\nSofort.",
           "text": "Eiche, Nussbaum oder weißer Lack: Ihr Kunde sieht jede Ausführung live am Möbel. Das beschleunigt die Entscheidung und spart Änderungsschleifen.",
           "options": [
             "Eiche",
@@ -193,7 +193,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-cad-real.webp"
         },
         "fotomontage": {
-          "headline": "Ihr Möbel. Im Zuhause Ihres Kunden.",
+          "headline": "Ihr Möbel.\nIm Zuhause Ihres Kunden.",
           "text": "Ein Foto vom Raum reicht. Wir setzen Wohnwand, Fensterbank, Wandverkleidung und Möbel millimetergenau in den Raum, mit echtem Licht und Schatten.",
           "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-wohnraum-vorher.webp",
           "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-wohnraum-nachher-v2.webp"
@@ -210,7 +210,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-sideboard-explosion.webp"
         },
         "ar": {
-          "headline": "Die Theke. In jeder Länge, in jeder Farbe.",
+          "headline": "Die Theke.\nIn jeder Länge, in jeder Farbe.",
           "text": "Empfang mit Lamellentheke, Betonrückwand, Schirm und Pflanzenstreifen: Länge der Theke von 2,30 bis 3,40 m einstellen, Holz oder Lackfarbe wählen und alles per Smartphone in echter Größe in den Raum stellen. Ohne App.",
           "image": "/media/schreiner-ar-raum.webp",
           "kind": "empfang",
@@ -316,7 +316,7 @@
       },
       "sections": {
         "konfigurator": {
-          "headline": "Jede Oberfläche. Ohne Muster.",
+          "headline": "Jede Oberfläche.\nOhne Muster.",
           "text": "Edelstahl gebürstet, pulverbeschichtet, eloxiert oder verzinkt: Ihr Kunde sieht jede Ausführung am echten Bauteil, ohne dass Sie ein Musterteil fertigen.",
           "options": [
             "Edelstahl gebürstet",
@@ -348,19 +348,19 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-cad-render.webp"
         },
         "fotomontage": {
-          "headline": "Ihre Maschine. In der Halle Ihres Kunden.",
+          "headline": "Ihre Maschine.\nIn der Halle Ihres Kunden.",
           "text": "Ein Foto aus der Halle Ihres Kunden reicht. Wir stellen die Anlage maßstabsgetreu hinein, mit passendem Licht und Schatten. So wird aus einem Lastenheft eine Entscheidung.",
           "imageBefore": "/media/metall-halle-vorher.webp",
           "imageAfter": "/media/metall-halle-nachher.webp"
         },
         "explosion": {
           "kind": "greifer",
-          "headline": "Ein Greifer. Zerlegt und wieder am Werk.",
+          "headline": "Ein Greifer.\nZerlegt und wieder am Werk.",
           "text": "Erst greift er zu, dann fährt das Gehäuse auseinander: Kolben, Führung und Greifbacken werden sichtbar, und ein Tipp zeigt, wie der Kolbenhub beide Backen bewegt. Danach setzt sich der Greifer wieder zusammen und nimmt das Werkstück erneut auf.",
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-greifer-explosion.webp"
         },
         "ar": {
-          "headline": "Das Exponat. Auf jedem Messestand.",
+          "headline": "Das Exponat.\nAuf jedem Messestand.",
           "text": "Derselbe Greifer, fünffach vergrößert auf dem Messetisch: Besucher gehen mit dem Handy um das Modell, öffnen das Gehäuse und schauen von der Seite in die Baugruppe. Ein Modell für Explosion, Funktionsanimation und AR-Exponat. Ohne App.",
           "image": "/media/metall-ar-messe.webp",
           "kind": "greifer",
@@ -383,7 +383,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-website-laptop-v2.webp"
         },
         "extra": {
-          "headline": "Funktion zeigen. Messe gewinnen.",
+          "headline": "Funktion zeigen.\nMesse gewinnen.",
           "text": "Schnittansichten und Durchfluss-Animationen erklären, was Text nicht schafft. Dazu Kamerafahrten durch Fertigung, Messestand und Werk.",
           "cards": [
             {
@@ -576,7 +576,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-ct-cad-render.webp"
         },
         "fotomontage": {
-          "headline": "Die neue Praxis. Vor dem Umbau.",
+          "headline": "Die neue Praxis.\nVor dem Umbau.",
           "text": "Ein Foto vom leeren Raum reicht. Wir richten die neue Praxis darin ein, mit Behandlungseinheit, Schränken und Licht. So sehen Sie das Ergebnis, bevor der Umbau beginnt.",
           "imageBefore": "/media/medizin-raum-vorher.webp",
           "imageAfter": "/media/medizin-raum-nachher.webp",
@@ -613,7 +613,7 @@
           "site": "/media/medizin-ct-website.webp"
         },
         "extra": {
-          "headline": "Praxis planen. Messe bespielen.",
+          "headline": "Praxis planen.\nMesse bespielen.",
           "text": "Virtuelle Rundgänge durch Praxis und Messestand, dazu Animationen, die Anwendung und Wirkprinzip erklären.",
           "kicker": "Mehr für Medizin & Dental",
           "cards": [
@@ -773,7 +773,7 @@
       },
       "sections": {
         "konfigurator": {
-          "headline": "Fassade wählen. Live.",
+          "headline": "Fassade wählen.\nLive.",
           "text": "Putz, Holz, Klinker oder Sichtbeton: Bauherren vergleichen die Fassade direkt am Gebäude. So fällt die Entscheidung im ersten Termin statt nach drei Bemusterungen.",
           "options": [
             "Putz",
@@ -807,14 +807,14 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-cad-render.webp"
         },
         "fotomontage": {
-          "headline": "Der Neubau. Im echten Foto.",
+          "headline": "Der Neubau.\nIm echten Foto.",
           "text": "Ein Foto vom Grundstück reicht. Wir setzen den Neubau maßstabsgetreu hinein, mit echtem Licht und Schatten. Ideal für Bauantrag, Nachbarschaft und Vorvermarktung.",
           "kicker": "Auf dem Grundstück",
           "imageBefore": "/media/architektur-grundstueck-vorher.webp",
           "imageAfter": "/media/architektur-grundstueck-nachher.webp"
         },
         "explosion": {
-          "headline": "Jedes Geschoss. Auf einen Blick.",
+          "headline": "Jedes Geschoss.\nAuf einen Blick.",
           "text": "Dach, Obergeschoss, Erdgeschoss: Die Geschosse ziehen sich beim Scrollen auseinander. Grundrisse und Raumbezüge sind sofort lesbar.",
           "labels": [
             "Dach",
@@ -826,7 +826,7 @@
         },
         "ar": {
           "kind": "villa",
-          "headline": "Das Architektenmodell. Auf jedem Tisch.",
+          "headline": "Das Architektenmodell.\nAuf jedem Tisch.",
           "text": "Eine Stadtvilla als aufklappbares Minimodell: aufs Handy schauen, auf den Tisch stellen, Erdgeschoss ansehen antippen. Dach und Obergeschoss fahren nach oben und geben den möblierten Grundriss mit Küche, Wohnbereich und Terrasse frei. Ohne App.",
           "image": "/media/architektur-ar-modell.webp",
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-ar-tisch.webp"
@@ -848,7 +848,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-website-laptop.webp"
         },
         "extra": {
-          "headline": "Licht planen. Räume erleben.",
+          "headline": "Licht planen.\nRäume erleben.",
           "text": "Virtuelle Rundgänge mit Sonnenstand im Tagesverlauf, Abendstimmungen und Drohnenflüge über das ganze Quartier.",
           "cards": [
             {
@@ -998,7 +998,7 @@
       },
       "sections": {
         "konfigurator": {
-          "headline": "Fliesen wählen. Live in der Dusche.",
+          "headline": "Fliesen wählen.\nLive in der Dusche.",
           "image": "/img/sanitaer/schritt-armaturen.webp",
           "kind": "dusche",
           "text": "Travertin, glasierte Fliese, Rillenrelief, Terrakotta oder Terrazzo: Ihr Kunde wählt den Fliesenlook und sieht seine Dusche sofort in 3D. So ist die Entscheidung im Beratungsgespräch gefallen.",
@@ -1012,7 +1012,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-konfigurator-ui.webp"
         },
         "visualisierung": {
-          "headline": "Altes Bad. Neues Bad.",
+          "headline": "Altes Bad.\nNeues Bad.",
           "text": "Aus dem Handyfoto des alten Bads wird das fertige neue Bad, mit Fliesen, Dusche und Licht. Das überzeugt im Beratungsgespräch mehr als jeder Katalog.",
           "formats": [
             "Kundenfoto",
@@ -1026,7 +1026,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-cad-render.webp"
         },
         "fotomontage": {
-          "headline": "Das neue Bad. Teil für Teil im Kundenfoto.",
+          "headline": "Das neue Bad.\nTeil für Teil im Kundenfoto.",
           "text": "Ein Foto vom Bad reicht. Waschtisch, Spiegelschrank und Walk-in-Dusche lassen sich einzeln einblenden, mit passendem Licht im echten Kundenbad. So sieht Ihr Kunde jede Entscheidung sofort.",
           "kicker": "Im echten Bad",
           "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-0.webp",
@@ -1061,13 +1061,13 @@
         },
         "ar": {
           "kind": "walkin",
-          "headline": "Die Walk-in-Dusche. Im eigenen Bad.",
+          "headline": "Die Walk-in-Dusche.\nIm eigenen Bad.",
           "text": "Die Dusche in Originalgröße ins eigene Bad stellen, die Glaswand zwischen 80, 100 und 120 cm umschalten und einen Schritt zur Seite gehen: So sieht Ihr Kunde sofort, wie weit das Glas in den Raum ragt und wie offen sich der Einstieg anfühlt. Ohne App.",
           "image": "/img/sanitaer/schritt-fertig.webp",
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-ar-duschkopf.webp"
         },
         "websites": {
-          "headline": "Mehr Bäder. Mehr Aufträge.",
+          "headline": "Mehr Bäder.\nMehr Aufträge.",
           "text": "Handwerker-Websites mit Vorher-nachher-Galerien, dazu Reels und ein starkes Google-Profil. Damit Badsanierer in Ihrer Region Sie zuerst finden.",
           "points": [
             "Handwerker-Website mit Galerie",
@@ -1266,7 +1266,7 @@
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-messestand.webp"
         },
         "fotomontage": {
-          "headline": "Ihr Produkt. In jeder Welt.",
+          "headline": "Ihr Produkt.\nIn jeder Welt.",
           "text": "Strand, Küche oder Großstadt bei Nacht: Ein Produkt, beliebig viele Lifestyle-Szenen. Ohne Location und ohne Wetterrisiko, mit Licht und Schatten, die zum Motiv passen.",
           "kicker": "In der Szene",
           "imageBefore": "/media/agenturen-dose-studio.webp",
@@ -1287,7 +1287,7 @@
           ]
         },
         "explosion": {
-          "headline": "Jedes Feature. Ein Moment.",
+          "headline": "Jedes Feature.\nEin Moment.",
           "text": "Treiber, Akku, Chip: Beim Scrollen fährt das Produkt auseinander und zeigt, was in ihm steckt. Für Launch-Kampagnen, Produktseiten und Messescreens.",
           "labels": [
             "Treiber",
