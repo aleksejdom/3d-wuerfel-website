@@ -494,6 +494,8 @@ const data = {
   :global(html:not([data-theme='dark'])) .rotor__link { color: color-mix(in oklab, var(--rc) 72%, #000); }
   @media (prefers-reduced-motion: reduce) { .rotor__list li { transition: none; } }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  /* recall is gone: "Nochmal spielen" on the result card restarts the round */
+  .recall { display: none !important; }
   /* timed game: score bottom left, result card with highscore list */
   .score { position: absolute; left: max(24px, calc((100vw - 1320px) / 2)); bottom: 96px; z-index: 6; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 14px; background: color-mix(in oklab, var(--bg) 82%, transparent); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-variant-numeric: tabular-nums; }
   .score[hidden] { display: none; }
@@ -543,7 +545,7 @@ const data = {
   }
   /* phone: vehicle picker is a round icon; tapping it slides the vehicle list out to the right */
   @media (max-width: 760px) {
-    .mnav { left: 74px; right: auto; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .mnav { left: 16px; right: auto; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .mnav__fab { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--bg); color: var(--ink); border: 1px solid var(--ink); cursor: pointer; box-shadow: 0 8px 20px rgb(0 0 0 / .25); }
     .mnav__fab .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .mnav__dot { position: absolute; right: -3px; top: -3px; width: 16px !important; height: 16px !important; border: 2px solid var(--bg); }
