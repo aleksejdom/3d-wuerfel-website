@@ -1,0 +1,47 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+/**
+ * Dental treatment unit for the Medizin AR section, /models/behandlungsstuhl.glb.
+ * The model is scaled to real size (about 1.9 m long) and set on the floor, so the same GLB
+ * can be placed 1:1 in the practice room in AR.
+ */
+export const CHAIR_SRC = '/models/behandlungsstuhl.glb';
+const REAL_LENGTH = 1.9;   // metres, longest horizontal side
+
+export function initChair(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+  camera.fov = 32; camera.near = 0.05; camera.far = 30; camera.updateProjectionMatrix();
+  camera.position.set(2.6, 1.9, 3.0);
+  const target = new THREE.Vector3(0, 0.7, 0);
+  camera.lookAt(target);
+  scene.traverse((o) => {
+    const l = o as THREE.DirectionalLight;
+    if (!l.isDirectionalLight) return;
+    l.position.set(-2.2, 4.5, 2.6);
+    Object.assign(l.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 12 });
+    l.shadow.camera.updateProjectionMatrix(); l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0003; l.shadow.normalBias = 0.01;
+  });
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(target);
+  controls.enableDamping = true; controls.enablePan = false;
+  controls.autoRotate = true; controls.autoRotateSpeed = 0.7;
+  controls.minDistance = 2; controls.maxDistance = 7;
+  controls.maxPolarAngle = Math.PI * 0.47;
+  controls.addEventListener('start', () => (controls.autoRotate = false));
+
+  new GLTFLoader().load(CHAIR_SRC, (gltf) => {
+    const root = gltf.scene;
+    const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+    const s = REAL_LENGTH / Math.max(size.x, size.z);
+    root.scale.setScalar(s);
+    const b2 = new THREE.Box3().setFromObject(root), c = b2.getCenter(new THREE.Vector3());
+    root.position.set(-c.x, -b2.min.y, -c.z);
+    root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    scene.add(root);
+    const h = b2.max.y - b2.min.y;
+    target.set(0, h * 0.42, 0); controls.target.copy(target);
+    el.dataset.ready = 'true';
+  });
+  return () => controls.update();
+}

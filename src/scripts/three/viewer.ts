@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { buildDemoModel, type DemoModel } from './demo-model';
 import { initVilla } from './villa-viewer';
+import { initChair } from './chair-viewer';
 import { initEarViewer } from './ear-viewer';
 import { initSkull } from './skull-viewer';
 import { initGripViewer } from './grip-viewer';
@@ -85,6 +86,7 @@ export function initViewer(el: HTMLElement) {
   if (kind === 'empfang') { const t = initReception(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'kueche') { const t = initKitchen(el, renderer, scene, camera); phoneZoom(el, camera, mode); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'greifer') { const t = initGripViewer(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
+  if (kind === 'stuhl') return runLoop(el, initChair(el, renderer, scene, camera), aoRenderer(renderer, scene, camera, el));
   if (kind === 'schaedel') { const t = initSkull(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'schuh') return runLoop(el, initShoe(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'earbuds') { const t = initEarbuds(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }

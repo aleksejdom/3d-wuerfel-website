@@ -490,6 +490,15 @@ const jsonld = [
                 </div>
               </div>
             )}
+            {arKind === 'stuhl' && (
+              <div class="walkin villa">
+                <ol class="walkin__steps">
+                  <li><b>1</b>QR-Code scannen und die Kamera auf den Boden des Behandlungsraums richten</li>
+                  <li><b>2</b>Die Behandlungseinheit in Originalgröße an ihren geplanten Platz stellen</li>
+                  <li><b>3</b>Drehen, verschieben und prüfen, wie viel Platz rundherum bleibt</li>
+                </ol>
+              </div>
+            )}
             {arKind === 'schaedel' && (
               <div class="walkin villa">
                 <ol class="walkin__steps">
@@ -526,7 +535,7 @@ const jsonld = [
                 </div>
               </div>
             )}
-            {!['villa', 'ohr', 'schaedel', 'greifer'].includes(arKind) && (
+            {!['villa', 'ohr', 'schaedel', 'greifer', 'stuhl'].includes(arKind) && (
               <div class="ar__controls">
             {arKind === 'walkin' ? (
               <div class="walkin">

@@ -5,6 +5,12 @@
  */
 import { VILLA_SRC } from './three/villa-viewer';
 import { SKULL_SRC } from './three/skull-viewer';
+import { CHAIR_SRC } from './three/chair-viewer';
+
+/** static real-size models that are shown in AR straight from their GLB */
+const STATIC: Record<string, { src: string; config: string; alt: string }> = {
+  stuhl: { src: CHAIR_SRC, config: 'Behandlungseinheit · Originalgröße', alt: 'Zahnärztliche Behandlungseinheit in Originalgröße im Praxisraum' },
+};
 
 type ModelViewer = HTMLElement & {
   canActivateAR: boolean; activateAR(): void; play(): void; pause(): void; currentTime: number; paused: boolean;
@@ -75,15 +81,16 @@ export function initAR() {
 
   const anim = (view.dataset.kind ?? '') in ANIMATED ? ANIMATED[view.dataset.kind as Animated] : null;
 
+  const stat = STATIC[view.dataset.kind ?? ''] ?? null;
   async function open() {
-    const c = anim ? { mat: '', matLabel: anim.config, len: undefined } : current();
+    const c = anim ? { mat: '', matLabel: anim.config, len: undefined } : stat ? { mat: '', matLabel: stat.config, len: undefined } : current();
     config.textContent = [c.matLabel, c.len ? `${c.len} cm` : ''].filter(Boolean).join(' · ');
     status.textContent = '3D-Modell wird vorbereitet …';
     startBtn.hidden = true; qrBox.hidden = true;
     modal!.showModal();
     try {
-      let src = anim?.src ?? '';
-      if (anim?.src) await import('@google/model-viewer');
+      let src = anim?.src ?? stat?.src ?? '';
+      if (anim?.src || stat) await import('@google/model-viewer');
       else {
         const [buf] = await Promise.all([exportGlb(), import('@google/model-viewer')]);
         if (url) URL.revokeObjectURL(url);
@@ -93,7 +100,7 @@ export function initAR() {
       stage.innerHTML = '';
       const mv = document.createElement('model-viewer') as ModelViewer;
       Object.entries({
-        src, alt: anim ? anim.alt : 'Konfiguriertes Modell in 3D',
+        src, alt: anim ? anim.alt : stat ? stat.alt : 'Konfiguriertes Modell in 3D',
         ...(anim ? { autoplay: '', 'animation-name': anim.clip, 'camera-orbit': anim.orbit } : {}), ar: '', 'ar-modes': 'webxr quick-look scene-viewer', 'ar-scale': 'fixed',
         'ar-placement': 'floor', 'camera-controls': '', 'auto-rotate': '', 'shadow-intensity': '1', exposure: '1.05',
         'interaction-prompt': 'none',
