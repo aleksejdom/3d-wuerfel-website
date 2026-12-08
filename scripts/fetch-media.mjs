@@ -29,6 +29,8 @@ await Promise.all(Object.entries(media).map(async ([name, { url, width = 1800, t
 console.log(`[media] ${ok} geladen, ${skipped} vorhanden, ${failed} fehlgeschlagen`);
 
 // 3D models generated elsewhere (src/data/models.json: name → GLB url) into public/models/<name>.glb
+// heavy high-detail scans are slimmed for web and AR after download
+const OPTIMIZE = { behandlungsstuhl: { triangles: 160000, texSize: 2048 } };
 try {
   const models = JSON.parse(await readFile(new URL('../src/data/models.json', import.meta.url), 'utf8'));
   const { writeFile } = await import('node:fs/promises');
@@ -39,6 +41,12 @@ try {
       const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await writeFile(file, Buffer.from(await res.arrayBuffer()));
+      const opt = OPTIMIZE[name];
+      if (opt) {
+        const { optimizeGlb } = await import('./optimize-glb.mjs');
+        const r = await optimizeGlb(file.pathname, opt);
+        console.log(`[models] ${name} optimiert (${r.before} Dreiecke, Faktor ${r.ratio.toFixed(2)})`);
+      }
       console.log(`[models] ${name} geladen`);
     } catch (e) { console.warn(`[models] ${name}: ${e.cause?.code ?? e.message}`); }
   }));
