@@ -148,7 +148,6 @@ const data = {
     {(content.site.summary ?? []).length > 0 && (
       <section class="home-summary wrap" id="zusammenfassung" aria-labelledby="home-summary-title">
         <hgroup class="home-summary__head">
-          <p class="label">Zusammenfassung</p>
           <h2 class="h2" id="home-summary-title">Das Wichtigste in Kürze</h2>
         </hgroup>
         <ul class="home-summary__list">
@@ -264,7 +263,7 @@ const data = {
   .branchbar :global(.branchbar__chev) { display: none; }
   .mnav { display: none; }
   .home-summary { padding: 0 0 100px; display: flex; flex-direction: column; gap: 32px; }
-  .home-summary__head { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+  .home-summary__head { display: flex; flex-direction: column; gap: 16px; margin: 0; padding-top: 28px; }
   .home-summary__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
   .home-summary__list li { display: flex; gap: 14px; align-items: flex-start; padding: 18px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
   .home-summary__list :global(.home-summary__icon) { flex: none; margin-top: 3px; color: var(--accent); }
