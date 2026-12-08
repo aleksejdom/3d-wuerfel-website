@@ -1438,6 +1438,7 @@ const jsonld = [
   import { initViewers } from '../scripts/three/viewer';
   import { initHoverShaders } from '../scripts/three/hover-shader';
   import { initAR } from '../scripts/ar';
+  import { track } from '../scripts/track';
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const main = document.querySelector<HTMLElement>('main')!;
@@ -1965,7 +1966,10 @@ const jsonld = [
       const json = await res.json();
       msg.textContent = json.message;
       msg.classList.toggle('is-error', !res.ok);
-      if (res.ok) { form.reset(); form.classList.add('is-sent'); }
+      if (res.ok) {
+        track('generate_lead', { form_name: 'anfrage', branche: document.body.dataset.branch || '' });
+        form.reset(); form.classList.add('is-sent');
+      }
     } catch {
       msg.textContent = 'Senden hat nicht geklappt. Bitte schreiben Sie uns eine E-Mail.';
     }
