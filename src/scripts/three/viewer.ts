@@ -81,14 +81,15 @@ export function initViewer(el: HTMLElement) {
   const kind = el.dataset.kind || 'sideboard';
   const material = el.dataset.material || 'eiche';
   const { renderer, scene, camera } = baseScene(el);
-  if (kind === 'villa') return runLoop(el, initVilla(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'villa') { const t = initVilla(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'empfang') { const t = initReception(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'kueche') { const t = initKitchen(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
-  if (kind === 'greifer') return runLoop(el, initGripViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'greifer') { const t = initGripViewer(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'schaedel') return runLoop(el, initSkull(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'schuh') return runLoop(el, initShoe(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'earbuds') return runLoop(el, initEarbuds(el, renderer, scene, camera), () => renderer.render(scene, camera));
   if (kind === 'ohr') return runLoop(el, initEarViewer(el, renderer, scene, camera), () => renderer.render(scene, camera));
+  if (kind === 'villa' || kind === 'haus') renderer.toneMappingExposure = 1.05;
   const model = buildDemoModel(kind, material);
   scene.add(model.group);
   const center = frame(camera, model, mode === 'room' ? 2.6 : mode === 'explode' && (kind === 'ventil' || kind === 'geraet' || kind === 'haus' || kind === 'armatur') ? 2.6 : 2.1);
@@ -208,9 +209,16 @@ export function initViewer(el: HTMLElement) {
   if (mode === 'explode' && kind === 'haus') {
     // look into the rooms from above, like an architectural cutaway
     camera.fov = 30; camera.updateProjectionMatrix();
-    camera.position.set(1.55, 2.25, 1.95);
-    camera.lookAt(0, 0.56, 0);
+    camera.position.set(1.2, 2.75, 1.5);
+    camera.lookAt(0, 0.5, 0);
     model.setCutaway?.(true);
+    // level switches: show or hide roof, upper and ground floor
+    el.closest('section')?.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((b) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      model.setLevel?.(Number(b.dataset.level), on);
+      el.querySelector<HTMLElement>(`[data-label="${b.dataset.level}"]`)?.toggleAttribute('hidden', !on);
+    }));
   }
   if (mode === 'explode') {
     const labels = [...el.querySelectorAll<HTMLElement>('[data-label]')];
@@ -245,6 +253,7 @@ export function initViewer(el: HTMLElement) {
     };
   }
 
+  if ((kind === 'haus' && mode === 'explode') || kind === 'dusche' || kind === 'walkin') render = aoRenderer(renderer, scene, camera, el);
   runLoop(el, (dt) => tick(dt), () => render());
 }
 

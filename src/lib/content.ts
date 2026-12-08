@@ -16,6 +16,9 @@ export interface Section {
   points?: string[];
   /** picture for the stacked overview card, if different from the section image */
   cardImage?: string;
+  /** photo montage: switchable elements and one picture per combination (index = bit mask) */
+  layers?: string[];
+  combos?: string[];
   imageBefore?: string;
   imageAfter?: string;
   video?: string;

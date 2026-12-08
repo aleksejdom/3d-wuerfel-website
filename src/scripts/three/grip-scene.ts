@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gsap } from 'gsap';
+import { aoRenderer } from './pbr';
 import { buildGripper, GRIP_PARTS, UP, type GripPart, type Pose } from './gripper-model';
 
 /**
@@ -151,11 +152,12 @@ export function initGrip(root: HTMLElement) {
     el.style.transform = `translate(${(q.x * 0.5 + 0.5) * stage.clientWidth}px, ${(-q.y * 0.5 + 0.5) * stage.clientHeight}px)`;
   };
   let running = false, started = false;
+  const draw = aoRenderer(renderer, scene, camera, stage);
   const loop = () => {
     if (!running) return;
     requestAnimationFrame(loop);
     camera.lookAt(look);
-    renderer.render(scene, camera);
+    draw();
     labels.forEach((el) => project(g.anchor(el.dataset.gripPart as GripPart), el));
   };
   new IntersectionObserver(([e]) => {

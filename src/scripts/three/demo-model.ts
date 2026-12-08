@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { brushedMap, speckleMap } from './pbr';
 import { makeMaterial } from './materials';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { lookMaterial, TILE_LOOKS, type TileLook } from './tiles';
@@ -6,7 +7,7 @@ import { houseModel } from './house-model';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export interface Part { mesh: THREE.Mesh; base: THREE.Vector3; offset: THREE.Vector3; skin: boolean; label?: number }
-export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void; setTiles?(look: string): void; setCutaway?(on: boolean): void }
+export interface DemoModel { group: THREE.Group; parts: Part[]; size: THREE.Vector3; setMaterial(key: string): void; setLength?(cm: number): void; setTiles?(look: string): void; setCutaway?(on: boolean): void; setLevel?(i: number, on: boolean): void }
 
 const metal = () => new THREE.MeshStandardMaterial({ color: '#2b2b2b', metalness: 0.9, roughness: 0.35 });
 
@@ -235,6 +236,51 @@ function armatur(material: THREE.Material): DemoModel {
 }
 
 /** Walk-in shower corner (Sanitär & Bad): tiled walls and floor whose tile shape and colour can be changed live. */
+/** Rain shower set: wall rosettes, thermostat with knurled knobs and glass shelf, riser with slider,
+ *  rain head with nozzle field, hand shower with hose. `wz` is the wall surface (z), `sx` the axis (x). */
+export function showerFittings(add: (m: THREE.Mesh) => THREE.Mesh, g: THREE.Group, chrome: THREE.Material, sx: number, wz: number) {
+  const satin = new THREE.MeshStandardMaterial({ color: '#d9dcdf', metalness: 1, roughness: 0.22 });
+  const blackRubber = new THREE.MeshStandardMaterial({ color: '#1b1c1e', roughness: 0.55 });
+  const nozzleMap = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const x = c.getContext('2d')!; x.fillStyle = '#c9ccd0'; x.fillRect(0, 0, 512, 512);
+    for (let ring = 1; ring < 11; ring++) { const n = ring * 9; for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, rr = ring * 22; x.fillStyle = '#26282b'; x.beginPath(); x.arc(256 + Math.cos(a) * rr, 256 + Math.sin(a) * rr, 4.2, 0, Math.PI * 2); x.fill(); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const rosette = (x: number, y: number) => { const r = add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.032, 0.012, 32), chrome)); r.rotation.x = Math.PI / 2; r.position.set(x, y, wz + 0.006); };
+  // thermostat: body, end caps, knurled knobs (many facets read as ribs), temperature scale
+  rosette(sx - 0.12, 1.05); rosette(sx + 0.12, 1.05);
+  for (const dx of [-0.12, 0.12]) { const st = add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 16), chrome)); st.rotation.x = Math.PI / 2; st.position.set(sx + dx, 1.05, wz + 0.025); }
+  { const body = add(new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.36, 40), chrome)); body.rotation.z = Math.PI / 2; body.position.set(sx, 1.05, wz + 0.06); }
+  { const shelf = add(new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.008, 0.07, 2, 0.003), new THREE.MeshPhysicalMaterial({ color: '#f4f6f7', roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.6, thickness: 0.008 }))); shelf.position.set(sx, 1.085, wz + 0.06); }
+  for (const dx of [-0.2, 0.2]) {
+    const knob = add(new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.045, 28, 1), satin)); knob.rotation.z = Math.PI / 2; knob.position.set(sx + dx, 1.05, wz + 0.06);
+    const cap = add(new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.004, 32), chrome)); cap.rotation.z = Math.PI / 2; cap.position.set(sx + dx + Math.sign(dx) * 0.024, 1.05, wz + 0.06);
+  }
+  { const red = add(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.006, 0.012), new THREE.MeshStandardMaterial({ color: '#c8302a', roughness: 0.4 }))); red.position.set(sx + 0.2, 1.082, wz + 0.06); }
+  // riser with slider, wall bracket at the top
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, 0.9, 24), chrome)).position.set(sx, 1.53, wz + 0.06);
+  rosette(sx, 1.98);
+  { const br = add(new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.06, 16), chrome)); br.rotation.x = Math.PI / 2; br.position.set(sx, 1.98, wz + 0.03); }
+  { const sl = add(new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.06, 0.04, 2, 0.01), chrome)); sl.position.set(sx, 1.42, wz + 0.07); }
+  // shower arm and rain head: thin disc, chamfered rim, nozzle field underneath
+  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.34, 20), chrome));
+  arm.rotation.x = Math.PI / 2; arm.position.set(sx, 2.01, wz + 0.2);
+  { const el = add(new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.011, 12, 24, Math.PI / 2), chrome)); el.rotation.y = Math.PI / 2; el.position.set(sx, 1.985, wz + 0.06); }
+  { const j = add(new THREE.Mesh(new THREE.SphereGeometry(0.018, 24, 16), chrome)); j.position.set(sx, 2.0, wz + 0.36); }
+  { const head = add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.145, 0.012, 64), chrome)); head.position.set(sx, 1.985, wz + 0.36); }
+  { const face = add(new THREE.Mesh(new THREE.CircleGeometry(0.138, 64), new THREE.MeshStandardMaterial({ map: nozzleMap, metalness: 0.6, roughness: 0.35 }))); face.rotation.x = Math.PI / 2; face.position.set(sx, 1.978, wz + 0.36); }
+  // hand shower: handle + round head with nozzle face, in the slider
+  const handG = new THREE.Group(); handG.position.set(sx, 1.42, wz + 0.1); handG.rotation.x = -0.35; g.add(handG);
+  const hm = (m: THREE.Mesh) => { m.castShadow = true; handG.add(m); return m; };
+  hm(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.2, 24), chrome)).position.y = -0.08;
+  { const hh = hm(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.022, 48), chrome)); hh.rotation.x = Math.PI / 2; hh.position.set(0, 0.06, 0.01); }
+  { const hf = hm(new THREE.Mesh(new THREE.CircleGeometry(0.043, 48), new THREE.MeshStandardMaterial({ map: nozzleMap, metalness: 0.6, roughness: 0.35 }))); hf.position.set(0, 0.06, 0.022); }
+  // hose: a loose loop from the hand shower down to the thermostat outlet
+  const hosePts = [new THREE.Vector3(sx, 1.25, wz + 0.04 + 0.08), new THREE.Vector3(sx + 0.04, 1.12, wz + 0.16), new THREE.Vector3(sx + 0.1, 0.86, wz + 0.17), new THREE.Vector3(sx + 0.12, 0.78, wz + 0.12), new THREE.Vector3(sx + 0.08, 0.86, wz + 0.08), new THREE.Vector3(sx + 0.02, 1.01, wz + 0.07)];
+  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hosePts), 64, 0.007, 10), satin));
+}
+
 function dusche(): DemoModel {
   const g = new THREE.Group();
   const parts: Part[] = [];
@@ -243,7 +289,7 @@ function dusche(): DemoModel {
   const tiled: THREE.Mesh[] = [];
   const chrome = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#e8f1f2', roughness: 0.03, transmission: 0.92, thickness: 0.01, ior: 1.5, transparent: true, opacity: 0.35 });
-  const shell = new THREE.MeshStandardMaterial({ color: '#e9e7e2', roughness: 0.9 });
+  const shell = new THREE.MeshStandardMaterial({ color: '#e9e7e2', roughness: 0.92, bumpMap: speckleMap('putz', 1.4), bumpScale: 0.4 });
   const add = (m: THREE.Mesh, skin = false) => { m.castShadow = m.receiveShadow = true; g.add(m); parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(), skin }); return m; };
   /** a tiled plane whose UVs are in metres (u along width, v along height) */
   const tilePlane = (w: number, h: number) => {
@@ -263,28 +309,30 @@ function dusche(): DemoModel {
   const left = tilePlane(D, H); left.rotation.y = Math.PI / 2; left.position.set(-W / 2 + 0.001, H / 2, 0);
   const floor = tilePlane(W, D); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.002, 0);
   // linear drain along the back wall
-  add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.006, 0.05), new THREE.MeshStandardMaterial({ color: '#9aa0a6', metalness: 1, roughness: 0.25 }))).position.set(0, 0.005, -D / 2 + 0.08);
+  { const dm = new THREE.MeshStandardMaterial({ color: '#b5bac0', metalness: 1, roughness: 0.3, roughnessMap: brushedMap() }); add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.006, 0.05), dm)).position.set(0, 0.005, -D / 2 + 0.08);
+    for (let k = 0; k < 22; k++) add(new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.0015, 0.03), new THREE.MeshStandardMaterial({ color: '#2a2c2f', roughness: 0.6 }))).position.set(-W / 2 + 0.14 + k * ((W - 0.28) / 21), 0.0083, -D / 2 + 0.08); }
   // glass panel with chrome profile and ceiling stay
   add(new THREE.Mesh(new THREE.BoxGeometry(0.01, H - 0.2, D * 0.72), glass)).position.set(W / 2 - 0.02, (H - 0.2) / 2 + 0.01, -D / 2 + D * 0.36);
   add(new THREE.Mesh(new THREE.BoxGeometry(0.025, H - 0.2, 0.025), chrome)).position.set(W / 2 - 0.02, (H - 0.2) / 2 + 0.01, -D / 2 + 0.012);
   const stay = add(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, D * 0.7, 12), chrome));
   stay.rotation.x = Math.PI / 2; stay.position.set(W / 2 - 0.02, H - 0.2, -D / 2 + D * 0.35);
-  // shower system: thermostat bar, riser, rain head, hand shower
-  const sx = 0.05;
-  add(new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.07, 0.07, 3, 0.02), chrome)).position.set(sx, 1.05, -D / 2 + 0.06);
-  { const k = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), chrome)); k.rotation.z = Math.PI / 2; k.position.set(sx - 0.2, 1.05, -D / 2 + 0.06); }
-  { const k = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), chrome)); k.rotation.z = Math.PI / 2; k.position.set(sx + 0.2, 1.05, -D / 2 + 0.06); }
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.95, 16), chrome)).position.set(sx, 1.55, -D / 2 + 0.06);
-  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 16), chrome));
-  arm.rotation.x = Math.PI / 2; arm.position.set(sx, 2.02, -D / 2 + 0.22);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.015, 48), chrome)).position.set(sx, 2.0, -D / 2 + 0.36);
-  const hand = add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.018, 0.22, 16), chrome));
-  hand.rotation.z = 0.25; hand.position.set(sx + 0.16, 1.32, -D / 2 + 0.08);
-  // niche shelf with two bottles
-  add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.015, 0.11), chrome)).position.set(-W / 2 + 0.3, 1.25, -D / 2 + 0.06);
-  const bottle = new THREE.MeshStandardMaterial({ color: '#5a3a24', roughness: 0.25 });
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.16, 20), bottle)).position.set(-W / 2 + 0.2, 1.34, -D / 2 + 0.06);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.13, 20), new THREE.MeshStandardMaterial({ color: '#efeae2', roughness: 0.4 }))).position.set(-W / 2 + 0.29, 1.325, -D / 2 + 0.06);
+  // shower system in real detail (shared with the walk-in)
+  const sx = 0.05, wz = -D / 2;
+  showerFittings(add, g, chrome, sx, wz);
+  const satin = new THREE.MeshStandardMaterial({ color: '#d9dcdf', metalness: 1, roughness: 0.22 });
+  const blackRubber = new THREE.MeshStandardMaterial({ color: '#1b1c1e', roughness: 0.55 });
+  void blackRubber;
+  // glass: green-tinted edges, wall profile with clamps, ceiling stay with wall flange
+  { const edge = add(new THREE.Mesh(new THREE.BoxGeometry(0.0102, 0.004, D * 0.72), new THREE.MeshPhysicalMaterial({ color: '#7fa39a', roughness: 0.1, transmission: 0.3, transparent: true, opacity: 0.8 }))); edge.position.set(W / 2 - 0.02, H - 0.19, -D / 2 + D * 0.36); }
+  { const f = add(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.01, 24), chrome)); f.rotation.x = Math.PI / 2; f.position.set(W / 2 - 0.02, H - 0.2, -D / 2 + 0.005); }
+  // niche shelf with bottles (pump bottle, tube)
+  add(new THREE.Mesh(new RoundedBoxGeometry(0.4, 0.012, 0.11, 2, 0.004), satin)).position.set(-W / 2 + 0.3, 1.25, -D / 2 + 0.06);
+  const amber = new THREE.MeshPhysicalMaterial({ color: '#6b3d1c', roughness: 0.08, transmission: 0.5, thickness: 0.05, transparent: true, opacity: 0.92 });
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.15, 32), amber)).position.set(-W / 2 + 0.2, 1.33, -D / 2 + 0.06);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.03, 16), blackRubber)).position.set(-W / 2 + 0.2, 1.42, -D / 2 + 0.06);
+  { const nz = add(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.008, 0.01), blackRubber)); nz.position.set(-W / 2 + 0.212, 1.432, -D / 2 + 0.06); }
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.13, 32), new THREE.MeshPhysicalMaterial({ color: '#efeae2', roughness: 0.35, clearcoat: 0.4 }))).position.set(-W / 2 + 0.29, 1.32, -D / 2 + 0.06);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.02, 20), blackRubber)).position.set(-W / 2 + 0.29, 1.395, -D / 2 + 0.06);
   const model = finish(g, parts);
   model.setMaterial = () => {};
   model.setTiles = (look) => {
@@ -314,11 +362,11 @@ function walkin(): DemoModel {
     return m;
   };
   // virtual back wall: slim panel with tiled front
-  add(new THREE.Mesh(new THREE.BoxGeometry(W, H, WALL), new THREE.MeshStandardMaterial({ color: '#f2f0eb', roughness: 0.9 }))).position.set(0, H / 2, -WALL / 2);
+  add(new THREE.Mesh(new THREE.BoxGeometry(W, H, WALL), new THREE.MeshStandardMaterial({ color: '#f2f0eb', roughness: 0.92, bumpMap: speckleMap('putz', 1.4), bumpScale: 0.4 }))).position.set(0, H / 2, -WALL / 2);
   const front = tilePlane(W, H); front.position.set(0, H / 2, 0.001);
   // walk-in floor tray (flush, tiled) in front of the wall
   const floor = tilePlane(W, 1.25); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.004, 0.625);
-  add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.004, 0.05), new THREE.MeshStandardMaterial({ color: '#a9aeb3', metalness: 1, roughness: 0.25 }))).position.set(-0.05, 0.007, 0.09);
+  add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.004, 0.05), new THREE.MeshStandardMaterial({ color: '#b5bac0', metalness: 1, roughness: 0.3, roughnessMap: brushedMap() }))).position.set(-0.05, 0.007, 0.09);
   // glass panel: geometry spans z 0..1 and is scaled to the chosen width
   const glassGeo = new THREE.BoxGeometry(0.008, H - 0.1, 1); glassGeo.translate(0, (H - 0.1) / 2 + 0.01, 0.5);
   const glass = add(new THREE.Mesh(glassGeo, glassMat)); glass.position.x = GX;
@@ -331,10 +379,9 @@ function walkin(): DemoModel {
   const line = add(new THREE.Mesh(lineGeo, mark)); line.position.x = GX;
   const endMark = add(new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.014), mark)); endMark.rotation.x = -Math.PI / 2; endMark.position.set(GX, 0.006, 0);
   // shower system
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.95, 16), chrome)).position.set(-0.25, 1.55, 0.05);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.014, 48), chrome)).position.set(-0.25, 2.0, 0.34);
-  const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 12), chrome)); arm.rotation.x = Math.PI / 2; arm.position.set(-0.25, 2.02, 0.19);
-  add(new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.07, 0.07, 3, 0.02), chrome)).position.set(-0.25, 1.05, 0.05);
+  showerFittings(add, g, chrome, -0.25, 0.002);
+  // drain grate slots
+  for (let k = 0; k < 24; k++) add(new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.0015, 0.03), new THREE.MeshStandardMaterial({ color: '#2a2c2f', roughness: 0.6 }))).position.set(-0.05 - (W - 0.26) / 2 + k * ((W - 0.26) / 23), 0.0095, 0.09);
   const setGlass = (cm: number) => {
     const d = cm / 100;
     glass.scale.z = d; line.scale.z = d; stay.scale.z = Math.min(d * 0.85, 0.9);

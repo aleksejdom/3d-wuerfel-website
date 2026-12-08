@@ -47,6 +47,9 @@ const shoeLabels: Record<string, string> = { blau: 'Blau', rot: 'Rot', gruen: 'G
 const arOpts = arKind === 'schuh' ? Object.keys(shoeLabels) : arKind === 'theke' || arKind === 'empfang' ? [...opts, 'salbei', 'terracotta', 'anthrazit'] : opts;
 const arLabel = (o: string, i: number) => arKind === 'schuh' ? shoeLabels[o] : sec.konfigurator.options?.[i] ?? extraLabels[o] ?? o;
 const scenes = sec.fotomontage.scenes ?? [];
+// photo montage with switchable elements: one picture per combination (bit i = layer i shown)
+const layers = sec.fotomontage.layers ?? [];
+const combos = sec.fotomontage.combos ?? [];
 const walkLooks = ['travertin', 'glasiert', 'terrakotta'] as const;
 const web = sec.websites.web;
 const cards = sec.extra.cards ?? [];
@@ -212,14 +215,14 @@ const jsonld = [
                   <span class="picker__dot" style={`background:${optSwatch[opts[i]] ?? '#ddd'}`}></span>{o}
                 </button>
               ))}
-              <span class="chip picker__chip">{ui.variantsChip}</span>
+              <span class="note note--line picker__chip">{ui.variantsChip}</span>
             </div>
           </div>
         </div>
       ) : sec.konfigurator.kind === 'dusche' ? (
         <div class="tiles">
           <div class="viewer card tiles__stage" data-viewer data-mode="konfig" data-kind="dusche" data-material="travertin" id="konfig-viewer">
-            <span class="viewer__hint chip">Ziehen zum Drehen</span>
+            <span class="viewer__hint note">Ziehen zum Drehen</span>
             <span class="note tiles__now" data-tile-now>Travertinoptik in Sand</span>
           </div>
           <div class="tiles__panel card card--white" data-tile-panel>
@@ -239,7 +242,7 @@ const jsonld = [
       ) : (
         <div class="split">
           <div class="viewer card" data-viewer data-mode="konfig" data-kind={branch.demo} data-material={opts[0]} id="konfig-viewer">
-            <span class="viewer__hint chip">Ziehen zum Drehen</span>
+            <span class="viewer__hint note">Ziehen zum Drehen</span>
           </div>
           <div class="picker picker--plain" role="group" aria-label="Ausführung wählen">
             {(sec.konfigurator.options ?? []).map((o, i) => (
@@ -264,22 +267,22 @@ const jsonld = [
         <div class="compare compare--wide media" data-compare-img>
           <img src={sec.visualisierung.imageAfter} alt="Fertiges Rendering" loading="lazy" />
           <img class="compare__before" src={sec.visualisierung.imageBefore} alt="CAD-Export" loading="lazy" />
-          <span class="compare__tag compare__tag--l chip">{ui.compareBefore}</span>
-          <span class="compare__tag compare__tag--r chip">{ui.compareAfter}</span>
+          <span class="compare__tag compare__tag--l note">{ui.compareBefore}</span>
+          <span class="compare__tag compare__tag--r note">{ui.compareAfter}</span>
           <span class="compare__handle" aria-hidden="true"><i></i></span>
           <input type="range" min="0" max="100" value="50" aria-label="Vorher-nachher-Regler" />
         </div>
       ) : (
         <div class="viewer compare compare--wide card" data-viewer data-mode="compare" data-style="cad" data-kind={branch.demo} data-material={mat}>
-          <span class="compare__tag compare__tag--l chip">{ui.compareBefore}</span>
-          <span class="compare__tag compare__tag--r chip">{ui.compareAfter}</span>
+          <span class="compare__tag compare__tag--l note">{ui.compareBefore}</span>
+          <span class="compare__tag compare__tag--r note">{ui.compareAfter}</span>
           <span class="compare__handle" aria-hidden="true"><i></i></span>
           <input type="range" min="0" max="100" value="50" aria-label="Vorher-nachher-Regler" />
         </div>
       )}
       <div class="sec__foot">
         <p class="lead">{sec.visualisierung.text}</p>
-        <div class="chips">{(sec.visualisierung.formats ?? []).map((f) => <span class="chip chip--line">{f}</span>)}</div>
+        <div class="chips">{(sec.visualisierung.formats ?? []).map((f) => <span class="note note--line">{f}</span>)}</div>
       </div>
     </section>
 
@@ -291,14 +294,26 @@ const jsonld = [
           <h2 class="h2 h2--stack" data-split>{sec.fotomontage.headline}</h2>
         </hgroup>
         <p class="lead">{sec.fotomontage.text}</p>
-        <button type="button" class="btn btn--solid btn--noarrow" data-room-toggle data-on={ui.roomEmpty} data-off={ui.roomInsert}>{ui.roomInsert}</button>
+        {layers.length > 0 ? (
+          <div class="layers" role="group" aria-label="Elemente ein- und ausblenden">
+            {layers.map((l, i) => <button type="button" class="layers__btn" data-layer={i} aria-pressed="false"><span class="layers__box" aria-hidden="true"><Check size={14} stroke-width={2.6} /></span>{l}</button>)}
+          </div>
+        ) : (
+          <button type="button" class="btn btn--solid btn--noarrow" data-room-toggle data-on={ui.roomEmpty} data-off={ui.roomInsert}>{ui.roomInsert}</button>
+        )}
         {scenes.length > 0 && (
           <div class="scenes" role="group" aria-label="Szene wählen">
             {scenes.map((s, i) => <button type="button" class="chip chip--line scenes__btn" data-scene-btn={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
           </div>
         )}
       </header>
-      {sec.fotomontage.imageBefore && sec.fotomontage.imageAfter ? (
+      {layers.length > 0 && combos.length === 2 ** layers.length ? (
+        <figure class="room media" data-layered>
+          {combos.map((src, m) => <img class={`layered__img${m === 0 ? ' is-on' : ''}`} data-mask={m} src={src} alt={m === 0 ? ui.roomBefore : `${ui.roomAfter}: ${layers.filter((_, i) => m & (1 << i)).join(', ')}`} loading={m === 0 ? 'lazy' : 'lazy'} />)}
+          <span class="note room__pill room__pill--a">{ui.roomPill}</span>
+          <span class="note room__pill room__pill--b" data-layer-label>Kundenfoto</span>
+        </figure>
+      ) : sec.fotomontage.imageBefore && sec.fotomontage.imageAfter ? (
         <figure class="room media" data-room>
           <img src={sec.fotomontage.imageBefore} alt={ui.roomBefore} loading="lazy" />
           {scenes.length
@@ -310,7 +325,7 @@ const jsonld = [
         </figure>
       ) : (
         <div class="viewer card" data-viewer data-mode="room" data-kind={branch.demo} data-material={mat} id="room-viewer">
-          <span class="viewer__hint chip">3D-Vorschau</span>
+          <span class="viewer__hint note">3D-Vorschau</span>
         </div>
       )}
     </section>
@@ -446,6 +461,11 @@ const jsonld = [
           </hgroup>
           <p class="lead">{sec.explosion.text}</p>
           <p class="kicker kicker--muted">{sec.explosion.model === 'kueche' ? 'Scrollen zum Zusammenbauen' : 'Scrollen zum Zerlegen'}</p>
+          {(sec.explosion.model ?? branch.demo) === 'haus' && (
+            <div class="levels" role="group" aria-label="Ebenen ein- und ausblenden">
+              {(sec.explosion.labels ?? []).map((l, i) => <button type="button" class="chip chip--line levels__btn" data-level={i} aria-pressed="true"><span class="levels__dot"></span>{l}</button>)}
+            </div>
+          )}
         </header>
         <div class="viewer viewer--explode" data-viewer data-mode="explode" data-kind={sec.explosion.model ?? branch.demo} data-material={branch.demo === 'sideboard' ? 'nussbaum' : mat}>
           {(sec.explosion.labels ?? []).map((l, i) => <span class="part-label note" data-label={i}><i></i>{l}</span>)}
@@ -697,7 +717,7 @@ const jsonld = [
           <h2 class="h2 h2--stack" data-split>{sec.konzept.headline}</h2>
         </hgroup>
         <p class="lead">{sec.konzept.text}</p>
-        <div class="chips">{ui.konzeptChips.map((c) => <span class="chip chip--line">{c}</span>)}</div>
+        <div class="chips">{ui.konzeptChips.map((c) => <span class="note note--line">{c}</span>)}</div>
       </header>
       {sec.konzept.image ? (
         <figure class="sketch media" data-sketch data-fx>
@@ -707,8 +727,8 @@ const jsonld = [
         </figure>
       ) : (
         <div class="viewer card compare" data-viewer data-mode="compare" data-style="sketch" data-kind={branch.demo} data-material={mat}>
-          <span class="compare__tag compare__tag--l chip">Skizze</span>
-          <span class="compare__tag compare__tag--r chip">Visualisierung</span>
+          <span class="compare__tag compare__tag--l note">Skizze</span>
+          <span class="compare__tag compare__tag--r note">Visualisierung</span>
           <span class="compare__handle" aria-hidden="true"><i></i></span>
           <input type="range" min="0" max="100" value="55" aria-label="Skizze-Bild-Regler" />
         </div>
@@ -966,13 +986,16 @@ const jsonld = [
     font: 500 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
     background: rgb(17 17 17 / .62); color: #f4f0ea; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
+  .note--line { background: transparent; color: var(--muted); padding: 4px 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .note--line + .note--line::before { content: '·'; margin-right: 10px; }
+  .part-label[hidden] { display: none; }
   .pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 15px; white-space: nowrap; }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
   .chip--line { background: transparent; border: 1.5px solid var(--accent); color: var(--ink); padding: 8px 18px; font-size: 15px; }
 
   .viewer { position: relative; aspect-ratio: 4 / 3; cursor: grab; }
   .viewer :global(canvas) { width: 100% !important; height: 100% !important; }
-  .viewer__hint { position: absolute; left: 16px; bottom: 16px; font-size: 13px; color: var(--muted); pointer-events: none; }
+  .viewer__hint { position: absolute; left: 16px; bottom: 16px; pointer-events: none; }
 
   /* 01 mosaic */
   .mosaic { display: grid; grid-template-columns: 1.55fr .5fr 1fr; gap: clamp(10px, 1.4vw, 20px); height: clamp(380px, 44vw, 620px); }
@@ -1088,6 +1111,14 @@ const jsonld = [
 
   /* 03 room */
   .room { aspect-ratio: 4 / 3; overflow: visible; }
+  .layered__img { opacity: 0; transition: opacity .7s var(--ease); }
+  .layered__img:first-child, .layered__img.is-on { opacity: 1; }
+  .layers { display: flex; flex-wrap: wrap; gap: 10px; }
+  .layers__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 10px; border-radius: 999px; border: 1px solid var(--line); background: none; color: inherit; font: 500 15px var(--sans); cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+  .layers__btn:hover { border-color: var(--ink); }
+  .layers__box { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid currentColor; color: transparent; transition: background .25s, color .25s; }
+  .layers__btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .layers__btn[aria-pressed='true'] .layers__box { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
   .room img { border-radius: inherit; }
   .room__after { opacity: 0; transition: opacity .9s var(--ease); }
   .room.is-after .room__after { opacity: 1; }
@@ -1106,6 +1137,11 @@ const jsonld = [
   .sec--tall { display: block; height: 240vh; padding: 0; }
   .sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
   .viewer--explode { aspect-ratio: 1 / 1; max-height: 82vh; cursor: default; }
+  .levels { display: flex; flex-wrap: wrap; gap: 8px; }
+  .levels__btn { cursor: pointer; gap: 8px; }
+  .levels__dot { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; background: currentColor; transition: background .2s; }
+  .levels__btn[aria-pressed='false'] { opacity: .55; }
+  .levels__btn[aria-pressed='false'] .levels__dot { background: transparent; }
   .part-label { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
   .part-label i { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--accent); background: #fff; }
   .progress { position: absolute; right: 0; top: 14vh; bottom: 14vh; width: 3px; border-radius: 3px; background: var(--line); }
@@ -1649,6 +1685,22 @@ const jsonld = [
         .to(s, { v: 50, duration: 0.8, ease: 'power2.inOut', onUpdate: () => { range.value = String(s.v); set(); } });
     }, { threshold: 0.6 }).observe(box);
   });
+
+  // 03 photo montage with switchable elements
+  const layered = document.querySelector<HTMLElement>('[data-layered]');
+  if (layered) {
+    let mask = 0;
+    const lbtns = [...document.querySelectorAll<HTMLButtonElement>('[data-layer]')];
+    const label = layered.querySelector<HTMLElement>('[data-layer-label]')!;
+    const show = () => {
+      layered.querySelectorAll<HTMLImageElement>('[data-mask]').forEach((img) => img.classList.toggle('is-on', Number(img.dataset.mask) === mask));
+      lbtns.forEach((b, i) => b.setAttribute('aria-pressed', String(!!(mask & (1 << i)))));
+      label.textContent = mask ? 'Rendering im Kundenfoto' : 'Kundenfoto';
+    };
+    lbtns.forEach((b, i) => b.addEventListener('click', () => { mask ^= 1 << i; show(); }));
+    // preload the other combinations once the section is near
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { layered.querySelectorAll('img').forEach((i) => (i.loading = 'eager')); o.disconnect(); } }, { rootMargin: '600px' }).observe(layered);
+  }
 
   // 03 room: before / after
   const room = document.querySelector<HTMLElement>('[data-room]');

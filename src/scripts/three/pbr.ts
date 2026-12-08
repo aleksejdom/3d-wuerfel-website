@@ -105,3 +105,109 @@ export function aoRenderer(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   resize();
   return () => composer.render();
 }
+
+/* ---------- procedural surface maps for machined metal and coatings (no download needed) ---------- */
+const procCache = new Map<string, THREE.CanvasTexture>();
+function rngP(seed: number) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
+function canvasMap(key: string, draw: (ctx: CanvasRenderingContext2D, s: number, r: () => number) => void, size = 1024) {
+  const hit = procCache.get(key);
+  if (hit) return hit;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d')!;
+  draw(ctx, size, rngP(key.length * 7919 + 13));
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12;
+  procCache.set(key, t);
+  return t;
+}
+/** brushed / turned metal: thousands of fine parallel scratches (grey = roughness/bump data) */
+export function brushedMap() {
+  return canvasMap('brushed', (ctx, s, r) => {
+    ctx.fillStyle = '#7a7a7a'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 9000; i++) {
+      const y = r() * s, l = 40 + r() * s * 0.9, x = r() * s, g = Math.round(90 + r() * 90);
+      ctx.strokeStyle = `rgba(${g},${g},${g},${0.08 + r() * 0.25})`; ctx.lineWidth = 0.5 + r() * 1.2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l, y + (r() - 0.5) * 1.5); ctx.stroke();
+      if (x + l > s) { ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x + l - s, y); ctx.stroke(); }
+    }
+  });
+}
+/** fine speckle: anodising, powder coating ("orange peel") and blasted surfaces */
+export function speckleMap(key = 'speckle', scale = 1) {
+  return canvasMap(key, (ctx, s, r) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 60000 * scale; i++) {
+      const g = Math.round(60 + r() * 140), rad = (0.6 + r() * 2.2) / scale;
+      ctx.fillStyle = `rgba(${g},${g},${g},${0.1 + r() * 0.25})`;
+      ctx.beginPath(); ctx.arc(r() * s, r() * s, rad, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+}
+/** a laser-etched type plate, like on a real catalogue part */
+export function typePlate(lines: string[], w = 512, h = 180) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = 'rgba(30,32,35,0.85)';
+  ctx.font = `600 ${h * 0.3}px ui-monospace, Menlo, monospace`; ctx.fillText(lines[0] ?? '', 14, h * 0.38);
+  ctx.font = `400 ${h * 0.16}px ui-monospace, Menlo, monospace`;
+  lines.slice(1).forEach((l, i) => ctx.fillText(l, 14, h * (0.62 + i * 0.2)));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+/**
+ * Plank layouts built from the photographed veneers: parquet (`floor`) or vertical facade
+ * cladding (`cladding`). Every plank takes another cut of the photo and a slight tone shift,
+ * with dark joints between them. Draws once the photo has loaded (same-origin via the proxy).
+ */
+export function plankTex(key: PhotoTexKey, layout: 'floor' | 'cladding', size = 1024) {
+  const id = `plank-${key}-${layout}`;
+  const hit = procCache.get(id);
+  if (hit) return hit;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#9b7a55'; ctx.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12;
+  procCache.set(id, t);
+  const img = new Image();
+  img.onload = () => {
+    const r = rngP(key.length * 31 + (layout === 'floor' ? 7 : 3));
+    const cols = layout === 'floor' ? 6 : 8, pw = size / cols;
+    for (let i = 0; i < cols; i++) {
+      // floor planks are staggered in length; cladding boards run full height
+      const lens = layout === 'floor' ? [0.55, 0.45, 0.7, 0.3] : [1];
+      let y = layout === 'floor' ? -r() * size * 0.5 : 0, k = 0;
+      while (y < size) {
+        const ph = lens[(i + k++) % lens.length] * size;
+        const sx = r() * (img.width - pw), sy = r() * (img.height * 0.5);
+        ctx.save(); ctx.beginPath(); ctx.rect(i * pw, y, pw, ph); ctx.clip();
+        ctx.filter = `brightness(${0.86 + r() * 0.24}) saturate(${0.9 + r() * 0.2})`;
+        ctx.drawImage(img, sx, sy, pw, img.height * 0.5, i * pw, y, pw, ph);
+        ctx.restore();
+        if (layout === 'floor') { ctx.fillStyle = 'rgba(40,25,12,.55)'; ctx.fillRect(i * pw, y, pw, 2); }
+        y += ph;
+      }
+      ctx.fillStyle = layout === 'floor' ? 'rgba(40,25,12,.55)' : 'rgba(20,12,6,.85)';
+      ctx.fillRect(i * pw, 0, layout === 'floor' ? 2 : 4, size);
+    }
+    t.needsUpdate = true;
+  };
+  img.src = `/api/img?u=${encodeURIComponent(PHOTO_TEX[key])}&w=1000`;
+  return t;
+}
+
+/** clinker brick: per-brick colour variance, recessed mortar (also used as bump) */
+export function brickTex() {
+  return canvasMap('brick', (ctx, s, r) => {
+    ctx.fillStyle = '#b9b2a6'; ctx.fillRect(0, 0, s, s);
+    const rows = 16, bw = s / 4, bh = s / rows;
+    for (let j = 0; j < rows; j++) for (let i = -1; i < 5; i++) {
+      const x = i * bw + (j % 2 ? bw / 2 : 0);
+      const l = 26 + r() * 16, h = 10 + r() * 14;
+      ctx.fillStyle = `hsl(${h} ${38 + r() * 18}% ${l}%)`;
+      ctx.fillRect(x + 3, j * bh + 3, bw - 6, bh - 6);
+      for (let k = 0; k < 60; k++) { ctx.fillStyle = `rgba(0,0,0,${r() * 0.12})`; ctx.fillRect(x + 3 + r() * (bw - 8), j * bh + 3 + r() * (bh - 8), 2, 2); }
+    }
+  });
+}

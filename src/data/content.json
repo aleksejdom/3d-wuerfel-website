@@ -330,7 +330,8 @@
             "/media/metall-ventil2-pulver.webp",
             "/media/metall-ventil2-eloxal.webp",
             "/media/metall-ventil2-zink.webp"
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-konfigurator-ui.webp"
         },
         "visualisierung": {
           "headline": "Aus STEP wird Katalog.",
@@ -343,7 +344,8 @@
             "Creo"
           ],
           "imageBefore": "/media/metall-cad.webp",
-          "imageAfter": "/media/metall-render.webp"
+          "imageAfter": "/media/metall-render.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-cad-render.webp"
         },
         "fotomontage": {
           "headline": "Ihre Maschine. In der Halle Ihres Kunden.",
@@ -354,13 +356,15 @@
         "explosion": {
           "kind": "greifer",
           "headline": "Ein Greifer. Zerlegt und wieder am Werk.",
-          "text": "Erst greift er zu, dann fährt das Gehäuse auseinander: Kolben, Führung und Greifbacken werden sichtbar, und ein Tipp zeigt, wie der Kolbenhub beide Backen bewegt. Danach setzt sich der Greifer wieder zusammen und nimmt das Werkstück erneut auf."
+          "text": "Erst greift er zu, dann fährt das Gehäuse auseinander: Kolben, Führung und Greifbacken werden sichtbar, und ein Tipp zeigt, wie der Kolbenhub beide Backen bewegt. Danach setzt sich der Greifer wieder zusammen und nimmt das Werkstück erneut auf.",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-greifer-explosion.webp"
         },
         "ar": {
           "headline": "Das Exponat. Auf jedem Messestand.",
           "text": "Derselbe Greifer, fünffach vergrößert auf dem Messetisch: Besucher gehen mit dem Handy um das Modell, öffnen das Gehäuse und schauen von der Seite in die Baugruppe. Ein Modell für Explosion, Funktionsanimation und AR-Exponat. Ohne App.",
           "image": "/media/metall-ar-messe.webp",
-          "kind": "greifer"
+          "kind": "greifer",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-ar-messe.webp"
         },
         "websites": {
           "headline": "Gefunden werden.",
@@ -375,7 +379,8 @@
             "social": "/media/metall-social.webp",
             "search": "Ventilhersteller",
             "domain": "armaturen-mustermann.de"
-          }
+          },
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-website-laptop.webp"
         },
         "extra": {
           "headline": "Funktion zeigen. Messe gewinnen.",
@@ -413,7 +418,8 @@
               "title": "Bauteil als Produktfilm",
               "image": "/media/metall-produktfilm.webp"
             }
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/metall-animation-gui.webp"
         },
         "konzept": {
           "headline": "Prototyp vor dem Bau.",
@@ -771,7 +777,8 @@
             "/media/architektur-haus-holz.webp",
             "/media/architektur-haus-klinker.webp",
             "/media/architektur-haus-beton.webp"
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-konfigurator-ui.webp"
         },
         "visualisierung": {
           "headline": "Vom Plan zum Verkauf.",
@@ -784,7 +791,8 @@
             "PDF-Plan"
           ],
           "imageBefore": "/media/architektur-massenmodell.webp",
-          "imageAfter": "/media/architektur-rendering.webp"
+          "imageAfter": "/media/architektur-rendering.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-cad-render.webp"
         },
         "fotomontage": {
           "headline": "Der Neubau. Im echten Foto.",
@@ -801,13 +809,15 @@
             "Obergeschoss",
             "Erdgeschoss"
           ],
-          "kicker": "Geschosse"
+          "kicker": "Geschosse",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-geschosse-explosion.webp"
         },
         "ar": {
           "kind": "villa",
           "headline": "Das Architektenmodell. Auf jedem Tisch.",
           "text": "Eine Stadtvilla als aufklappbares Minimodell: aufs Handy schauen, auf den Tisch stellen, Erdgeschoss ansehen antippen. Dach und Obergeschoss fahren nach oben und geben den möblierten Grundriss mit Küche, Wohnbereich und Terrasse frei. Ohne App.",
-          "image": "/media/architektur-ar-modell.webp"
+          "image": "/media/architektur-ar-modell.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-ar-tisch.webp"
         },
         "websites": {
           "headline": "Projekte, die sich verkaufen.",
@@ -822,7 +832,8 @@
             "social": "/media/architektur-social.webp",
             "search": "Neubau Eigentumswohnung",
             "domain": "wohnen-am-park.de"
-          }
+          },
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-website-laptop.webp"
         },
         "extra": {
           "headline": "Licht planen. Räume erleben.",
@@ -851,7 +862,8 @@
               "image": "/media/architektur-penthouse.webp",
               "path": true
             }
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-rundgang-hotspots.webp"
         },
         "konzept": {
           "headline": "Entwurf zum Leben erwecken.",
@@ -984,7 +996,8 @@
             "Messing",
             "Edelstahl"
           ],
-          "kicker": "Fliesen"
+          "kicker": "Fliesen",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-konfigurator-ui.webp"
         },
         "visualisierung": {
           "headline": "Altes Bad. Neues Bad.",
@@ -997,14 +1010,30 @@
           ],
           "kicker": "Vorher / Nachher",
           "imageBefore": "/img/sanitaer/bad-alt.webp",
-          "imageAfter": "/img/sanitaer/bad-neu.webp"
+          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-bad-neu-v2.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-cad-render.webp"
         },
         "fotomontage": {
-          "headline": "Der neue Waschtisch. Schon montiert.",
-          "text": "Ein Foto vom Bad reicht. Wir setzen Waschtisch, Spiegel und Armatur in das echte Kundenbad, mit passendem Licht. So sieht Ihr Kunde den Unterschied sofort.",
+          "headline": "Das neue Bad. Teil für Teil im Kundenfoto.",
+          "text": "Ein Foto vom Bad reicht. Waschtisch, Spiegelschrank und Walk-in-Dusche lassen sich einzeln einblenden, mit passendem Licht im echten Kundenbad. So sieht Ihr Kunde jede Entscheidung sofort.",
           "kicker": "Im echten Bad",
-          "imageBefore": "/media/sanitaer-waschtisch-vorher.webp",
-          "imageAfter": "/media/sanitaer-waschtisch-nachher.webp"
+          "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-0.webp",
+          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-7.webp",
+          "layers": [
+            "Waschtisch",
+            "Spiegelschrank",
+            "Walk-in-Dusche"
+          ],
+          "combos": [
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-0.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-1.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-2.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-3.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-4.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-5.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-6.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-montage-7.webp"
+          ]
         },
         "explosion": {
           "kind": "rinne",
@@ -1015,13 +1044,15 @@
             "Blende",
             "Kartusche",
             "Unterputz-Körper"
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-rinne-explosion.webp"
         },
         "ar": {
           "kind": "walkin",
           "headline": "Die Walk-in-Dusche. Im eigenen Bad.",
           "text": "Die Dusche in Originalgröße ins eigene Bad stellen, die Glaswand zwischen 80, 100 und 120 cm umschalten und einen Schritt zur Seite gehen: So sieht Ihr Kunde sofort, wie weit das Glas in den Raum ragt und wie offen sich der Einstieg anfühlt. Ohne App.",
-          "image": "/img/sanitaer/schritt-fertig.webp"
+          "image": "/img/sanitaer/schritt-fertig.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-ar-duschkopf.webp"
         },
         "websites": {
           "headline": "Mehr Bäder. Mehr Aufträge.",
@@ -1068,7 +1099,7 @@
         "konzept": {
           "headline": "Traumbad visualisieren.",
           "text": "Wünsche, Maße und ein paar Fotos genügen für das erste Bild vom Traumbad, als Grundlage für Ihr Angebot.",
-          "image": "/img/sanitaer/skizze.webp"
+          "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/sanitaer-konzept-skizze.webp"
         }
       },
       "cta": {

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gsap } from 'gsap';
 import { tileMaterial } from './tiles';
+import { aoRenderer, brushedMap, photoConcrete, speckleMap } from './pbr';
+import { showerFittings } from './demo-model';
 
 /**
  * Shower drain in a floor section (Sanitär & Bad).
@@ -96,13 +98,14 @@ export function initDrain(root: HTMLElement) {
   const tile = tileMaterial('gross', 'weiss');
   const mats: Record<string, THREE.Material> = {
     fliese: tile,
-    kleber: new THREE.MeshStandardMaterial({ color: '#cfc9bd', roughness: 1 }),
-    abdichtung: new THREE.MeshStandardMaterial({ color: '#3b78c2', roughness: 0.6 }),
-    estrich: new THREE.MeshStandardMaterial({ color: '#b5afa4', roughness: 1 }),
-    daemmung: new THREE.MeshStandardMaterial({ color: '#efe7c4', roughness: 0.95 }),
-    decke: new THREE.MeshStandardMaterial({ color: '#8f8d88', roughness: 1 }),
+    // real build-up materials: combed tile adhesive, liquid membrane, sand-cement screed, EPS, concrete slab
+    kleber: new THREE.MeshStandardMaterial({ color: '#d2ccc0', roughness: 1, bumpMap: speckleMap('kleber', 0.7), bumpScale: 1.2 }),
+    abdichtung: new THREE.MeshPhysicalMaterial({ color: '#2f6fc0', roughness: 0.45, clearcoat: 0.3, bumpMap: speckleMap('membran', 1.6), bumpScale: 0.4 }),
+    estrich: photoConcrete('#cfc7b9'),
+    daemmung: new THREE.MeshStandardMaterial({ color: '#f1ecd8', roughness: 0.95, bumpMap: speckleMap('eps', 0.35), bumpScale: 1.4 }),
+    decke: photoConcrete('#9d9a94'),
   };
-  const steel = new THREE.MeshStandardMaterial({ color: '#d4d8dc', metalness: 0.95, roughness: 0.28 });
+  const steel = new THREE.MeshPhysicalMaterial({ color: '#d4d8dc', metalness: 1, roughness: 0.3, roughnessMap: brushedMap(), anisotropy: 0.7 });
   const plastic = new THREE.MeshStandardMaterial({ color: '#5a6067', roughness: 0.55 });
   const coverSlots = new THREE.MeshStandardMaterial({ color: '#d9dde1', metalness: 0.95, roughness: 0.22, alphaMap: slotTexture('slots'), alphaTest: 0.5, side: THREE.DoubleSide });
   const sieveMat = new THREE.MeshStandardMaterial({ color: '#9aa1a8', metalness: 0.9, roughness: 0.35, alphaMap: slotTexture('holes'), alphaTest: 0.5, side: THREE.DoubleSide });
@@ -115,11 +118,9 @@ export function initDrain(root: HTMLElement) {
   const wallBack = new THREE.Mesh(slab(X0, X1, 0, 1.9, Z0 - 0.06, Z0), wallMat);
   const wallLeft = new THREE.Mesh(slab(X0 - 0.06, X0, 0, 1.9, Z0 - 0.06, Z1), wallMat);
   [wallBack, wallLeft].forEach((m) => { m.receiveShadow = true; world.add(m); });
-  // a simple shower system on the back wall for context
-  const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.9, 16), steel); riser.position.set(-0.25, 1.45, Z0 + 0.05); world.add(riser);
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.014, 40), steel); head.position.set(-0.25, 1.88, Z0 + 0.28); world.add(head);
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.25, 12), steel); arm.rotation.x = Math.PI / 2; arm.position.set(-0.25, 1.9, Z0 + 0.15); world.add(arm);
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.06), steel); bar.position.set(-0.25, 1.0, Z0 + 0.04); world.add(bar);
+  // shower set on the back wall, same detailed fittings as the configurator
+  const fit = new THREE.Group(); fit.position.y = -0.18; world.add(fit);
+  showerFittings((m) => { m.castShadow = true; m.receiveShadow = true; fit.add(m); return m; }, fit, new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06 }), -0.25, Z0);
 
   // floor layers: rebuilt whenever the cut moves
   const layerMeshes: { mesh: THREE.Mesh; build: (cx: number) => THREE.BufferGeometry }[] = [];
@@ -361,13 +362,14 @@ export function initDrain(root: HTMLElement) {
     return new THREE.Vector3(0, (l.y0 + l.y1) / 2, -0.17);
   };
 
+  const draw = aoRenderer(renderer, scene, camera, stage);
   let running = false;
   const loop = () => {
     if (!running) return;
     requestAnimationFrame(loop);
     (Object.keys(parts) as PartKey[]).forEach((k) => { parts[k].group.position.y = parts[k].e * DRAIN_PARTS[k].lift + parts[k].base; });
     camera.lookAt(look);
-    renderer.render(scene, camera);
+    draw();
     project(new THREE.Vector3(0.12, 0.004, DZ), hotspot);
     labels.forEach((el) => {
       const k = el.dataset.drainPart as PartKey;

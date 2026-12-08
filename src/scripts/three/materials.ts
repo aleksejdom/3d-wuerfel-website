@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { brickTex, photoConcrete, photoWood, plankTex, speckleMap } from './pbr';
 
 const texCache = new Map<string, THREE.Texture>();
 
@@ -69,10 +70,11 @@ export type MaterialKey =
 
 export function makeMaterial(key: string): THREE.MeshStandardMaterial {
   switch (key as MaterialKey) {
-    case 'eiche': return new THREE.MeshStandardMaterial({ map: wood('eiche', '#c99a62', '#7a5230', 7), roughness: 0.58 });
-    case 'nussbaum': return new THREE.MeshStandardMaterial({ map: wood('nuss', '#6b4630', '#2e1a10', 11), roughness: 0.55 });
-    case 'esche': return new THREE.MeshStandardMaterial({ map: wood('esche', '#e6d8c2', '#a8916f', 23), roughness: 0.6 });
-    case 'holz': return new THREE.MeshStandardMaterial({ map: wood('holz', '#b88a5a', '#6e4a2a', 31), roughness: 0.6 });
+    // photographed veneers (oiled), facade wood as vertical board cladding
+    case 'eiche': return photoWood('eiche', '#e6cfac');
+    case 'nussbaum': return photoWood('nussbaum');
+    case 'esche': return photoWood('esche', '#f3ebdf');
+    case 'holz': { const m = plankTex('eiche', 'cladding'); return new THREE.MeshPhysicalMaterial({ map: m, bumpMap: m, bumpScale: 0.6, color: '#c9ab86', roughness: 0.7, sheen: 0.2 }); }
     case 'lackweiss': return new THREE.MeshPhysicalMaterial({ color: '#f4f2ee', roughness: 0.35, clearcoat: 0.6 });
     case 'stahl': case 'edelstahl':
       return new THREE.MeshStandardMaterial({ color: '#c9cdd1', metalness: 1, roughness: 0.32, roughnessMap: noise('brushed', '#808080', '#ffffff', 5, 4000, true) });
@@ -85,9 +87,9 @@ export function makeMaterial(key: string): THREE.MeshStandardMaterial {
     case 'terracotta': return new THREE.MeshPhysicalMaterial({ color: '#b8664a', roughness: 0.6, clearcoat: 0.2 });
     case 'anthrazit': return new THREE.MeshStandardMaterial({ color: '#3a3d40', roughness: 0.75 });
     case 'sand': return new THREE.MeshStandardMaterial({ color: '#d9c7a7', roughness: 0.8 });
-    case 'beton': return new THREE.MeshStandardMaterial({ map: noise('beton', '#a9a6a0', '#4d4a45', 13, 14000), roughness: 0.95 });
-    case 'putz': return new THREE.MeshStandardMaterial({ map: noise('putz', '#ebe6dc', '#b9b2a4', 17, 16000), roughness: 0.95 });
-    case 'klinker': return new THREE.MeshStandardMaterial({ map: noise('klinker', '#8f4a33', '#3c1c12', 19, 9000), roughness: 0.9 });
+    case 'beton': return photoConcrete('#c4bfb8');
+    case 'putz': { const b = speckleMap('putz', 1.4); return new THREE.MeshStandardMaterial({ color: '#efebe4', roughness: 0.95, bumpMap: b, bumpScale: 0.8 }); }
+    case 'klinker': { const b = brickTex(); b.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: b, bumpMap: b, bumpScale: 1.2, roughness: 0.92 }); }
     case 'chrom': return new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.04 });
     case 'schwarzmatt': return new THREE.MeshStandardMaterial({ color: '#1c1c1e', metalness: 0.4, roughness: 0.6 });
     case 'messing': return new THREE.MeshStandardMaterial({ color: '#c9a45c', metalness: 1, roughness: 0.3 });

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { brushedMap, speckleMap, typePlate } from './pbr';
 
 /**
  * Pneumatic parallel gripper (Metall & Maschinenbau), built in millimetres (1 mm = S).
@@ -74,15 +75,18 @@ export function buildGripper(opts: { stand?: boolean } = {}): GripperModel {
   const model = new THREE.Group(); model.name = 'Greifer_Modell';
   root.add(model);
 
-  const alu = new THREE.MeshPhysicalMaterial({ color: '#c4c8cc', metalness: 0.85, roughness: 0.34, clearcoat: 0.2 });
-  const aluInner = new THREE.MeshPhysicalMaterial({ color: '#9aa0a6', metalness: 0.8, roughness: 0.42, side: THREE.DoubleSide });
-  const dark = new THREE.MeshPhysicalMaterial({ color: '#2a2d31', metalness: 0.7, roughness: 0.38 });
-  const steel = new THREE.MeshPhysicalMaterial({ color: '#dfe2e5', metalness: 1, roughness: 0.16 });
-  const hard = new THREE.MeshPhysicalMaterial({ color: '#80868d', metalness: 0.95, roughness: 0.28 });
-  const orange = new THREE.MeshPhysicalMaterial({ color: '#ff6a1a', metalness: 0.35, roughness: 0.38, clearcoat: 0.5 });
-  const rubber = new THREE.MeshStandardMaterial({ color: '#111214', roughness: 0.6 });
-  const hose = new THREE.MeshPhysicalMaterial({ color: '#2f6fd6', roughness: 0.35, clearcoat: 0.6 });
-  const robot = new THREE.MeshPhysicalMaterial({ color: '#e9e8e4', roughness: 0.45, clearcoat: 0.3 });
+  // machined, anodised and coated surfaces with real micro structure (scratches, speckle, brushing)
+  const brushed = brushedMap(), speck = speckleMap(), peel = speckleMap('peel', 0.5);
+  const turned = brushed.clone(); turned.repeat.set(1, 6); turned.needsUpdate = true;
+  const alu = new THREE.MeshPhysicalMaterial({ color: '#c7cacf', metalness: 1, roughness: 0.42, roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.25, anisotropy: 0.65, envMapIntensity: 1.2 });
+  const aluInner = new THREE.MeshPhysicalMaterial({ color: '#9ea4aa', metalness: 1, roughness: 0.5, roughnessMap: speck, side: THREE.DoubleSide });
+  const dark = new THREE.MeshPhysicalMaterial({ color: '#232528', metalness: 0.55, roughness: 0.48, roughnessMap: speck, bumpMap: speck, bumpScale: 0.15 });
+  const steel = new THREE.MeshPhysicalMaterial({ color: '#e3e5e8', metalness: 1, roughness: 0.26, roughnessMap: turned, bumpMap: turned, bumpScale: 0.2, anisotropy: 0.85, envMapIntensity: 1.3 });
+  const hard = new THREE.MeshPhysicalMaterial({ color: '#7c8289', metalness: 1, roughness: 0.38, roughnessMap: speck, bumpMap: speck, bumpScale: 0.12 });
+  const orange = new THREE.MeshPhysicalMaterial({ color: '#f2621a', metalness: 0, roughness: 0.55, bumpMap: peel, bumpScale: 0.35, clearcoat: 0.35, clearcoatRoughness: 0.45 });
+  const rubber = new THREE.MeshStandardMaterial({ color: '#111214', roughness: 0.75, bumpMap: speck, bumpScale: 0.1 });
+  const hose = new THREE.MeshPhysicalMaterial({ color: '#2f6fd6', roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2, transmission: 0.12, thickness: 0.02 });
+  const robot = new THREE.MeshPhysicalMaterial({ color: '#e9e8e4', roughness: 0.55, bumpMap: peel, bumpScale: 0.25, clearcoat: 0.25, clearcoatRoughness: 0.5 });
 
   // ---- moving gripper unit (lift) ----
   const unit = new THREE.Group(); unit.name = 'Greifer'; model.add(unit);
@@ -98,7 +102,16 @@ export function buildGripper(opts: { stand?: boolean } = {}): GripperModel {
     const bore = new THREE.Mesh(new THREE.CylinderGeometry(15.5 * S, 15.5 * S, 22 * S, 40, 1, true, side > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), aluInner);
     bore.position.set(0, 29 * S, 0); g.add(bore);
     // engraved line + screws on the outside
-    [-22, 22].forEach((x) => [14, 38].forEach((y) => { const s = cyl(2.2, 1.2, x, 0, 0, dark, 16); s.rotation.x = Math.PI / 2; s.position.set(x * S, y * S, side * 20.4 * S); g.add(s); }));
+    [-22, 22].forEach((x) => [14, 38].forEach((y) => {
+      const s = cyl(2.6, 1.4, x, 0, 0, steel, 24); s.rotation.x = Math.PI / 2; s.position.set(x * S, y * S, side * 20.5 * S); g.add(s);
+      const hex = new THREE.Mesh(new THREE.CylinderGeometry(1.15 * S, 1.15 * S, 0.4 * S, 6), rubber); hex.rotation.x = Math.PI / 2; hex.position.set(x * S, y * S, side * 21.1 * S); g.add(hex);
+    }));
+    // chamfered relief groove along the housing
+    g.add(box(56, 0.8, 0.6, 0, 26, side * 20.15, aluInner, 0.2));
+    if (side > 0) {
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(32 * S, 11 * S), new THREE.MeshStandardMaterial({ map: typePlate(['PGN 64-1', 'p max 8 bar  ·  F 1.350 N', 'Hub 2 x 4,5 mm  ·  IP 40']), transparent: true, roughness: 0.6, metalness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 }));
+      plate.position.set(0, 18.5 * S, 20.06 * S); g.add(plate);
+    }
     return g;
   };
   const front = half(1, 'Gehaeuse_vorn'); unit.add(front);
@@ -152,7 +165,7 @@ export function buildGripper(opts: { stand?: boolean } = {}): GripperModel {
 
   // ---- trade-fair exhibit: plinth + linear axis ----
   if (opts.stand) {
-    const white = new THREE.MeshPhysicalMaterial({ color: '#f1f0ec', roughness: 0.5, clearcoat: 0.3 });
+    const white = new THREE.MeshPhysicalMaterial({ color: '#efeee9', roughness: 0.6, bumpMap: peel, bumpScale: 0.2, clearcoat: 0.2, clearcoatRoughness: 0.5 });
     const stand = new THREE.Group(); stand.name = 'Messetisch'; model.add(stand);
     stand.add(box(150, 180, 120, 0, -226, 0, white, 3));
     stand.add(box(151, 6, 121, 0, -64, 0, orange, 1));

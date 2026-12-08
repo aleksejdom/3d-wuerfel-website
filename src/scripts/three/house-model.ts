@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { makeMaterial } from './materials';
+import { boxUV, photoWood, plankTex, speckleMap } from './pbr';
 import type { DemoModel, Part } from './demo-model';
 
 /**
@@ -52,18 +53,18 @@ function materials() {
   });
   const std = (c: string, rough = 0.85, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, ...extra });
   return {
-    parquet: std('#ffffff', 0.55, { map: parquet }),
+    parquet: new THREE.MeshPhysicalMaterial({ map: plankTex('eiche', 'floor'), color: '#e4cba6', roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
     tiles: std('#ffffff', 0.35, { map: tiles }),
     rug: std('#ffffff', 1, { map: rug }),
-    roof: std('#ffffff', 0.45, { map: seam, metalness: 0.4 }),
+    roof: std('#ffffff', 0.45, { map: seam, metalness: 0.5, roughnessMap: speckleMap(), bumpMap: seam, bumpScale: 0.6 }),
     books: std('#ffffff', 0.8, { map: books }),
     slab: std('#dcd8d1', 0.95),
-    plaster: std('#f4f2ee', 0.95),
-    fabric: std('#d9d1c3', 1),
-    fabricDark: std('#8f8a82', 1),
-    linen: std('#f7f5f0', 0.95),
-    oak: std('#c49a6c', 0.6),
-    walnut: std('#6b4a33', 0.55),
+    plaster: std('#f4f2ee', 0.95, { bumpMap: speckleMap('putz', 1.4), bumpScale: 0.3 }),
+    fabric: std('#d9d1c3', 1, { bumpMap: speckleMap('fabric', 2), bumpScale: 0.6, sheen: 0.5 } as THREE.MeshStandardMaterialParameters),
+    fabricDark: std('#8f8a82', 1, { bumpMap: speckleMap('fabric', 2), bumpScale: 0.6 }),
+    linen: std('#f7f5f0', 0.95, { bumpMap: speckleMap('fabric', 2), bumpScale: 0.4 }),
+    oak: photoWood('eiche', '#e2c6a0'),
+    walnut: photoWood('nussbaum'),
     whiteMatte: std('#f3f1ed', 0.6),
     black: std('#232323', 0.5),
     steel: std('#d6dadd', 0.25, { metalness: 0.9 }),
@@ -272,6 +273,18 @@ export function houseModel(facade: THREE.Material): DemoModel {
   anchor(roofG, W / 2 + OV, ry + S + RH * 0.4, 0.15, 0);
   // facade walls switch with the configurator
   skin.forEach((m) => parts.push({ mesh: m, base: m.position.clone(), offset: new THREE.Vector3(), skin: true }));
+  // real-size UVs (1 unit ≈ 10 m): boards, bricks, parquet and veneers at their true scale
+  const skinSet = new Set(skin);
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !(m.geometry instanceof THREE.BoxGeometry || m.geometry.type === 'RoundedBoxGeometry' || m.geometry.type === 'ExtrudeGeometry')) return;
+    const toModel = inv.clone().multiply(m.matrixWorld);
+    if (skinSet.has(m)) m.geometry = boxUV(m.geometry, toModel, { grain: 1, tile: 0.12 });
+    else if (m.material === M.parquet) m.geometry = boxUV(m.geometry, toModel, { grain: 0, tile: 0.14 });
+    else if (m.material === M.oak || m.material === M.walnut) m.geometry = boxUV(m.geometry, toModel, { tile: 0.08 });
+  });
   // scale to a table-top model (about 60 cm wide)
   root.scale.setScalar(0.36);
   root.updateMatrixWorld(true);
@@ -280,5 +293,7 @@ export function houseModel(facade: THREE.Material): DemoModel {
     group: root, parts, size,
     setMaterial(key) { const m = makeMaterial(key); skin.forEach((s) => (s.material = m)); },
     setCutaway(on: boolean) { nears.forEach((g) => (g.visible = !on)); cuts.forEach((g) => (g.visible = on)); },
+    /** show / hide a level: 0 roof, 1 upper floor, 2 ground floor */
+    setLevel(i: number, on: boolean) { const g = [roofG, og, eg][i]; if (g) g.visible = on; },
   };
 }
