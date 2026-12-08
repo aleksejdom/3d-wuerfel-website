@@ -6,6 +6,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeCubeMaterial, SECOND_FINISH } from './cube-materials';
 import { buildVehicle, VEHICLE_FOR } from './vehicles';
+import { floorTexture } from './floors';
 
 /**
  * Start page game: a small toy car follows the mouse (on touch: the finger that grabbed it)
@@ -141,7 +142,14 @@ export async function createCubeScene(opts: SceneOptions) {
 
   // ---------- physics ----------
   const world = new RAPIER.World({ x: 0, y: -14, z: 0 });
-  const floorMat = new THREE.MeshStandardMaterial({ color: opts.floor, roughness: 0.92 });
+  // branch floor: textured surface tinted toward the page background, fading into it with distance
+  const floorTint = (bg: string) => {
+    const c = new THREE.Color(bg); const hsl = { h: 0, s: 0, l: 0 }; c.getHSL(hsl);
+    // the textures carry their own colours; on a dark page they are dimmed toward the background
+    return hsl.l < 0.5 ? new THREE.Color('#ffffff').lerp(c, 0.52) : new THREE.Color('#ffffff').lerp(c, 0.08);
+  };
+  const floorMat = new THREE.MeshStandardMaterial({ color: floorTint(opts.floor), map: floorTexture(opts.branch ?? ''), roughness: 0.82, metalness: 0 });
+  scene.fog = new THREE.Fog(opts.floor, 15, 30);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -754,6 +762,7 @@ export async function createCubeScene(opts: SceneOptions) {
     },
     /** swap the vehicle for the branch: the old one drops away, the new one pops in */
     setVehicle(slug: string) {
+      floorMat.map = floorTexture(slug); floorMat.needsUpdate = true;
       const old = vehicle;
       if (old) gsap.to(old.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.2, ease: 'power2.in', onComplete: () => { car.remove(old); } });
       gsap.delayedCall(0.18, () => {
@@ -763,8 +772,9 @@ export async function createCubeScene(opts: SceneOptions) {
       });
     },
     setFloor(color: string) {
-      floorMat.color.set(color);
+      floorMat.color.copy(floorTint(color));
       (scene.background as THREE.Color).set(color);
+      (scene.fog as THREE.Fog).color.set(color);
     },
     recall,
   };

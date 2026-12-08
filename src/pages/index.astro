@@ -112,8 +112,15 @@ const data = {
       </div>
     </section>
 
-    <section class="hero" aria-label="Interaktive Würfelszene">
+    <section class="hero is-locked" aria-label="Interaktive Würfelszene">
       <div class="stage" data-stage></div>
+      <div class="gate" data-gate>
+        <p class="gate__title">Auf Gaspedal drücken und Vorteile von 3D entdecken</p>
+        <button type="button" class="gate__btn" data-gate-start>
+          <svg class="gate__pedal" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="16" rx="3" /><path d="M9 6.5h6M9 10h6M9 13.5h6M12 18.5v3" /></svg>
+          Jetzt spielen
+        </button>
+      </div>
       <p class="chip hero__hint is-gone" data-hint aria-live="polite">
         <span class="hero__hand"><Hand size={20} stroke-width={1.7} /></span>
         <span data-hint-text>Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.</span>
@@ -436,7 +443,7 @@ const data = {
   }
   /* branch rotor */
   .rotor { padding-block: clamp(72px, 10vw, 150px); }
-  .rotor__title { font: 700 clamp(40px, 6.4vw, 104px)/.98 var(--head); letter-spacing: -0.045em; margin: 0; }
+  .rotor__title { font: 600 calc(clamp(40px, 6.4vw, 104px) * .8)/1 var(--head); letter-spacing: -0.045em; margin: 0; }
   .rotor__window { position: relative; height: 1.12em; overflow: hidden; font: 700 clamp(40px, 6.4vw, 104px)/1.05 var(--head); letter-spacing: -0.045em; }
   .rotor__list { list-style: none; margin: 0; padding: 0; position: relative; height: 100%; }
   .rotor__list li { position: absolute; inset: 0; translate: 0 105%; opacity: 0; transition: translate .7s cubic-bezier(.7,0,.2,1), opacity .5s; }
@@ -448,13 +455,26 @@ const data = {
   .rotor__window:hover .rotor__link span, .rotor__link:focus-visible span { background-size: 100% .06em; }
   .rotor__window:hover :global(.rotor__arrow), .rotor__link:focus-visible :global(.rotor__arrow) { opacity: 1; translate: 0 0; }
   @media (max-width: 760px) {
-    .rotor__title, .rotor__window { font-size: clamp(30px, 9vw, 44px); }
+    .rotor__window { font-size: clamp(30px, 9vw, 44px); }
+    .rotor__title { font-size: calc(clamp(30px, 9vw, 44px) * .8); margin-bottom: 14px; }
     .rotor__link { white-space: normal; }
     .rotor__window { height: 2.3em; }
     .rotor :global(.rotor__arrow) { opacity: 1; translate: 0 0; }
   }
   :global(html:not([data-theme='dark'])) .rotor__link { color: color-mix(in oklab, var(--rc) 72%, #000); }
   @media (prefers-reduced-motion: reduce) { .rotor__list li { transition: none; } }
+  /* start gate: the scene waits greyed out until the visitor presses play */
+  .stage { transition: filter .8s ease; }
+  .hero.is-locked .stage { filter: grayscale(1) brightness(.55) blur(1.5px); pointer-events: none; }
+  .gate { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px; text-align: center; transition: opacity .5s ease, visibility 0s linear .5s; }
+  .hero:not(.is-locked) .gate { opacity: 0; visibility: hidden; pointer-events: none; }
+  .gate__title { margin: 0; max-width: 15ch; font: 700 clamp(34px, 5.2vw, 76px)/1 var(--head); letter-spacing: -0.04em; color: #fff; text-shadow: 0 4px 40px rgb(0 0 0 / .45); text-wrap: balance; }
+  .gate__btn { display: inline-flex; align-items: center; gap: 12px; padding: 18px 30px 18px 22px; border: 0; border-radius: 999px; background: var(--accent-fg); color: var(--bg); font: 700 18px/1 var(--sans); cursor: pointer; box-shadow: 0 14px 40px rgb(0 0 0 / .4); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+  .gate__btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 20px 50px rgb(0 0 0 / .5); }
+  .gate__btn:active { transform: scale(.97); }
+  .gate__pedal { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; transform-origin: 50% 100%; animation: pedal 1.6s ease-in-out infinite; }
+  @keyframes pedal { 0%, 60%, 100% { transform: rotateX(0); } 75% { transform: perspective(40px) rotateX(28deg) translateY(1px); } }
+  @media (prefers-reduced-motion: reduce) { .gate__pedal { animation: none; } }
 </style>
 
 <script>
@@ -572,15 +592,10 @@ const data = {
     requestAnimationFrame(() => { loader?.classList.add('is-done'); setTimeout(() => loader?.remove(), 700); });
     // short intro hint inside the scene, the first time it is properly in view
     const hint = document.querySelector<HTMLElement>('[data-hint]');
-    if (hint) {
-      const io = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        hint.classList.remove('is-gone');
-        setTimeout(hideHint, 4500);
-      }, { threshold: 0.6 });
-      io.observe(document.querySelector('.hero')!);
-    }
+    document.querySelector('[data-gate-start]')?.addEventListener('click', () => {
+      document.querySelector('.hero')!.classList.remove('is-locked');
+      if (hint) { hint.classList.remove('is-gone'); setTimeout(hideHint, 4500); }
+    });
   } else {
     document.querySelector('[data-loader-text]')!.textContent = 'Animationen sind reduziert – alle Leistungen finden Sie unten.';
     document.querySelector('.loader__scene')?.remove();
