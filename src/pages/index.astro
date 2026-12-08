@@ -436,6 +436,7 @@ const data = {
       localStorage.setItem('ad3d-branch', b.slug);
       applyTheme(b);
       scene?.setMaterial(b.material, b.theme.accent);
+      scene?.setVehicle(b.slug);
       scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim() || b.theme.bg);
   };
   document.querySelectorAll<HTMLButtonElement>('button[data-branch]').forEach((btn) =>
@@ -480,6 +481,7 @@ const data = {
       container: stage,
       material: current.material,
       accent: current.theme.accent,
+      branch: current.slug,
       floor: getComputedStyle(document.body).getPropertyValue('--bg').trim() || current.theme.bg,
       onLostChange: (n) => {
         recallBtn.hidden = n === 0;

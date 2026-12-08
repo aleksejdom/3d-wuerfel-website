@@ -5,6 +5,7 @@ import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeCubeMaterial, SECOND_FINISH } from './cube-materials';
+import { buildVehicle, VEHICLE_FOR } from './vehicles';
 
 /**
  * Start page game: a small toy car follows the mouse (on touch: the finger that grabbed it)
@@ -15,6 +16,8 @@ export interface SceneOptions {
   material: string;
   accent: string;
   floor: string;
+  /** branch slug: picks the vehicle (toy car, monster truck, ambulance …) */
+  branch?: string;
   onModeChange?: (mode: 'desktop' | 'mobile') => void;
   /** number of smashed cubes */
   onLostChange?: (count: number) => void;
@@ -278,7 +281,18 @@ export async function createCubeScene(opts: SceneOptions) {
   };
 
   // ---------- car ----------
-  const { car, wheels, steer, paint } = buildCar(opts.accent);
+  // vehicle per branch, inside a holder group so it can be swapped while driving
+  const car = new THREE.Group();
+  const paint = new THREE.MeshPhysicalMaterial({ color: opts.accent, roughness: 0.32, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.15 });
+  let wheels: THREE.Group[] = [], steer: THREE.Group[] = [], wheelR = 0.15;
+  let vehicle: THREE.Group | null = null;
+  const useVehicle = (slug?: string) => {
+    const kind = slug ? VEHICLE_FOR[slug] : undefined;
+    if (!kind) { const c = buildCar(opts.accent); c.paint.dispose(); c.car.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.material === c.paint) m.material = paint; }); vehicle = c.car; wheels = c.wheels; steer = c.steer; wheelR = 0.15; }
+    else { const v = buildVehicle(kind, paint); vehicle = v.group; wheels = v.wheels; steer = v.steer; wheelR = v.radius; }
+    car.add(vehicle);
+  };
+  useVehicle(opts.branch);
   car.scale.setScalar(K);
   scene.add(car);
   const carBlob = addBlob(1.6);
@@ -567,7 +581,7 @@ export async function createCubeScene(opts: SceneOptions) {
     // car visuals
     car.position.set(carPos.x, carY, carPos.z);
     car.quaternion.copy(carQ);
-    wheels.forEach((w) => (w.rotation.z -= (speed * dt) / 0.15));
+    wheels.forEach((w) => (w.rotation.z -= (speed * dt) / wheelR));
     steer.forEach((s) => (s.rotation.y = steerAngle));
     carBlob.position.set(carPos.x, groundAt(carPos.x, carPos.z).h + 0.004, carPos.z);
     carBlob.material.opacity = Math.max(0.2, 1 - (carY - groundAt(carPos.x, carPos.z).h) * 0.8);
@@ -646,6 +660,16 @@ export async function createCubeScene(opts: SceneOptions) {
         (ring.material as THREE.MeshBasicMaterial).color.set(accent);
         stripeMat.color.set(accent);
       }
+    },
+    /** swap the vehicle for the branch: the old one drops away, the new one pops in */
+    setVehicle(slug: string) {
+      const old = vehicle;
+      if (old) gsap.to(old.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.2, ease: 'power2.in', onComplete: () => { car.remove(old); } });
+      gsap.delayedCall(0.18, () => {
+        useVehicle(slug);
+        vehicle!.scale.setScalar(0.01);
+        gsap.to(vehicle!.scale, { x: 1, y: 1, z: 1, duration: 0.55, ease: 'back.out(2.2)' });
+      });
     },
     setFloor(color: string) {
       floorMat.color.set(color);
