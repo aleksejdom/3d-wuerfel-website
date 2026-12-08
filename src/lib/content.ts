@@ -19,6 +19,7 @@ export interface Section {
   /** photo montage: switchable elements and one picture per combination (index = bit mask) */
   /** configurator: focus point (x% y%) of the zoomed detail tile */
   detail?: string;
+  detailZoom?: number;
   layers?: string[];
   combos?: string[];
   imageBefore?: string;

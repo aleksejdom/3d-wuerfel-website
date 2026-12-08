@@ -558,7 +558,8 @@
             "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-einheit-weiss.webp"
           ],
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-konfigurator-ui.webp",
-          "detail": "30% 33%"
+          "detail": "30% 50%",
+          "detailZoom": 1.05
         },
         "visualisierung": {
           "headline": "Aus CAD wird Vertrauen.",
