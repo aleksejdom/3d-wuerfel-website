@@ -210,9 +210,9 @@ html[data-theme='dark'] body { --accent-fg: color-mix(in oklab, var(--accent) 22
 [data-drain]:not(.is-open) .drain__range, [data-drain]:not(.is-open) .drain__actions { display: none; }
 
 /* start page: service cards, hover animations (svg comes in via set:html, so these rules are global) */
-  .service-card { position: relative; overflow: hidden; min-height: 186px; }
+  .service-card { position: relative; overflow: hidden; min-height: 204px; }
 .service-card__num, .service-card__title, .service-card__text { transition: opacity .3s, translate .45s cubic-bezier(.2,.8,.2,1); }
-.svc-anim { position: absolute; left: 26px; right: 26px; bottom: 18px; width: calc(100% - 52px); height: 96px; opacity: 0; translate: 0 14px; transition: opacity .35s .08s, translate .45s .08s cubic-bezier(.2,.8,.2,1); pointer-events: none; overflow: visible; }
+.svc-anim { position: absolute; left: 26px; right: 26px; bottom: 16px; width: calc(100% - 52px); height: 74px; opacity: 0; translate: 0 14px; transition: opacity .35s .08s, translate .45s .08s cubic-bezier(.2,.8,.2,1); pointer-events: none; overflow: visible; }
 .svc-anim * { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 @media (hover: hover) and (min-width: 761px) {
   .service-card:hover .service-card__num { opacity: 0; translate: 0 -10px; }
