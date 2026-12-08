@@ -614,7 +614,7 @@ const jsonld = [
       </header>
       <div class="bento">
         <article class="bento__card bento__card--big">
-          <p class="kicker">Moderne Website mit 3D-Elementen</p>
+          <p class="kicker">Moderne Website<br /> mit 3D-Elementen</p>
           <div class="laptop">
             <div class="laptop__lid">
               <span class="laptop__cam" aria-hidden="true"></span>
@@ -1330,11 +1330,12 @@ const jsonld = [
   .serp__q b { display: grid; color: #5f6368; }
   .serp__caret { width: 1.5px; height: 15px; background: #1a73e8; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .serp__list { position: relative; list-style: none; margin: 0; padding: 0; height: calc(3 * 58px); }
-  .serp__row { position: absolute; left: 0; right: 0; height: 52px; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; transition: transform .8s cubic-bezier(.2,.8,.2,1), background .4s; }
+  .serp__list { position: relative; list-style: none; margin: 0; padding: 0; height: calc(3 * 68px); }
+  .serp__row { position: absolute; left: 0; right: 0; min-height: 62px; box-sizing: border-box; border: 1px solid transparent; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; transition: transform .8s cubic-bezier(.2,.8,.2,1), background .4s; }
   .serp__pos { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f1f3f4; color: #5f6368; font: 600 11px/1 system-ui; }
   .serp__row--own { z-index: 2; }
-  .serp__row--own.is-top { background: color-mix(in oklab, var(--accent) 10%, #fff); }
+  .serp__row--own { background: #fff; }
+  .serp__row--own.is-top { background: color-mix(in oklab, var(--accent) 8%, #fff); border-color: color-mix(in oklab, var(--accent) 30%, #fff); box-shadow: 0 6px 16px rgb(0 0 0 / .08); }
   .serp__row--own.is-top .serp__pos { background: var(--accent); color: var(--accent-ink); }
   .serp__hit { display: flex; flex-direction: column; gap: 2px; font-size: 11px; min-width: 0; }
   .serp__hit small { color: #4d5156; }
@@ -1601,6 +1602,7 @@ const jsonld = [
     .sec__head--row { flex-direction: column; align-items: flex-start; }
     .carousel { grid-auto-columns: 84%; }
     .d-only { display: none; }
+    .part-label { display: none !important; }
     /* photomontage toggles: compact row below the picture */
     .layers--below { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
     .layers--below .layers__btn { min-height: 38px; padding: 0 6px; gap: 5px; font-size: 12px; line-height: 1.15; justify-content: center; text-align: left; }
@@ -1945,7 +1947,7 @@ const jsonld = [
   if (serp) {
     const typed = serp.querySelector<HTMLElement>('[data-typed]')!, q = typed.dataset.typed ?? '';
     const rows = [...serp.querySelectorAll<HTMLElement>('.serp__row')];
-    const own = rows[0], ghosts = rows.slice(1), ROW = 58;
+    const own = rows[0], ghosts = rows.slice(1), ROW = 68;
     const place = (slots: number[]) => {
       rows.forEach((r, i) => (r.style.transform = `translateY(${slots[i] * ROW}px)`));
       own.querySelector<HTMLElement>('[data-pos]')!.textContent = String(slots[0] + 1);

@@ -83,7 +83,7 @@ export function initViewer(el: HTMLElement) {
   const { renderer, scene, camera } = baseScene(el);
   if (kind === 'villa') { const t = initVilla(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'empfang') { const t = initReception(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
-  if (kind === 'kueche') { const t = initKitchen(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
+  if (kind === 'kueche') { const t = initKitchen(el, renderer, scene, camera); phoneZoom(el, camera, mode); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'greifer') { const t = initGripViewer(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'schaedel') { const t = initSkull(el, renderer, scene, camera); return runLoop(el, t, aoRenderer(renderer, scene, camera, el)); }
   if (kind === 'schuh') return runLoop(el, initShoe(el, renderer, scene, camera), () => renderer.render(scene, camera));
@@ -220,6 +220,7 @@ export function initViewer(el: HTMLElement) {
       el.querySelector<HTMLElement>(`[data-label="${b.dataset.level}"]`)?.toggleAttribute('hidden', !on);
     }));
   }
+  phoneZoom(el, camera, mode);
   if (mode === 'explode') {
     const labels = [...el.querySelectorAll<HTMLElement>('[data-label]')];
     const state = { p: 0 };
@@ -255,6 +256,12 @@ export function initViewer(el: HTMLElement) {
 
   if ((kind === 'haus' && mode === 'explode') || kind === 'dusche' || kind === 'walkin') render = aoRenderer(renderer, scene, camera, el);
   runLoop(el, (dt) => tick(dt), () => render());
+}
+
+/** phones: exploded views without labels get 15 % more model on screen */
+function phoneZoom(el: HTMLElement, camera: THREE.PerspectiveCamera, mode: string) {
+  if (mode !== 'explode' || !matchMedia('(max-width: 900px)').matches) return;
+  camera.zoom = 1.15; camera.updateProjectionMatrix();
 }
 
 /** Render only while the viewer is (nearly) visible. */
