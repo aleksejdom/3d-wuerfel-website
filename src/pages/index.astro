@@ -3,7 +3,7 @@ import LogoMark from '../components/LogoMark.astro';
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { ChevronDown, ChevronsRight, Hand, RotateCcw } from '@lucide/astro';
+import { Check, ChevronDown, ChevronsRight, Hand, RotateCcw } from '@lucide/astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
 import BranchMenu from '../components/BranchMenu.astro';
@@ -18,11 +18,21 @@ const jsonld = [
     description: content.site.sub,
     slogan: content.site.claim,
     areaServed: ['Deutschland', 'Österreich', 'Schweiz'],
+    address: { '@type': 'PostalAddress', streetAddress: 'Arnoldstr. 16', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
+    telephone: '+49 159 06372543',
+    founder: { '@type': 'Person', '@id': `${site}/#person`, name: content.site.trust?.person.name ?? 'Aleksej Domowets', jobTitle: '3D-Artist & Digital Designer', worksFor: { '@id': `${site}/#org` } },
     knowsAbout: ['3D-Visualisierung', '3D-Konfigurator', 'Explosionsdarstellung', 'Augmented Reality', '3D-Animation', '3D-Websites', 'Fotomontage', 'Konzeptvisualisierung'],
     hasOfferCatalog: {
       '@type': 'OfferCatalog', name: 'Branchen',
       itemListElement: content.branches.map((b, i) => ({ '@type': 'Offer', position: i + 1, url: `${site}/${b.slug}`, itemOffered: { '@type': 'Service', name: `3D für ${b.name}` } })),
     },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${site}/#webpage`, url: site, inLanguage: 'de-DE',
+    name: `${content.site.name} – 3D-Visualisierung, Konfiguratoren & AR für Ihre Branche`,
+    description: content.site.sub, abstract: (content.site.summary ?? []).join(' '),
+    about: { '@id': `${site}/#org` }, isPartOf: { '@id': `${site}/#web` },
+    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.hero__copy .lead', '.home-summary__list'] },
   },
   { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${site}/#web`, url: site, name: content.site.name, inLanguage: 'de-DE', publisher: { '@id': `${site}/#org` } },
 ];
@@ -140,6 +150,18 @@ const data = {
         ))}
       </ol>
     </section>
+
+    {(content.site.summary ?? []).length > 0 && (
+      <section class="home-summary wrap" id="zusammenfassung" aria-labelledby="home-summary-title">
+        <hgroup class="home-summary__head">
+          <p class="label">Zusammenfassung</p>
+          <h2 class="h2" id="home-summary-title">Das Wichtigste in Kürze</h2>
+        </hgroup>
+        <ul class="home-summary__list">
+          {content.site.summary!.map((p) => <li><Check class="home-summary__icon" size={20} stroke-width={2.2} aria-hidden="true" /><span>{p}</span></li>)}
+        </ul>
+      </section>
+    )}
   </main>
 
   <SiteFooter content={content} />
@@ -237,6 +259,12 @@ const data = {
   .branchbar__btn[aria-pressed='true'] { background: var(--bg); border-color: var(--ink); }
   .branchbar :global(.branchbar__chev) { display: none; }
   .mnav { display: none; }
+  .home-summary { padding: 0 0 100px; display: flex; flex-direction: column; gap: 32px; }
+  .home-summary__head { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+  .home-summary__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+  .home-summary__list li { display: flex; gap: 14px; align-items: flex-start; padding: 18px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
+  .home-summary__list :global(.home-summary__icon) { flex: none; margin-top: 3px; color: var(--accent); }
+  @media (max-width: 760px) { .home-summary__list { grid-template-columns: 1fr; } .home-summary { padding-bottom: 72px; } }
   .services { padding: 120px 0 80px; display: flex; flex-direction: column; gap: 40px; }
   .services__head { display: flex; flex-direction: column; gap: 16px; }
   .services__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }

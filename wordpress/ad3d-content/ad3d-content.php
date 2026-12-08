@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AD 3D – Inhalte
  * Description: Branchen, Leistungen und Anfragen für die Astro-3D-Website. Liefert alles über /wp-json/ad3d/v1/content.
- * Version: 0.3.1
+ * Version: 0.4.0
  * Author: Aleksej Domovec
  * Text Domain: ad3d
  */
@@ -360,7 +360,7 @@ add_action('rest_api_init', function () {
 /* ---------------------------------------------------------------- data upgrade
  * Version 0.1 seeded a shorter data set (old name, claim, no quote, branches without page texts).
  * Once per data version: replace only those old seeds with the current website content, keep anything already edited in the new format. */
-const AD3D_DATA_VERSION = 3;
+const AD3D_DATA_VERSION = 4;
 function ad3d_upgrade_data() {
 	if ((int) get_option('ad3d_data_version', 0) >= AD3D_DATA_VERSION) return;
 	$data = ad3d_defaults();
@@ -381,7 +381,35 @@ function ad3d_upgrade_data() {
 		$meta = get_post_meta($post->ID, '_ad3d', true);
 		if (!is_array($meta) || empty($meta['hero'])) update_post_meta($post->ID, '_ad3d', $b);
 	}
+	// version 4: texts the website improved (answer-first leads, summaries) replace untouched copies of the old default
+	$prev_file = __DIR__ . '/content.prev.json';
+	$prev = file_exists($prev_file) ? (json_decode(file_get_contents($prev_file), true) ?: []) : [];
+	if ($prev) {
+		$site = get_option('ad3d_site');
+		if (is_array($site)) update_option('ad3d_site', ad3d_refresh($site, $prev['site'] ?? null, $data['site'] ?? null));
+		foreach ($data['branches'] ?? [] as $b) {
+			$post = get_page_by_path($b['slug'], OBJECT, 'ad3d_branche');
+			if (!$post) continue;
+			$old = null;
+			foreach ($prev['branches'] ?? [] as $pb) if (($pb['slug'] ?? '') === $b['slug']) { $old = $pb; break; }
+			unset($b['name'], $b['slug']);
+			if (is_array($old)) unset($old['name'], $old['slug']);
+			$meta = get_post_meta($post->ID, '_ad3d', true);
+			if (is_array($meta)) update_post_meta($post->ID, '_ad3d', ad3d_refresh($meta, $old, $b));
+		}
+	}
 	update_option('ad3d_data_version', AD3D_DATA_VERSION);
+}
+/** A stored value that still equals the old default was never edited: take the new default. Edited values stay. */
+function ad3d_refresh($stored, $prev, $new) {
+	if ($prev !== null && $stored == $prev) return $new ?? $stored;
+	if (is_array($stored) && is_array($new) && array_keys($new) !== range(0, count($new) - 1)) {
+		foreach ($new as $k => $v) {
+			if (!array_key_exists($k, $stored)) { $stored[$k] = $v; continue; }
+			$stored[$k] = ad3d_refresh($stored[$k], is_array($prev) ? ($prev[$k] ?? null) : null, $v);
+		}
+	}
+	return $stored;
 }
 add_action('admin_init', 'ad3d_upgrade_data');
 

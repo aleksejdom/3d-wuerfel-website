@@ -11,6 +11,9 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     `> ${c.site.name} erstellt 3D-Visualisierungen, 3D-Konfiguratoren, Explosionsdarstellungen, Augmented Reality, 3D-Animationen und 3D-Websites für Handwerk, Industrie, Medizin, Architektur und Agenturen. Aus CAD-Daten oder Skizzen entstehen fotorealistische Bilder und interaktive Anwendungen, die im Browser ohne App laufen. Arbeitsgebiet: Deutschland, Österreich, Schweiz. Kontakt: ${c.site.email}`,
     '',
+    '## Das Wichtigste in Kürze',
+    ...(c.site.summary ?? []).map((t) => `- ${t}`),
+    '',
     '## Leistungen',
     ...c.services.filter((s) => s.key !== 'extra').map((s) => `- ${clean(s.cube)}: ${s.kurz}`),
     '',
@@ -18,7 +21,8 @@ export const GET: APIRoute = async ({ site }) => {
   ];
   for (const b of c.branches) {
     lines.push('', `### ${b.name}`, `- Seite: ${base}/${b.slug}`);
-    if (b.hero) lines.push(`- ${b.hero.headline} ${b.hero.lead}`);
+    if (b.hero) lines.push(`- ${b.hero.lead}`);
+    (b.summary ?? []).forEach((t) => lines.push(`- ${t}`));
     servicesFor(c, b).forEach((s) => {
       const sec = b.sections[s.key];
       lines.push(`- [${clean(s.cube)}](${base}/${b.slug}/${s.slug}): ${sec?.headline ?? ''} ${sec?.text ?? s.kurz}`.trim());

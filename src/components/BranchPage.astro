@@ -28,18 +28,10 @@ const optSwatch: Record<string, string> = {
   blau: '#4f9be0', rot: '#e04848', gruen: '#4fae6a', lila: '#8a5ad8',
 };
 const num = (i: number) => String(i + 1).padStart(2, '0');
-const title = target ? `${services.find((s) => s.slug === target)?.cube.replace(/­/g, '') ?? '3D'} für ${branch.name}` : `3D für ${branch.name}`;
+const title = target ? `${services.find((s) => s.slug === target)?.cube.replace(/­/g, '') ?? '3D'} für ${branch.name}` : `3D-Visualisierung für ${branch.name}`;
 const mat = branch.material;
-const kicker = {
-  konfigurator: sec.konfigurator.kicker ?? 'Material',
-  visualisierung: sec.visualisierung.kicker ?? 'Vorher / Nachher',
-  fotomontage: sec.fotomontage.kicker ?? 'Im echten Raum',
-  explosion: sec.explosion.kicker ?? 'Explosion',
-  ar: sec.ar.kicker ?? '3D & AR',
-  websites: sec.websites.kicker ?? 'Website & Marketing',
-  extra: sec.extra.kicker ?? `Mehr für ${branch.name}`,
-  konzept: sec.konzept.kicker ?? 'Von der Idee zum Bild',
-};
+// section labels name the service itself: a clear, machine-readable subheading above every slogan
+const kicker = Object.fromEntries(services.map((sv) => [sv.key, sv.cube.replace(/\u00AD/g, '')])) as Record<string, string>;
 const konfigImages = sec.konfigurator.images ?? [];
 const ui = {
   subject: 'Küche', pickerLabel: 'Holzart wählen', roomInsert: 'Möbel einsetzen', roomEmpty: 'Leeren Raum zeigen',
@@ -68,6 +60,7 @@ const leadParts = (() => {
   return i < 0 ? null : { before: lead.slice(0, i), hl: h!, after: lead.slice(i + h!.length) };
 })();
 const trust = content.site.trust;
+const summary = branch.summary ?? [];
 // one picture per service for the stacked overview cards (falls back to a material gradient)
 const thumbs = [
   sec.konfigurator.images?.[0] ?? sec.konfigurator.image, sec.visualisierung.imageAfter, sec.fotomontage.imageAfter, (cards.find((c) => /Sideboard|Schnitt/.test(c.title)) ?? cards[1])?.image,
@@ -97,7 +90,7 @@ const jsonld = [
     '@context': 'https://schema.org', '@type': 'Service', '@id': `${pageUrl}#service`,
     name: `3D-Visualisierung für ${branch.name}`,
     serviceType: '3D-Visualisierung, 3D-Konfigurator, Augmented Reality, 3D-Animation',
-    description: hero.lead,
+    description: summary[0] ?? hero.lead,
     audience: { '@type': 'BusinessAudience', name: branch.name },
     areaServed: [{ '@type': 'Country', name: 'Deutschland' }, { '@type': 'Country', name: 'Österreich' }, { '@type': 'Country', name: 'Schweiz' }],
     provider: { '@type': 'ProfessionalService', '@id': `${site}/#org`, name: content.site.name, url: site, email: content.site.email },
@@ -108,6 +101,17 @@ const jsonld = [
         itemOffered: { '@type': 'Service', name: clean(sv.cube), description: `${stackHead[i]} ${sv.kurz}` },
       })),
     },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${pageUrl}#webpage`, url: pageUrl,
+    name: `${title} – ${content.site.name}`, inLanguage: 'de-DE',
+    description: hero.metaDescription ?? hero.lead,
+    abstract: summary.join(' ') || hero.lead,
+    about: { '@id': `${pageUrl}#service` },
+    isPartOf: { '@id': `${site}/#web` },
+    publisher: { '@id': `${site}/#org` },
+    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.xintro__big', '.intro__lead', '.summary__list'] },
+    mainEntity: { '@id': `${pageUrl}#faq` },
   },
   {
     '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${pageUrl}#faq`,
@@ -122,7 +126,7 @@ const jsonld = [
   },
 ];
 ---
-<Base title={`${title} – ${content.site.name}`} branch={branch} description={hero.lead} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
+<Base title={`${title} – ${content.site.name}`} branch={branch} description={hero.metaDescription ?? hero.lead} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('split-on');</script>
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
@@ -183,8 +187,10 @@ const jsonld = [
     <!-- 01 Material / Konfigurator -->
     <section class="sec wrap" id={services[0].slug} data-service={0}>
       <header class="sec__head">
-        <p class="kicker">{num(0)} — {kicker.konfigurator}</p>
-        <h2 class="h2" data-split>{sec.konfigurator.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(0)} — {kicker.konfigurator}</p>
+          <h2 class="h2" data-split>{sec.konfigurator.headline}</h2>
+        </hgroup>
         <p class="lead">{sec.konfigurator.text}</p>
       </header>
       {konfigImages.length ? (
@@ -246,8 +252,10 @@ const jsonld = [
     <!-- 02 Vorher / Nachher: CAD vs Rendering -->
     <section class="sec wrap" id={services[1].slug} data-service={1}>
       <header class="sec__head">
-        <p class="kicker">{num(1)} — {kicker.visualisierung}</p>
-        <h2 class="h2" data-split>{sec.visualisierung.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(1)} — {kicker.visualisierung}</p>
+          <h2 class="h2" data-split>{sec.visualisierung.headline}</h2>
+        </hgroup>
       </header>
       {sec.visualisierung.imageBefore && sec.visualisierung.imageAfter ? (
         <div class="compare compare--wide media" data-compare-img>
@@ -275,8 +283,10 @@ const jsonld = [
     <!-- 03 Im echten Raum -->
     <section class="sec sec--two wrap" id={services[2].slug} data-service={2}>
       <header class="sec__head">
-        <p class="kicker">{num(2)} — {kicker.fotomontage}</p>
-        <h2 class="h2 h2--stack" data-split>{sec.fotomontage.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(2)} — {kicker.fotomontage}</p>
+          <h2 class="h2 h2--stack" data-split>{sec.fotomontage.headline}</h2>
+        </hgroup>
         <p class="lead">{sec.fotomontage.text}</p>
         <button type="button" class="btn btn--solid btn--noarrow" data-room-toggle data-on={ui.roomEmpty} data-off={ui.roomInsert}>{ui.roomInsert}</button>
         {scenes.length > 0 && (
@@ -306,8 +316,10 @@ const jsonld = [
     {sec.explosion.kind === 'greifer' ? (
     <section class="sec wrap" id={services[3].slug} data-service={3}>
       <header class="sec__head">
-        <p class="kicker">{num(3)} — {kicker.explosion}</p>
-        <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(3)} — {kicker.explosion}</p>
+          <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        </hgroup>
         <p class="lead">{sec.explosion.text}</p>
       </header>
       <div class="drain ear grip" data-grip>
@@ -340,8 +352,10 @@ const jsonld = [
     ) : sec.explosion.kind === 'ohr' ? (
     <section class="sec wrap" id={services[3].slug} data-service={3}>
       <header class="sec__head">
-        <p class="kicker">{num(3)} — {kicker.explosion}</p>
-        <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(3)} — {kicker.explosion}</p>
+          <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        </hgroup>
         <p class="lead">{sec.explosion.text}</p>
       </header>
       <div class="drain ear" data-ear>
@@ -374,8 +388,10 @@ const jsonld = [
     ) : sec.explosion.kind === 'rinne' ? (
     <section class="sec wrap" id={services[3].slug} data-service={3}>
       <header class="sec__head">
-        <p class="kicker">{num(3)} — {kicker.explosion}</p>
-        <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(3)} — {kicker.explosion}</p>
+          <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+        </hgroup>
         <p class="lead">{sec.explosion.text}</p>
       </header>
       <div class="drain" data-drain>
@@ -421,8 +437,10 @@ const jsonld = [
     <section class="sec sec--tall" id={services[3].slug} data-service={3} data-explode-section>
       <div class="sticky wrap">
         <header class="sec__head">
-          <p class="kicker">{num(3)} — {kicker.explosion}</p>
-          <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+          <hgroup class="hg">
+            <p class="kicker">{num(3)} — {kicker.explosion}</p>
+            <h2 class="h2" data-split>{sec.explosion.headline}</h2>
+          </hgroup>
           <p class="lead">{sec.explosion.text}</p>
           <p class="kicker kicker--muted">Scrollen zum Zerlegen</p>
         </header>
@@ -564,8 +582,10 @@ const jsonld = [
     <!-- 06 Website & Marketing -->
     <section class="sec wrap" id={services[5].slug} data-service={5}>
       <header class="sec__head">
-        <p class="kicker">{num(5)} — {kicker.websites}</p>
-        <h2 class="h2 h2--huge" data-split>{sec.websites.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(5)} — {kicker.websites}</p>
+          <h2 class="h2 h2--huge" data-split>{sec.websites.headline}</h2>
+        </hgroup>
         <p class="lead">{sec.websites.text}</p>
       </header>
       <div class="bento">
@@ -610,8 +630,10 @@ const jsonld = [
     <section class="sec wrap" id={services[6].slug} data-service={6}>
       <header class="sec__head sec__head--row">
         <div>
-          <p class="kicker">{num(6)} — {kicker.extra}</p>
-          <h2 class="h2" data-split>{sec.extra.headline}</h2>
+          <hgroup class="hg">
+            <p class="kicker">{num(6)} — {kicker.extra}</p>
+            <h2 class="h2" data-split>{sec.extra.headline}</h2>
+          </hgroup>
         </div>
         {cards.length > 1 && (
           <div class="arrows">
@@ -654,8 +676,10 @@ const jsonld = [
     <!-- 08 Konzept -->
     <section class="sec sec--two wrap" id={services[7].slug} data-service={7}>
       <header class="sec__head">
-        <p class="kicker">{num(7)} — {kicker.konzept}</p>
-        <h2 class="h2 h2--stack" data-split>{sec.konzept.headline}</h2>
+        <hgroup class="hg">
+          <p class="kicker">{num(7)} — {kicker.konzept}</p>
+          <h2 class="h2 h2--stack" data-split>{sec.konzept.headline}</h2>
+        </hgroup>
         <p class="lead">{sec.konzept.text}</p>
         <div class="chips">{ui.konzeptChips.map((c) => <span class="chip chip--line">{c}</span>)}</div>
       </header>
@@ -698,6 +722,23 @@ const jsonld = [
         ))}
       </ol>
     </section>
+
+    <!-- Summary: the key points as a list, quotable on their own -->
+    {summary.length > 0 && (
+      <section class="sec wrap summary" id="zusammenfassung" aria-labelledby="summary-title">
+        <header class="sec__head">
+          <hgroup class="hg">
+            <p class="kicker">Zusammenfassung</p>
+            <h2 class="h2" id="summary-title">Das Wichtigste in Kürze</h2>
+          </hgroup>
+        </header>
+        <ul class="summary__list">
+          {summary.map((p) => (
+            <li><Check class="summary__icon" size={20} stroke-width={2.2} aria-hidden="true" /><span>{p}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <!-- FAQ -->
     <section class="faq" id="faq" aria-labelledby="faq-title">
@@ -883,6 +924,11 @@ const jsonld = [
   @media (max-width: 760px) { .intro__proof { grid-template-columns: 1fr; } .proof__person { grid-template-columns: 72px 1fr; gap: 6px 16px; } .proof__avatar { width: 72px; height: 72px; } }
 
   .sec { padding: clamp(80px, 10vw, 140px) 0 0; scroll-margin-top: 70px; display: flex; flex-direction: column; gap: clamp(28px, 3.5vw, 48px); }
+  .hg { display: contents; }
+  .summary__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); }
+  .summary__list li { display: flex; gap: 14px; align-items: flex-start; padding: 20px 0; border-top: 1px solid var(--line); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; }
+  .summary__list :global(.summary__icon) { flex: none; margin-top: 3px; color: var(--accent); }
+  @media (max-width: 760px) { .summary__list { grid-template-columns: 1fr; } .summary__list li { padding: 16px 0; } }
   .sec__head { display: flex; flex-direction: column; gap: clamp(14px, 1.6vw, 22px); align-items: flex-start; }
   .sec__head--row { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 24px; }
   .sec__head--row > div:first-child { display: flex; flex-direction: column; gap: 18px; }
@@ -1752,7 +1798,7 @@ const jsonld = [
 
     // kicker, text, chips and buttons of every section rise in sequence
     gsap.utils.toArray<HTMLElement>('.sec__head, .sec__foot, .sec__note').forEach((head) => {
-      const parts = head.querySelectorAll(':scope > .kicker, :scope > .lead, :scope > .chips, :scope > .btn, :scope > div > .kicker, :scope.sec__note');
+      const parts = head.querySelectorAll(':scope > .kicker, :scope > .hg > .kicker, :scope > div > .hg > .kicker, :scope > .lead, :scope > .chips, :scope > .btn, :scope > div > .kicker, :scope.sec__note');
       gsap.from(parts.length ? parts : head, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, scrollTrigger: once(head, 'top 88%') });
       const chips = head.querySelectorAll('.chip');
       if (chips.length) gsap.from(chips, { scale: 0.6, opacity: 0, duration: 0.6, ease: 'back.out(2.2)', stagger: 0.06, delay: 0.25, scrollTrigger: once(head, 'top 85%') });

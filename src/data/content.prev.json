@@ -1,0 +1,1351 @@
+{
+  "site": {
+    "name": "DMW Agency",
+    "claim": "Verkaufen Sie, was noch nicht gebaut ist.",
+    "sub": "Wir machen Ihr Produkt konfigurierbar, fotorealistisch, im echten Raum, in Einzelteilen, per AR beim Kunden und live auf Ihrer Website erlebbar – schon bevor es gebaut ist.",
+    "email": "mail@digital-3d.de",
+    "trust": {
+      "person": {
+        "name": "Aleksej Domowets",
+        "initials": "AD",
+        "role": "3D-Artist & Digital Designer · Stuttgart",
+        "quote": "Ich baue Ihr Modell selbst. Sie sprechen nur mit mir – von der Skizze bis zum fertigen Bild. Vorher habe ich jahrelang in einer Werbeagentur für Industriemarken gearbeitet: Ich weiß, welches Bild verkauft.",
+        "photo": "/img/aleksej.webp?v=2"
+      },
+      "steps": [
+        {
+          "title": "Anfrage senden",
+          "text": "Zwei Minuten: kurz beschreiben, was Sie zeigen möchten."
+        },
+        {
+          "title": "Angebot in 24 h",
+          "text": "Sie bekommen eine Rückmeldung mit einem fairen Angebot."
+        },
+        {
+          "title": "Erstes Bild",
+          "text": "Sie sehen das Ergebnis und entscheiden ohne Risiko."
+        }
+      ],
+      "pilot": {
+        "title": "Pilotprogramm",
+        "text": "Die ersten 5 Betriebe pro Branche erhalten ihr erstes Rendering zum Kennenlernpreis – im Tausch gegen ein ehrliches Feedback und die Erlaubnis, das Projekt als Referenz zu zeigen.",
+        "free": 5,
+        "total": 5
+      }
+    }
+  },
+  "services": [
+    {
+      "key": "konfigurator",
+      "slug": "3d-konfigurator",
+      "cube": "3D-Konfigurator",
+      "kurz": "Jede Ausführung zeigen, ohne sie zu bauen."
+    },
+    {
+      "key": "visualisierung",
+      "slug": "3d-visualisierungen",
+      "cube": "3D-Visualisierungen",
+      "kurz": "Aus CAD-Daten werden Verkaufsbilder."
+    },
+    {
+      "key": "fotomontage",
+      "slug": "3d-fotomontagen",
+      "cube": "3D-Fotomontagen",
+      "kurz": "Ihr Produkt im echten Raum Ihres Kunden."
+    },
+    {
+      "key": "explosion",
+      "slug": "explosionsdarstellungen",
+      "cube": "Explosions­darstellungen",
+      "kurz": "Aufbau und Technik in Sekunden verständlich."
+    },
+    {
+      "key": "ar",
+      "slug": "augmented-reality",
+      "cube": "Augmented Reality",
+      "kurz": "Drehen, prüfen und ins eigene Zimmer stellen."
+    },
+    {
+      "key": "websites",
+      "slug": "3d-websites",
+      "cube": "3D-Websites",
+      "kurz": "Websites und Content, die Anfragen bringen."
+    },
+    {
+      "key": "extra",
+      "slug": "extra",
+      "cube": "Extra",
+      "kurz": "Die Spezialität für Ihre Branche."
+    },
+    {
+      "key": "konzept",
+      "slug": "konzeptvisualisierung",
+      "cube": "Konzept­visualisierung",
+      "kurz": "Skizze schicken, Bild bekommen."
+    }
+  ],
+  "branches": [
+    {
+      "slug": "schreiner",
+      "name": "Schreiner & Holzbau",
+      "short": "Schreiner & Holzbau",
+      "material": "eiche",
+      "materialLabel": "Eiche geölt",
+      "faq": [
+        {
+          "q": "Welche Daten brauchen Sie für ein 3D-Rendering?",
+          "a": "Am besten den Export aus Ihrer CAD-Software, zum Beispiel aus SketchUp, imos, Palette CAD oder als DWG bzw. STEP. Eine Handskizze mit Maßen und ein paar Fotos vom Raum reichen aber auch. Dazu kommen Angaben zu Holzart, Oberfläche und Beschlägen."
+        },
+        {
+          "q": "Was kostet eine 3D-Visualisierung für Schreiner?",
+          "a": "Sie bekommen ein faires Angebot pro Projekt, nachdem wir Ihre Daten gesehen haben. Der Preis hängt von der Anzahl der Ansichten, dem Detailgrad und davon ab, ob zusätzlich eine Animation oder ein Konfigurator dazukommt. Ihr erstes Testrendering gibt es zum Kennenlernpreis."
+        },
+        {
+          "q": "Wie schnell bekomme ich eine Antwort und die ersten Bilder?",
+          "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Der genaue Zeitplan für Entwurf, Korrekturrunde und finale Bilder steht im Angebot und richtet sich nach dem Umfang."
+        },
+        {
+          "q": "Wie läuft ein Projekt ab?",
+          "a": "Sie schicken CAD-Datei oder Skizze. Wir melden uns mit einem fairen Angebot. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen durch und bekommen die finalen Bilder, Filme oder Modelle für Angebot, Website und Social Media."
+        },
+        {
+          "q": "Kann mein Kunde Holzart und Maße selbst ändern?",
+          "a": "Ja. Mit einem 3D-Konfigurator auf Ihrer Website wechselt Ihr Kunde Holzart, Oberfläche oder Länge live am Möbel. Das funktioniert im Browser auf Computer und Smartphone, ohne App."
+        },
+        {
+          "q": "Funktioniert Augmented Reality ohne App?",
+          "a": "Ja. Auf aktuellen iPhones und Android-Smartphones öffnet sich das 3D-Modell direkt aus dem Browser und lässt sich in echter Größe ins eigene Zimmer stellen."
+        },
+        {
+          "q": "Darf ich die Bilder für Website, Google und Social Media nutzen?",
+          "a": "Ja, die Bilder sind für Ihre eigene Werbung gedacht: Angebot, Website, Google-Unternehmensprofil, Instagram, Katalog und Messe. Die genauen Nutzungsrechte stehen im Angebot."
+        },
+        {
+          "q": "Arbeiten Sie nur mit Betrieben in der Nähe?",
+          "a": "Nein. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Schreinereien und Holzbau-Betrieben in ganz Deutschland, Österreich und der Schweiz."
+        }
+      ],
+      "hero": {
+        "kicker": "Für Schreinereien & Holzbau-Betriebe",
+        "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.",
+        "lead": "Aus Ihren CAD-Daten oder einer Skizze werden fotorealistische Bilder, Konfiguratoren und Filme. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.",
+        "proof": [
+          "Aus SketchUp, imos & Palette CAD",
+          "Fotorealistisch ab Skizze",
+          "Faire Preise",
+          "Direkter Ansprechpartner"
+        ],
+        "highlight": "Ja und ändert weniger nach",
+        "statement": "Wir machen Ihr Handwerk sichtbar, bevor der Auftrag unterschrieben ist.",
+        "image": "/media/schreiner-hero.webp",
+        "imageLabel": "3D-Rendering · Küche in Räuchereiche"
+      },
+      "demo": "sideboard",
+      "theme": {
+        "bg": "#F3EFE7",
+        "ink": "#1B1A17",
+        "accent": "#1F3A2E",
+        "accentInk": "#F3EFE7"
+      },
+      "extra": {
+        "slug": "3d-animationen",
+        "cube": "3D-Animationen",
+        "kurz": "Kamerafahrten und Produktfilme für Social Media."
+      },
+      "sections": {
+        "konfigurator": {
+          "headline": "Ihr Kunde wählt. Sofort.",
+          "text": "Eiche, Nussbaum oder weißer Lack: Ihr Kunde sieht jede Ausführung live am Möbel. Das beschleunigt die Entscheidung und spart Änderungsschleifen.",
+          "options": [
+            "Eiche",
+            "Nussbaum",
+            "Esche",
+            "Lack weiß"
+          ],
+          "images": [
+            "/media/schreiner-kueche-eiche.webp",
+            "/media/schreiner-kueche-nussbaum.webp",
+            "/media/schreiner-kueche-esche.webp",
+            "/media/schreiner-kueche-lackweiss.webp"
+          ]
+        },
+        "visualisierung": {
+          "headline": "Aus CAD wird Verkauf.",
+          "text": "Schicken Sie den Export aus Ihrer CAD-Software. Sie bekommen fotorealistische Bilder für Angebot, Website und Katalog.",
+          "formats": [
+            "SketchUp",
+            "imos",
+            "Palette CAD",
+            "DWG",
+            "Skizze"
+          ],
+          "imageBefore": "/media/schreiner-schrank-cad.webp",
+          "imageAfter": "/media/schreiner-schrank-render.webp"
+        },
+        "fotomontage": {
+          "headline": "Ihr Möbel. Im Zuhause Ihres Kunden.",
+          "text": "Ein Foto vom Raum reicht. Wir setzen den Einbauschrank millimetergenau in die Nische, mit echtem Licht und Schatten.",
+          "imageBefore": "/media/schreiner-raum-vorher.webp",
+          "imageAfter": "/media/schreiner-raum-nachher.webp"
+        },
+        "explosion": {
+          "headline": "Handwerk, das man sieht.",
+          "text": "Arbeitsplatte, Fronten, Korpus: Die Explosionsdarstellung zerlegt die Einbauküche aus Ulme in ihre Bauteile und zeigt, was in Ihrer Arbeit steckt.",
+          "labels": [
+            "Arbeitsplatte",
+            "Unterschränke",
+            "Oberschränke"
+          ],
+          "model": "kueche"
+        },
+        "ar": {
+          "headline": "Die Theke. In jeder Länge, in jeder Farbe.",
+          "text": "Empfang mit Lamellentheke, Betonrückwand, Schirm und Pflanzenstreifen: Länge der Theke von 2,30 bis 3,40 m einstellen, Holz oder Lackfarbe wählen und alles per Smartphone in echter Größe in den Raum stellen. Ohne App.",
+          "image": "/media/schreiner-ar-raum.webp",
+          "kind": "empfang"
+        },
+        "websites": {
+          "headline": "Gesehen werden.",
+          "text": "Websites mit 3D-Erlebnis, dazu Bilder und Reels für Instagram und Google. Damit Ihre Arbeit gefunden wird.",
+          "points": [
+            "Website mit 3D-Effekten",
+            "Bilder für Google-Profil",
+            "Reels aus Renderings"
+          ],
+          "web": {
+            "site": "/media/schreiner-kueche-eiche.webp",
+            "social": "/media/schreiner-social.webp",
+            "search": "Schreinerei Einbauküche",
+            "domain": "schreinerei-mustermann.de"
+          }
+        },
+        "extra": {
+          "headline": "Kamerafahrten, die verkaufen.",
+          "text": "Eine Fahrt durch die neue Küche oder die Treppe von unten nach oben: 3D-Animationen für Website, Social Media und Kundentermin.",
+          "cards": [
+            {
+              "title": "Treppe als Kamerafahrt",
+              "image": "/media/schreiner-treppe.webp",
+              "path": true
+            },
+            {
+              "title": "Kamerafahrt durch Ihre Werkstatt",
+              "image": "/media/schreiner-werkstatt.webp",
+              "path": true
+            },
+            {
+              "title": "Küche als Rundgang",
+              "image": "/media/schreiner-kueche-eiche.webp",
+              "path": true
+            },
+            {
+              "title": "Ankleide als Walk-through",
+              "image": "/media/schreiner-ankleide.webp",
+              "path": true
+            },
+            {
+              "title": "Medienwand im Dolly-Shot",
+              "image": "/media/schreiner-medienwand.webp",
+              "path": true
+            },
+            {
+              "title": "Holzbau als Drohnenflug",
+              "image": "/media/schreiner-holzbau-drohne.webp",
+              "path": true
+            },
+            {
+              "title": "Sideboard als Produktfilm",
+              "image": "/media/schreiner-sideboard-film.webp"
+            }
+          ]
+        },
+        "konzept": {
+          "headline": "Von der Skizze zum Bild.",
+          "text": "Eine Handskizze oder ein Foto mit Maßen genügt. Wir machen daraus eine Visualisierung, mit der Sie den Auftrag holen.",
+          "image": "/media/schreiner-skizze.webp"
+        }
+      },
+      "cta": {
+        "headline": "Ihr erstes Rendering. Zum Kennenlernpreis.",
+        "chips": [
+          "Antwort in 24 h",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
+          "Ohne Risiko"
+        ]
+      }
+    },
+    {
+      "slug": "metall",
+      "name": "Metall & Maschinenbau",
+      "short": "Metall & Maschinenbau",
+      "material": "stahl",
+      "materialLabel": "Gebürsteter Stahl",
+      "demo": "ventil",
+      "theme": {
+        "bg": "#E4E7EA",
+        "ink": "#15171A",
+        "accent": "#FF7A1A",
+        "accentInk": "#15171A"
+      },
+      "extra": {
+        "slug": "funktionsanimationen",
+        "cube": "Funktions­animationen",
+        "kurz": "Schnitt und Funktion verständlich animiert."
+      },
+      "sections": {
+        "konfigurator": {
+          "headline": "Jede Oberfläche. Ohne Muster.",
+          "text": "Edelstahl gebürstet, pulverbeschichtet, eloxiert oder verzinkt: Ihr Kunde sieht jede Ausführung am echten Bauteil, ohne dass Sie ein Musterteil fertigen.",
+          "options": [
+            "Edelstahl gebürstet",
+            "Pulverbeschichtet RAL",
+            "Eloxiert",
+            "Verzinkt"
+          ],
+          "kicker": "Oberfläche",
+          "images": [
+            "/media/metall-ventil2-edelstahl.webp",
+            "/media/metall-ventil2-pulver.webp",
+            "/media/metall-ventil2-eloxal.webp",
+            "/media/metall-ventil2-zink.webp"
+          ]
+        },
+        "visualisierung": {
+          "headline": "Aus STEP wird Katalog.",
+          "text": "Schicken Sie den CAD-Export. Sie bekommen Katalog- und Shopbilder in Studioqualität, schon bevor das erste Serienteil vom Band läuft.",
+          "formats": [
+            "STEP",
+            "SolidWorks",
+            "Inventor",
+            "IGES",
+            "Creo"
+          ],
+          "imageBefore": "/media/metall-cad.webp",
+          "imageAfter": "/media/metall-render.webp"
+        },
+        "fotomontage": {
+          "headline": "Ihre Maschine. In der Halle Ihres Kunden.",
+          "text": "Ein Foto aus der Halle Ihres Kunden reicht. Wir stellen die Anlage maßstabsgetreu hinein, mit passendem Licht und Schatten. So wird aus einem Lastenheft eine Entscheidung.",
+          "imageBefore": "/media/metall-halle-vorher.webp",
+          "imageAfter": "/media/metall-halle-nachher.webp"
+        },
+        "explosion": {
+          "kind": "greifer",
+          "headline": "Ein Greifer. Zerlegt und wieder am Werk.",
+          "text": "Erst greift er zu, dann fährt das Gehäuse auseinander: Kolben, Führung und Greifbacken werden sichtbar, und ein Tipp zeigt, wie der Kolbenhub beide Backen bewegt. Danach setzt sich der Greifer wieder zusammen und nimmt das Werkstück erneut auf."
+        },
+        "ar": {
+          "headline": "Das Exponat. Auf jedem Messestand.",
+          "text": "Derselbe Greifer, fünffach vergrößert auf dem Messetisch: Besucher gehen mit dem Handy um das Modell, öffnen das Gehäuse und schauen von der Seite in die Baugruppe. Ein Modell für Explosion, Funktionsanimation und AR-Exponat. Ohne App.",
+          "image": "/media/metall-ar-messe.webp",
+          "kind": "greifer"
+        },
+        "websites": {
+          "headline": "Gefunden werden.",
+          "text": "Produktkatalog-Websites mit 3D-Viewer, dazu Videos für LinkedIn und Messe. Damit Einkäufer und Ingenieure Sie finden.",
+          "points": [
+            "3D-Produktkatalog",
+            "LinkedIn- & Messevideos",
+            "Technische SEO für Ihre Produkte"
+          ],
+          "web": {
+            "site": "/media/metall-katalog.webp",
+            "social": "/media/metall-social.webp",
+            "search": "Ventilhersteller",
+            "domain": "armaturen-mustermann.de"
+          }
+        },
+        "extra": {
+          "headline": "Funktion zeigen. Messe gewinnen.",
+          "text": "Schnittansichten und Durchfluss-Animationen erklären, was Text nicht schafft. Dazu Kamerafahrten durch Fertigung, Messestand und Werk.",
+          "cards": [
+            {
+              "title": "Schnitt & Funktionsanimation",
+              "image": "/media/metall-schnitt.webp"
+            },
+            {
+              "title": "Messestand-Rundgang",
+              "image": "/media/metall-messestand.webp",
+              "path": true
+            },
+            {
+              "title": "Kamerafahrt durch Ihre Fertigung",
+              "image": "/media/metall-fertigung.webp",
+              "path": true
+            },
+            {
+              "title": "Montageanimation Getriebe",
+              "image": "/media/metall-montage.webp"
+            },
+            {
+              "title": "Roboterzelle in Aktion",
+              "image": "/media/metall-roboter.webp",
+              "path": true
+            },
+            {
+              "title": "Werksgelände als Drohnenflug",
+              "image": "/media/metall-drohne.webp",
+              "path": true
+            },
+            {
+              "title": "Bauteil als Produktfilm",
+              "image": "/media/metall-produktfilm.webp"
+            }
+          ]
+        },
+        "konzept": {
+          "headline": "Prototyp vor dem Bau.",
+          "text": "Aus Skizze, Lastenheft oder Vorserien-CAD wird ein überzeugendes Bild für Kunden, Messe und Investoren.",
+          "image": "/media/metall-skizze.webp"
+        }
+      },
+      "cta": {
+        "headline": "Ihr Bauteil. Fotorealistisch.",
+        "chips": [
+          "NDA auf Wunsch",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
+          "Antwort in 24 h"
+        ]
+      },
+      "pageTheme": {
+        "bg": "#1C1D1F",
+        "ink": "#EEEBE6",
+        "accent": "#FF6A1A",
+        "accentInk": "#141517"
+      },
+      "hero": {
+        "kicker": "Für Metallbau, Maschinen- & Anlagenbau",
+        "headline": "Ihre Maschine überzeugt, bevor sie gebaut ist.",
+        "lead": "Aus Ihren STEP-, SolidWorks- oder Inventor-Daten werden fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und Funktionsanimationen. Ihr Vertrieb zeigt jede Variante vor der Serie und Ihr Kunde versteht die Technik in Sekunden.",
+        "highlight": "versteht die Technik in Sekunden",
+        "statement": "Wir machen Ihre Technik verständlich, bevor das erste Teil gefertigt ist.",
+        "proof": [
+          "Aus STEP, SolidWorks & Inventor",
+          "NDA auf Wunsch",
+          "Faire Preise",
+          "Direkter Ansprechpartner"
+        ],
+        "image": "/media/metall-hero2.webp",
+        "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl"
+      },
+      "ui": {
+        "subject": "Absperrschieber",
+        "pickerLabel": "Oberfläche wählen",
+        "roomInsert": "Maschine einsetzen",
+        "roomEmpty": "Leere Halle zeigen",
+        "roomBefore": "Foto der Kundenhalle",
+        "roomAfter": "Kundenhalle mit eingesetzter CNC-Maschine",
+        "roomPill": "Hallenfoto + Rendering",
+        "arAlt": "CNC-Maschine per AR auf dem Messestand",
+        "arOpen": "Auf den Messestand stellen",
+        "arModalTitle": "Ihr Exponat. Auf jedem Messestand.",
+        "arModalText": "Mit dem Smartphone scannen: Der Greifer steht ohne App auf dem Messetisch, mit „Innenleben zeigen“ öffnet sich die Baugruppe.",
+        "browserHero": "Armaturen für die Industrie.",
+        "serpTitle": "Hersteller mit 3D-Produktkatalog",
+        "placeholder": "z. B. Absperrschieber DN 100, Katalogbilder und Explosionsdarstellung",
+        "variantsChip": "Ohne Musterteil",
+        "konzeptChips": [
+          "Skizze",
+          "Lastenheft",
+          "Vorserien-CAD"
+        ]
+      },
+      "faq": [
+        {
+          "q": "Welche CAD-Formate können Sie verarbeiten?",
+          "a": "Am liebsten neutrale Formate wie STEP oder IGES. Native Daten aus SolidWorks, Inventor, Creo oder Siemens NX gehen ebenfalls. Für Baugruppen reicht ein vereinfachter Export, Konstruktionsdetails im Inneren können Sie vorher entfernen."
+        },
+        {
+          "q": "Sind meine Konstruktionsdaten sicher?",
+          "a": "Ja. Auf Wunsch unterschreiben wir vor dem Datenaustausch eine Geheimhaltungsvereinbarung (NDA). Ihre Daten werden nur für Ihr Projekt genutzt und nicht weitergegeben."
+        },
+        {
+          "q": "Was kostet eine 3D-Visualisierung für Maschinenbau?",
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Ihre Daten gesehen haben. Der Preis hängt von der Komplexität der Baugruppe, der Anzahl der Ansichten und davon ab, ob eine Animation, ein Explosionsfilm oder ein AR-Modell dazukommt."
+        },
+        {
+          "q": "Wie schnell bekomme ich erste Bilder?",
+          "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Den Zeitplan für erste Bilder, Korrekturen und finale Ergebnisse legen wir gemeinsam im Angebot fest."
+        },
+        {
+          "q": "Können Sie Funktion und Durchfluss animieren?",
+          "a": "Ja. Schnittansichten zeigen das Innenleben, animierte Strömungslinien oder bewegte Bauteile erklären die Funktion. Ideal für Messe, Vertrieb, Schulung und Bedienungsanleitung."
+        },
+        {
+          "q": "Brauche ich ein Musterteil für Katalogbilder?",
+          "a": "Nein. Alle Oberflächen wie Edelstahl, Pulverbeschichtung in jeder RAL-Farbe, Eloxal oder Verzinkung entstehen direkt aus den CAD-Daten. So haben Sie Bilder, bevor die Serie anläuft."
+        },
+        {
+          "q": "Funktioniert Augmented Reality auch für große Maschinen?",
+          "a": "Ja. Das Modell lässt sich in echter Größe in die Halle oder auf den Messestand stellen, direkt aus dem Browser auf aktuellen iPhones und Android-Geräten, ohne App."
+        },
+        {
+          "q": "Arbeiten Sie deutschlandweit?",
+          "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Metallbau- und Maschinenbau-Unternehmen in ganz Deutschland, Österreich und der Schweiz."
+        }
+      ]
+    },
+    {
+      "slug": "medizin",
+      "name": "Medizin & Dental",
+      "short": "Medizin & Dental",
+      "material": "keramik",
+      "materialLabel": "Weiße Keramik",
+      "demo": "geraet",
+      "theme": {
+        "bg": "#F7FAF9",
+        "ink": "#17201D",
+        "accent": "#2F7D6B",
+        "accentInk": "#F7FAF9"
+      },
+      "extra": {
+        "slug": "virtuelle-rundgaenge",
+        "cube": "Virtuelle Rundgänge",
+        "kurz": "Die neue Praxis begehen, bevor umgebaut wird."
+      },
+      "sections": {
+        "konfigurator": {
+          "headline": "Jede Variante. Ohne Prototyp.",
+          "text": "Mint, Anthrazit, Sand oder Weiß: Polster, Lackierung und Ausführung wechseln live am Produkt. Ihr Vertrieb zeigt jede Variante, ohne einen Prototyp zu bauen.",
+          "options": [
+            "Mint",
+            "Anthrazit",
+            "Sand",
+            "Weiß"
+          ],
+          "kicker": "Ausführung",
+          "images": [
+            "/media/medizin-stuhl-mint.webp",
+            "/media/medizin-stuhl-anthrazit.webp",
+            "/media/medizin-stuhl-sand.webp",
+            "/media/medizin-stuhl-weiss.webp"
+          ]
+        },
+        "visualisierung": {
+          "headline": "Aus CAD wird Vertrauen.",
+          "text": "Aus Ihren Konstruktionsdaten werden ruhige, hochwertige Produktbilder für Katalog, Website, Zulassungsunterlagen und Messe.",
+          "formats": [
+            "STEP",
+            "SolidWorks",
+            "Fusion",
+            "Creo",
+            "Skizze"
+          ],
+          "imageBefore": "/media/medizin-cad.webp",
+          "imageAfter": "/media/medizin-render.webp"
+        },
+        "fotomontage": {
+          "headline": "Die neue Praxis. Vor dem Umbau.",
+          "text": "Ein Foto vom leeren Raum reicht. Wir richten die neue Praxis darin ein, mit Behandlungseinheit, Schränken und Licht. So sehen Sie das Ergebnis, bevor der Umbau beginnt.",
+          "imageBefore": "/media/medizin-raum-vorher.webp",
+          "imageAfter": "/media/medizin-raum-nachher.webp"
+        },
+        "explosion": {
+          "kind": "ohr",
+          "headline": "Ein Blick ins Ohr.",
+          "text": "Die Ohrmuschel im seitlichen Kopfausschnitt. Ein Tipp öffnet den Schnitt: Gehörgang, Trommelfell und Gehörknöchelchen rücken kurz auseinander, ein zweiter Tipp setzt alles wieder zusammen. So zeigt die Ärztin Eltern und Kindern im Gespräch genau die Stelle am Modell."
+        },
+        "ar": {
+          "kind": "schaedel",
+          "headline": "Der Schädel auf dem Beratungstisch.",
+          "text": "QR-Code scannen und den Schädel in Originalgröße auf den Tisch stellen: von allen Seiten betrachten, näher herangehen und mit „Schädeldecke öffnen“ das Gehirn freilegen. Großhirn, Kleinhirn und Hirnstamm liegen genau dort, wo sie hingehören. Ohne App.",
+          "image": "/media/medizin-ar-praxis.webp"
+        },
+        "websites": {
+          "headline": "Seriös sichtbar.",
+          "text": "Ruhige, klare Websites für Hersteller und Praxen, dazu Produktvideos und Content, der Vertrauen schafft.",
+          "points": [
+            "Hersteller- & Praxis-Websites",
+            "Produkt- & Anwendungsvideos",
+            "Technische SEO für Ihre Produkte"
+          ],
+          "web": {
+            "site": "/media/medizin-katalog.webp",
+            "social": "/media/medizin-social.webp",
+            "search": "Medizintechnik Hersteller",
+            "domain": "medtech-mustermann.de"
+          }
+        },
+        "extra": {
+          "headline": "Praxis planen. Messe bespielen.",
+          "text": "Virtuelle Rundgänge durch Praxis und Messestand, dazu Animationen, die Anwendung und Wirkprinzip erklären.",
+          "kicker": "Mehr für Medizin & Dental",
+          "cards": [
+            {
+              "title": "Praxis-Rundgang",
+              "image": "/media/medizin-rundgang.webp",
+              "path": true
+            },
+            {
+              "title": "Messestand vorab erleben",
+              "image": "/media/medizin-messestand.webp",
+              "path": true
+            },
+            {
+              "title": "Implantat als Schnittanimation",
+              "image": "/media/medizin-implantat.webp"
+            },
+            {
+              "title": "DVT-Gerät als Produktfilm",
+              "image": "/media/medizin-dvt.webp"
+            },
+            {
+              "title": "Zahnlabor als Kamerafahrt",
+              "image": "/media/medizin-labor.webp",
+              "path": true
+            },
+            {
+              "title": "OP-Saal im Walk-through",
+              "image": "/media/medizin-op.webp",
+              "path": true
+            },
+            {
+              "title": "Handgerät im Anwendungsfilm",
+              "image": "/media/medizin-anwendung.webp"
+            }
+          ]
+        },
+        "konzept": {
+          "headline": "Ihre Praxisidee als Bild.",
+          "text": "Aus Grundriss, Skizze und Ihren Wünschen wird eine Visualisierung der neuen Praxis, für Planung, Bank und Team.",
+          "image": "/media/medizin-skizze.webp"
+        }
+      },
+      "cta": {
+        "headline": "Ihr Produkt. Klar und hochwertig gezeigt.",
+        "chips": [
+          "Diskret",
+          "Faire Preise",
+          "Direkter Ansprechpartner",
+          "Antwort in 24 h"
+        ]
+      },
+      "pageTheme": {
+        "bg": "#F4F8F6",
+        "ink": "#101A17",
+        "accent": "#A8E6D1",
+        "accentInk": "#0F1B17"
+      },
+      "hero": {
+        "kicker": "Für Medizintechnik, Dental & Praxen",
+        "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
+        "lead": "Aus CAD-Daten, Grundriss oder Skizze werden fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und Praxis-Rundgänge. Ihre Kunden sehen jedes Detail, bevor produziert oder umgebaut wird, und entscheiden mit Vertrauen.",
+        "highlight": "entscheiden mit Vertrauen",
+        "statement": "Wir machen Medizintechnik und Praxisräume verständlich, bevor sie gebaut werden.",
+        "proof": [
+          "Aus STEP, SolidWorks & Fusion",
+          "Diskret & auf Wunsch mit NDA",
+          "Faire Preise",
+          "Direkter Ansprechpartner"
+        ],
+        "image": "/media/medizin-hero.webp",
+        "imageLabel": "3D-Rendering · Behandlungsraum mit Dentaleinheit"
+      },
+      "ui": {
+        "subject": "Behandlungsstuhl",
+        "pickerLabel": "Ausführung wählen",
+        "roomInsert": "Praxis einrichten",
+        "roomEmpty": "Leeren Raum zeigen",
+        "roomBefore": "Foto vom leeren Praxisraum",
+        "roomAfter": "Praxisraum mit eingerichteter Behandlungseinheit",
+        "roomPill": "Praxisfoto + Rendering",
+        "arAlt": "Behandlungseinheit per AR in der Praxis",
+        "arOpen": "Auf den Tisch stellen",
+        "arModalTitle": "Der Schädel. Auf dem Beratungstisch.",
+        "arModalText": "Mit dem Smartphone scannen: Der Schädel lässt sich ohne App in Originalgröße auf den Tisch stellen, mit „Schädeldecke öffnen“ wird das Gehirn sichtbar.",
+        "browserHero": "Medizintechnik, die überzeugt.",
+        "serpTitle": "Hersteller mit 3D-Produktwelt",
+        "placeholder": "z. B. Handgerät, Explosionsdarstellung und Produktbilder für die Messe",
+        "variantsChip": "Ohne Prototyp",
+        "konzeptChips": [
+          "Grundriss",
+          "Skizze",
+          "Wunschliste"
+        ]
+      },
+      "faq": [
+        {
+          "q": "Welche Daten brauchen Sie für eine Medizinprodukt-Visualisierung?",
+          "a": "Am besten einen CAD-Export als STEP, aus SolidWorks, Fusion oder Creo. Für Praxisplanungen reichen Grundriss, Fotos vom Raum und Ihre Wünsche zu Einrichtung und Farben."
+        },
+        {
+          "q": "Wie gehen Sie mit vertraulichen Entwicklungsdaten um?",
+          "a": "Diskret. Auf Wunsch unterschreiben wir vor dem Datenaustausch eine Geheimhaltungsvereinbarung (NDA). Ihre Daten werden nur für Ihr Projekt verwendet und nicht weitergegeben."
+        },
+        {
+          "q": "Was kostet eine 3D-Visualisierung für Medizin & Dental?",
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Ihre Daten gesehen haben. Es hängt von der Komplexität, der Anzahl der Ansichten und davon ab, ob Animation, Explosionsdarstellung, AR-Modell oder Rundgang dazukommen."
+        },
+        {
+          "q": "Wie schnell bekomme ich eine Antwort?",
+          "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Den Zeitplan für Entwurf, Korrekturen und finale Ergebnisse legen wir gemeinsam im Angebot fest."
+        },
+        {
+          "q": "Können Sie eine neue Praxis vor dem Umbau visualisieren?",
+          "a": "Ja. Aus Grundriss oder Foto vom leeren Raum entsteht ein fotorealistisches Bild oder ein virtueller Rundgang. So können Sie Raumaufteilung, Farben und Möbel prüfen, bevor die Handwerker anfangen."
+        },
+        {
+          "q": "Brauche ich einen Prototyp für Produktbilder?",
+          "a": "Nein. Alle Farben, Polster und Ausführungen entstehen direkt aus den CAD-Daten. So haben Sie Bilder für Katalog, Website und Messe, bevor das erste Gerät produziert ist."
+        },
+        {
+          "q": "Funktioniert AR auch für große Geräte wie Behandlungseinheiten?",
+          "a": "Ja. Das Modell lässt sich in echter Größe in die Praxis stellen, direkt aus dem Browser auf aktuellen iPhones und Android-Geräten, ohne App."
+        },
+        {
+          "q": "Arbeiten Sie deutschlandweit?",
+          "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Herstellern, Dentallaboren und Praxen in ganz Deutschland, Österreich und der Schweiz."
+        }
+      ]
+    },
+    {
+      "slug": "architektur",
+      "name": "Architektur & Immobilien",
+      "short": "Architektur & Immobilien",
+      "material": "beton",
+      "materialLabel": "Sichtbeton",
+      "demo": "haus",
+      "theme": {
+        "bg": "#E9E7E3",
+        "ink": "#151515",
+        "accent": "#151515",
+        "accentInk": "#E9E7E3"
+      },
+      "extra": {
+        "slug": "virtuelle-rundgaenge",
+        "cube": "Virtuelle Rundgänge",
+        "kurz": "Durch die Wohnung gehen, bevor sie steht."
+      },
+      "sections": {
+        "konfigurator": {
+          "headline": "Fassade wählen. Live.",
+          "text": "Putz, Holz, Klinker oder Sichtbeton: Bauherren vergleichen die Fassade direkt am Gebäude. So fällt die Entscheidung im ersten Termin statt nach drei Bemusterungen.",
+          "options": [
+            "Putz",
+            "Holz",
+            "Klinker",
+            "Sichtbeton"
+          ],
+          "kicker": "Fassade",
+          "images": [
+            "/media/architektur-haus-putz.webp",
+            "/media/architektur-haus-holz.webp",
+            "/media/architektur-haus-klinker.webp",
+            "/media/architektur-haus-beton.webp"
+          ]
+        },
+        "visualisierung": {
+          "headline": "Vom Plan zum Verkauf.",
+          "text": "Aus Plänen und Massenmodellen werden stimmungsvolle Bilder für Exposé, Bauschild, Wettbewerb und Vermarktung.",
+          "formats": [
+            "DWG",
+            "Revit",
+            "ArchiCAD",
+            "SketchUp",
+            "PDF-Plan"
+          ],
+          "imageBefore": "/media/architektur-massenmodell.webp",
+          "imageAfter": "/media/architektur-rendering.webp"
+        },
+        "fotomontage": {
+          "headline": "Der Neubau. Im echten Foto.",
+          "text": "Ein Foto vom Grundstück reicht. Wir setzen den Neubau maßstabsgetreu hinein, mit echtem Licht und Schatten. Ideal für Bauantrag, Nachbarschaft und Vorvermarktung.",
+          "kicker": "Auf dem Grundstück",
+          "imageBefore": "/media/architektur-grundstueck-vorher.webp",
+          "imageAfter": "/media/architektur-grundstueck-nachher.webp"
+        },
+        "explosion": {
+          "headline": "Jedes Geschoss. Auf einen Blick.",
+          "text": "Dach, Obergeschoss, Erdgeschoss: Die Geschosse ziehen sich beim Scrollen auseinander. Grundrisse und Raumbezüge sind sofort lesbar.",
+          "labels": [
+            "Dach",
+            "Obergeschoss",
+            "Erdgeschoss"
+          ],
+          "kicker": "Geschosse"
+        },
+        "ar": {
+          "kind": "villa",
+          "headline": "Das Architektenmodell. Auf jedem Tisch.",
+          "text": "Eine Stadtvilla als aufklappbares Minimodell: aufs Handy schauen, auf den Tisch stellen, Erdgeschoss ansehen antippen. Dach und Obergeschoss fahren nach oben und geben den möblierten Grundriss mit Küche, Wohnbereich und Terrasse frei. Ohne App.",
+          "image": "/media/architektur-ar-modell.webp"
+        },
+        "websites": {
+          "headline": "Projekte, die sich verkaufen.",
+          "text": "Projektwebsites, digitale Exposés und Flythrough-Videos, die Interessenten zu Käufern machen.",
+          "points": [
+            "Projektwebsite mit Wohnungsfinder",
+            "Digitales Exposé",
+            "Flythrough- & Drohnenvideo"
+          ],
+          "web": {
+            "site": "/media/architektur-projekt.webp",
+            "social": "/media/architektur-social.webp",
+            "search": "Neubau Eigentumswohnung",
+            "domain": "wohnen-am-park.de"
+          }
+        },
+        "extra": {
+          "headline": "Licht planen. Räume erleben.",
+          "text": "Virtuelle Rundgänge mit Sonnenstand im Tagesverlauf, Abendstimmungen und Drohnenflüge über das ganze Quartier.",
+          "cards": [
+            {
+              "title": "Sonnenstand im Tagesverlauf",
+              "image": "/media/architektur-sonnenstand.webp"
+            },
+            {
+              "title": "Virtueller Rundgang",
+              "image": "/media/architektur-rundgang.webp",
+              "path": true
+            },
+            {
+              "title": "Quartier als Drohnenflug",
+              "image": "/media/architektur-social.webp",
+              "path": true
+            },
+            {
+              "title": "Abendstimmung zur Blauen Stunde",
+              "image": "/media/architektur-nacht.webp"
+            },
+            {
+              "title": "Penthouse-Terrasse",
+              "image": "/media/architektur-penthouse.webp",
+              "path": true
+            }
+          ]
+        },
+        "konzept": {
+          "headline": "Entwurf zum Leben erwecken.",
+          "text": "Aus Skizze oder Vorentwurf wird ein Bild für Bauherren, Gemeinderat und Wettbewerb.",
+          "image": "/media/architektur-skizze.webp"
+        }
+      },
+      "cta": {
+        "headline": "Ihr Projekt. Verkauft, bevor es steht.",
+        "chips": [
+          "Faire Preise",
+          "Direkter Ansprechpartner",
+          "Innen & außen",
+          "Antwort in 24 h"
+        ]
+      },
+      "pageTheme": {
+        "bg": "#F2F0EC",
+        "ink": "#141414",
+        "accent": "#1D1C1A",
+        "accentInk": "#F2F0EC"
+      },
+      "hero": {
+        "kicker": "Für Architekturbüros, Bauträger & Makler",
+        "headline": "Ihr Projekt verkauft sich, bevor es steht.",
+        "lead": "Aus Plänen, Massenmodell oder Skizze werden fotorealistische Visualisierungen, Rundgänge, Geschossdarstellungen und Projektwebsites. Käufer, Bauherren und Jurys sehen das Gebäude, bevor der erste Spatenstich fällt, und entscheiden schneller.",
+        "highlight": "entscheiden schneller",
+        "statement": "Wir machen Architektur erlebbar, bevor sie gebaut ist.",
+        "proof": [
+          "Aus DWG, Revit & ArchiCAD",
+          "Innen & außen",
+          "Faire Preise",
+          "Direkter Ansprechpartner"
+        ],
+        "image": "/media/architektur-hero.webp",
+        "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne"
+      },
+      "ui": {
+        "subject": "Fassade",
+        "pickerLabel": "Fassade wählen",
+        "roomInsert": "Neubau einsetzen",
+        "roomEmpty": "Grundstück zeigen",
+        "roomBefore": "Foto vom leeren Grundstück",
+        "roomAfter": "Grundstück mit eingesetztem Neubau",
+        "roomPill": "Grundstücksfoto + Rendering",
+        "arAlt": "Gebäudemodell per AR auf dem Tisch",
+        "arOpen": "Auf den Tisch stellen",
+        "arModalTitle": "Ihr Gebäude. Auf dem Tisch.",
+        "arModalText": "Mit dem Smartphone scannen: Das Modell öffnet sich in Ihrer Fassade und lässt sich ohne App auf jeden Tisch stellen.",
+        "browserHero": "Wohnen am Park.",
+        "serpTitle": "Neubauprojekt mit 3D-Rundgang",
+        "placeholder": "z. B. Mehrfamilienhaus, 12 Wohnungen, Außen- und Innenbilder fürs Exposé",
+        "variantsChip": "Ohne Bemusterung",
+        "konzeptChips": [
+          "Skizze",
+          "Vorentwurf",
+          "Grundriss"
+        ]
+      },
+      "faq": [
+        {
+          "q": "Welche Unterlagen brauchen Sie für eine Architekturvisualisierung?",
+          "a": "Am besten Pläne als DWG oder PDF oder ein Modell aus Revit, ArchiCAD oder SketchUp. Dazu Angaben zu Materialien und Fassade, gern mit Referenzbildern. Für eine Fotomontage brauchen wir zusätzlich ein Foto vom Grundstück."
+        },
+        {
+          "q": "Was kostet eine 3D-Visualisierung für ein Bauprojekt?",
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Ihre Unterlagen gesehen haben. Es hängt von Anzahl der Ansichten, Innen- oder Außenbildern und davon ab, ob ein Rundgang, ein Drohnenflug oder eine Projektwebsite dazukommt."
+        },
+        {
+          "q": "Wie schnell bekomme ich eine Antwort?",
+          "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Den Zeitplan für Entwurf, Korrekturen und finale Bilder legen wir gemeinsam im Angebot fest."
+        },
+        {
+          "q": "Können Sie den Neubau in ein Foto vom Grundstück setzen?",
+          "a": "Ja. Wir setzen das Gebäude maßstabsgetreu und mit passendem Licht in Ihr Foto. Das hilft bei Bauantrag, Nachbarschaftsgesprächen und der Vorvermarktung."
+        },
+        {
+          "q": "Zeigen Sie auch Innenräume und Grundrisse?",
+          "a": "Ja. Neben Außenansichten gibt es Innenvisualisierungen, 3D-Grundrisse, Geschossdarstellungen und virtuelle Rundgänge, auch mit Sonnenstand im Tagesverlauf."
+        },
+        {
+          "q": "Eignen sich die Bilder für Exposé, Bauschild und Portale?",
+          "a": "Ja. Sie erhalten die Bilder in passenden Auflösungen für Exposé, Bauschild, Immobilienportale, Website und Social Media. Die Nutzungsrechte stehen im Angebot."
+        },
+        {
+          "q": "Funktioniert AR auch für ganze Gebäude?",
+          "a": "Ja. Das Gebäude erscheint als Modell auf dem Tisch, zum Beispiel beim Kundentermin, direkt aus dem Browser auf aktuellen iPhones und Android-Geräten, ohne App."
+        },
+        {
+          "q": "Arbeiten Sie deutschlandweit?",
+          "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Architekturbüros, Bauträgern und Maklern in ganz Deutschland, Österreich und der Schweiz."
+        }
+      ]
+    },
+    {
+      "slug": "sanitaer",
+      "name": "Sanitär & Bad",
+      "short": "Sanitär & Bad",
+      "material": "chrom",
+      "materialLabel": "Chrom & Fliese",
+      "demo": "armatur",
+      "theme": {
+        "bg": "#F5F7F9",
+        "ink": "#121A26",
+        "accent": "#1C2E4A",
+        "accentInk": "#F5F7F9"
+      },
+      "extra": {
+        "slug": "3d-badplanung",
+        "cube": "3D-Badplanung",
+        "kurz": "Das Traumbad Schritt für Schritt geplant."
+      },
+      "sections": {
+        "konfigurator": {
+          "headline": "Fliesen wählen. Live in der Dusche.",
+          "image": "/img/sanitaer/schritt-armaturen.webp",
+          "kind": "dusche",
+          "text": "Travertin, glasierte Fliese, Rillenrelief, Terrakotta oder Terrazzo: Ihr Kunde wählt den Fliesenlook und sieht seine Dusche sofort in 3D. So ist die Entscheidung im Beratungsgespräch gefallen.",
+          "options": [
+            "Chrom",
+            "Schwarz matt",
+            "Messing",
+            "Edelstahl"
+          ],
+          "kicker": "Fliesen"
+        },
+        "visualisierung": {
+          "headline": "Altes Bad. Neues Bad.",
+          "text": "Aus dem Handyfoto des alten Bads wird das fertige neue Bad, mit Fliesen, Dusche und Licht. Das überzeugt im Beratungsgespräch mehr als jeder Katalog.",
+          "formats": [
+            "Kundenfoto",
+            "Grundriss",
+            "Skizze",
+            "PDF-Plan"
+          ],
+          "kicker": "Vorher / Nachher",
+          "imageBefore": "/img/sanitaer/bad-alt.webp",
+          "imageAfter": "/img/sanitaer/bad-neu.webp"
+        },
+        "fotomontage": {
+          "headline": "Der neue Waschtisch. Schon montiert.",
+          "text": "Ein Foto vom Bad reicht. Wir setzen Waschtisch, Spiegel und Armatur in das echte Kundenbad, mit passendem Licht. So sieht Ihr Kunde den Unterschied sofort.",
+          "kicker": "Im echten Bad",
+          "imageBefore": "/media/sanitaer-waschtisch-vorher.webp",
+          "imageAfter": "/media/sanitaer-waschtisch-nachher.webp"
+        },
+        "explosion": {
+          "kind": "rinne",
+          "kicker": "Im Schnitt",
+          "headline": "Was unter der Fliese steckt.",
+          "text": "Die Duschrinne im Bodenschnitt: Rinnenkörper, Geruchsverschluss, Haarsieb und Abdeckung, dazu alle Bodenschichten. Klicken Sie auf die Rinne und schauen Sie unter die Fliesen.",
+          "labels": [
+            "Blende",
+            "Kartusche",
+            "Unterputz-Körper"
+          ]
+        },
+        "ar": {
+          "kind": "walkin",
+          "headline": "Die Walk-in-Dusche. Im eigenen Bad.",
+          "text": "Die Dusche in Originalgröße ins eigene Bad stellen, die Glaswand zwischen 80, 100 und 120 cm umschalten und einen Schritt zur Seite gehen: So sieht Ihr Kunde sofort, wie weit das Glas in den Raum ragt und wie offen sich der Einstieg anfühlt. Ohne App.",
+          "image": "/img/sanitaer/schritt-fertig.webp"
+        },
+        "websites": {
+          "headline": "Mehr Bäder. Mehr Aufträge.",
+          "text": "Handwerker-Websites mit Vorher-nachher-Galerien, dazu Reels und ein starkes Google-Profil. Damit Badsanierer in Ihrer Region Sie zuerst finden.",
+          "points": [
+            "Handwerker-Website mit Galerie",
+            "Vorher-nachher-Reels",
+            "Google-Profil & lokale SEO"
+          ],
+          "web": {
+            "site": "/img/sanitaer/website.webp",
+            "social": "/img/sanitaer/reel.webp",
+            "search": "Badsanierung in der Nähe",
+            "domain": "bad-mustermann.de"
+          }
+        },
+        "extra": {
+          "headline": "Badplanung in 4 Schritten.",
+          "text": "Vom Grundriss über Fliesen und Armaturen bis zum fertigen Bad: Ihr Kunde erlebt jeden Planungsschritt in 3D.",
+          "kicker": "Mehr für Sanitär & Bad",
+          "cards": [
+            {
+              "title": "1 · Grundriss",
+              "image": "/img/sanitaer/schritt-grundriss.webp"
+            },
+            {
+              "title": "2 · Fliesen",
+              "image": "/img/sanitaer/schritt-fliesen.webp"
+            },
+            {
+              "title": "3 · Armaturen",
+              "image": "/img/sanitaer/schritt-armaturen.webp"
+            },
+            {
+              "title": "4 · Fertig",
+              "image": "/img/sanitaer/schritt-fertig.webp"
+            },
+            {
+              "title": "Armatur als Produktfilm",
+              "image": "/img/sanitaer/armatur.webp"
+            }
+          ]
+        },
+        "konzept": {
+          "headline": "Traumbad visualisieren.",
+          "text": "Wünsche, Maße und ein paar Fotos genügen für das erste Bild vom Traumbad, als Grundlage für Ihr Angebot.",
+          "image": "/img/sanitaer/skizze.webp"
+        }
+      },
+      "cta": {
+        "headline": "Das Traumbad Ihres Kunden. Vor dem ersten Fliesenschnitt.",
+        "chips": [
+          "Faire Preise",
+          "Direkter Ansprechpartner",
+          "Ohne Risiko",
+          "Antwort in 24 h"
+        ]
+      },
+      "pageTheme": {
+        "bg": "#F7F8FA",
+        "ink": "#0E1A33",
+        "accent": "#132447",
+        "accentInk": "#F7F8FA"
+      },
+      "hero": {
+        "kicker": "Für SHK-Betriebe, Badstudios & Fliesenleger",
+        "headline": "Das neue Bad überzeugt, bevor die erste Fliese fällt.",
+        "lead": "Aus einem Foto vom alten Bad, einem Grundriss oder einer Skizze werden fotorealistische Badplanungen, Vorher-nachher-Bilder, Armaturen in AR und Reels. Ihr Kunde sieht sein neues Bad, unterschreibt schneller und ändert weniger nach.",
+        "highlight": "unterschreibt schneller",
+        "statement": "Wir machen das Traumbad Ihres Kunden sichtbar, bevor die Sanierung beginnt.",
+        "proof": [
+          "Aus Foto, Grundriss oder Skizze",
+          "Armaturen in echter Größe per AR",
+          "Faire Preise",
+          "Direkter Ansprechpartner"
+        ],
+        "image": "/img/sanitaer/hero.webp",
+        "imageLabel": "3D-Badplanung · Doppelwaschtisch in Navy"
+      },
+      "ui": {
+        "subject": "Armatur",
+        "pickerLabel": "Oberfläche wählen",
+        "roomInsert": "Waschtisch einsetzen",
+        "roomEmpty": "Altes Bad zeigen",
+        "roomBefore": "Kundenfoto vom alten Bad",
+        "roomAfter": "Kundenbad mit neuem Waschtisch",
+        "roomPill": "Kundenfoto + Rendering",
+        "arAlt": "Walk-in-Dusche per AR im eigenen Bad",
+        "arOpen": "Im eigenen Bad platzieren",
+        "arModalTitle": "Ihre Dusche. In Originalgröße.",
+        "arModalText": "Mit dem Smartphone scannen: Die Walk-in-Dusche öffnet sich mit Ihrer Glasbreite und Ihren Fliesen und lässt sich ohne App im eigenen Bad platzieren.",
+        "browserHero": "Ihr neues Bad.",
+        "serpTitle": "Badsanierung aus einer Hand",
+        "placeholder": "z. B. Badsanierung 8 m², bodengleiche Dusche, Bilder für das Angebot",
+        "variantsChip": "Live wechseln",
+        "compareBefore": "Kundenfoto",
+        "compareAfter": "Neues Bad",
+        "konzeptChips": [
+          "Wünsche",
+          "Maße",
+          "Fotos"
+        ]
+      },
+      "faq": [
+        {
+          "q": "Was brauchen Sie für eine 3D-Badplanung?",
+          "a": "Ein paar Handyfotos vom jetzigen Bad, die Maße oder einen Grundriss und Ihre Vorstellungen zu Fliesen, Dusche, Waschtisch und Armaturen. Herstellerdaten von Armaturen und Keramik können wir direkt übernehmen."
+        },
+        {
+          "q": "Was kostet eine Badvisualisierung?",
+          "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Fotos und Maße gesehen haben. Es hängt von der Anzahl der Ansichten und davon ab, ob ein Rundgang, ein Reel oder ein Armaturen-Konfigurator dazukommt."
+        },
+        {
+          "q": "Wie schnell bekomme ich eine Antwort?",
+          "a": "Auf Ihre Anfrage antworten wir innerhalb von 24 Stunden. Den Zeitplan für Entwurf, Korrekturen und finale Bilder legen wir gemeinsam im Angebot fest."
+        },
+        {
+          "q": "Können Sie das neue Bad in das Foto vom alten Bad setzen?",
+          "a": "Ja. Aus dem Kundenfoto wird ein Vorher-nachher-Bild mit neuen Fliesen, Dusche, Waschtisch und Licht. Das hilft im Beratungsgespräch und als Referenz auf Website und Social Media."
+        },
+        {
+          "q": "Kann mein Kunde Armaturen und Fliesen selbst wechseln?",
+          "a": "Ja. Im 3D-Konfigurator wechselt Ihr Kunde Oberflächen wie Chrom, Schwarz matt oder Messing live, direkt im Browser auf Computer und Smartphone."
+        },
+        {
+          "q": "Funktioniert AR für Armaturen ohne App?",
+          "a": "Ja. Auf aktuellen iPhones und Android-Geräten öffnet sich die Armatur direkt aus dem Browser und lässt sich in echter Größe am eigenen Waschbecken ansehen."
+        },
+        {
+          "q": "Darf ich die Bilder für Website, Google und Instagram nutzen?",
+          "a": "Ja, die Bilder sind für Ihre Werbung gedacht: Angebot, Website, Google-Unternehmensprofil, Instagram und Ausstellung. Die genauen Nutzungsrechte stehen im Angebot."
+        },
+        {
+          "q": "Arbeiten Sie deutschlandweit?",
+          "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit SHK-Betrieben, Badstudios und Fliesenlegern in ganz Deutschland, Österreich und der Schweiz."
+        }
+      ]
+    },
+    {
+      "slug": "agenturen",
+      "name": "Agenturen",
+      "short": "Agenturen",
+      "material": "lack",
+      "materialLabel": "Farblack glänzend",
+      "demo": "produkt",
+      "theme": {
+        "bg": "#F1F0EE",
+        "ink": "#141414",
+        "accent": "#D83A26",
+        "accentInk": "#FFFFFF"
+      },
+      "extra": {
+        "slug": "3d-packshots",
+        "cube": "3D-Packshots",
+        "kurz": "Packshots ohne Fotostudio, unter Ihrem Namen."
+      },
+      "sections": {
+        "konfigurator": {
+          "headline": "Zehn Farben. Kein Shooting.",
+          "text": "Rot, Navy, Creme oder Schwarz: Aus einem 3D-Modell entstehen alle Farb- und Verpackungsvarianten in identischem Licht und Winkel. Neue Farbe im Briefing? Ein neues Bild statt eines neuen Shootings.",
+          "options": [
+            "Rot",
+            "Navy",
+            "Creme",
+            "Schwarz"
+          ],
+          "kicker": "Varianten",
+          "images": [
+            "/media/agenturen-serum-rot.webp",
+            "/media/agenturen-serum-navy.webp",
+            "/media/agenturen-serum-creme.webp",
+            "/media/agenturen-serum-schwarz.webp"
+          ]
+        },
+        "visualisierung": {
+          "headline": "Vom Graumodell zum Packshot.",
+          "text": "Schicken Sie Dieline, CAD-Daten oder Fotos vom Muster. Aus dem Graumodell wird ein Packshot in Studioqualität für Shop, Kampagne und Pitch.",
+          "formats": [
+            "Dieline",
+            "CAD",
+            "Foto",
+            "Skizze"
+          ],
+          "imageBefore": "/media/agenturen-kopfhoerer-clay.webp",
+          "imageAfter": "/media/agenturen-kopfhoerer-render.webp"
+        },
+        "fotomontage": {
+          "headline": "Ihr Produkt. In jeder Welt.",
+          "text": "Strand, Küche oder Großstadt bei Nacht: Ein Produkt, beliebig viele Lifestyle-Szenen. Ohne Location und ohne Wetterrisiko, mit Licht und Schatten, die zum Motiv passen.",
+          "kicker": "In der Szene",
+          "imageBefore": "/media/agenturen-dose-studio.webp",
+          "imageAfter": "/media/agenturen-dose-strand.webp",
+          "scenes": [
+            {
+              "label": "Sommer",
+              "image": "/media/agenturen-dose-strand.webp"
+            },
+            {
+              "label": "Home",
+              "image": "/media/agenturen-dose-kueche.webp"
+            },
+            {
+              "label": "Urban",
+              "image": "/media/agenturen-dose-urban.webp"
+            }
+          ]
+        },
+        "explosion": {
+          "headline": "Jedes Feature. Ein Moment.",
+          "text": "Treiber, Akku, Chip: Beim Scrollen fährt das Produkt auseinander und zeigt, was in ihm steckt. Für Launch-Kampagnen, Produktseiten und Messescreens.",
+          "labels": [
+            "Treiber",
+            "Akku",
+            "Chip"
+          ],
+          "kicker": "Features",
+          "model": "earbuds"
+        },
+        "ar": {
+          "headline": "Kampagnen zum Anfassen.",
+          "text": "Der Laufschuh im 3D-Viewer: drehen, Farbe wechseln und per Smartphone in echter Größe auf den Gehweg stellen. Als Viewer im Shop, als QR-Code auf dem Plakat oder als AR-Kampagne. Ohne App.",
+          "image": "/media/agenturen-ar-strasse.webp",
+          "kind": "schuh"
+        },
+        "websites": {
+          "headline": "Seiten, über die man spricht.",
+          "text": "WebGL-Kampagnenseiten, 3D-Ads und Motive für Out-of-Home: im White Label gebaut und auf Ihre Kampagne abgestimmt.",
+          "points": [
+            "WebGL-Kampagnen",
+            "3D-Ads",
+            "Out-of-Home"
+          ],
+          "kicker": "WebGL & Kampagne",
+          "web": {
+            "site": "/media/agenturen-webgl.webp",
+            "social": "/media/agenturen-social.webp",
+            "search": "3D-Agentur White Label",
+            "domain": "kampagne-mustermann.de"
+          }
+        },
+        "extra": {
+          "headline": "Ihr 3D-Team. Unter Ihrem Namen.",
+          "text": "Packshots, Pitch-Visuals und Explosionsbilder unter Ihrem Namen. Sie briefen, wir liefern, Ihr Kunde sieht nur Ihre Agentur.",
+          "kicker": "Für Agenturen",
+          "cards": [
+            {
+              "title": "Pitch-Visual mit Moodboard",
+              "image": "/media/agenturen-moodboard.webp"
+            },
+            {
+              "title": "Pflegeserie für den Shop",
+              "image": "/media/agenturen-pflege-serie.webp"
+            },
+            {
+              "title": "Parfum mit Splash",
+              "image": "/media/agenturen-parfum.webp"
+            },
+            {
+              "title": "Sneaker als Hero-Shot",
+              "image": "/media/agenturen-sneaker.webp"
+            },
+            {
+              "title": "Verpackung aus der Dieline",
+              "image": "/media/agenturen-dieline.webp"
+            },
+            {
+              "title": "Earbuds als Explosionsbild",
+              "image": "/media/agenturen-earbuds.webp"
+            },
+            {
+              "title": "Serum in Kampagnenfarben",
+              "image": "/media/agenturen-serum-rot.webp"
+            }
+          ]
+        },
+        "konzept": {
+          "headline": "Pitch gewinnen mit 3D.",
+          "text": "Aus Scribble und Moodboard wird ein Bild, das im Pitch überzeugt, bevor das Budget steht.",
+          "image": "/media/agenturen-skizze.webp"
+        }
+      },
+      "cta": {
+        "headline": "Ihr nächster Pitch. Mit 3D gewonnen.",
+        "chips": [
+          "White Label",
+          "NDA",
+          "Antwort in 24 h"
+        ]
+      },
+      "pageTheme": {
+        "bg": "#0B0B0C",
+        "ink": "#F2EEE7",
+        "accent": "#D63A25",
+        "accentInk": "#FFFFFF"
+      },
+      "font": "serif",
+      "hero": {
+        "kicker": "Für Werbe-, Design- & Digitalagenturen",
+        "headline": "Ihr Pitch überzeugt, bevor das Shooting gebucht ist.",
+        "lead": "Aus Dieline, CAD-Daten oder einem Foto werden Packshots, Farbvarianten, Explosionsbilder, AR-Erlebnisse und WebGL-Kampagnen. Im White Label unter Ihrem Namen, mit NDA und einem festen Ansprechpartner. Ihr Kunde sieht die Idee, bevor das Budget steht.",
+        "highlight": "Ihr Kunde sieht die Idee, bevor das Budget steht",
+        "statement": "Wir sind Ihr 3D-Team im Hintergrund. Sie bleiben das Gesicht zum Kunden.",
+        "proof": [
+          "White Label & NDA",
+          "Aus Dieline, CAD & Foto",
+          "Faire Preise",
+          "Direkter Ansprechpartner"
+        ],
+        "image": "/media/agenturen-hero.webp",
+        "imageLabel": "3D-Rendering · Serum mit Faltschachtel"
+      },
+      "ui": {
+        "subject": "Serum",
+        "pickerLabel": "Farbe wählen",
+        "roomInsert": "Szene einsetzen",
+        "roomEmpty": "Studiobild zeigen",
+        "roomBefore": "Packshot im Studio",
+        "roomAfter": "Produkt in der Szene",
+        "roomPill": "Packshot + Szene",
+        "arAlt": "Laufschuh per AR auf dem Gehweg",
+        "arOpen": "Auf die Straße stellen",
+        "arModalTitle": "Ihr Produkt. In der Hand Ihrer Kunden.",
+        "arModalText": "Mit dem Smartphone scannen: Der Laufschuh steht in der gewählten Farbe in echter Größe vor Ihnen. Ohne App.",
+        "browserHero": "Immersive WebGL-Kampagne.",
+        "serpTitle": "3D-Kampagnen im White Label",
+        "placeholder": "z. B. Packshots für 12 Farbvarianten und ein Explosionsbild für den Pitch",
+        "variantsChip": "Ohne Shooting",
+        "compareBefore": "Graumodell",
+        "compareAfter": "Packshot",
+        "konzeptChips": [
+          "Scribble",
+          "Moodboard",
+          "Dieline"
+        ]
+      },
+      "faq": [
+        {
+          "q": "Arbeiten Sie im White Label?",
+          "a": "Ja. Alle Bilder, Filme und 3D-Anwendungen laufen unter Ihrem Namen. Wir treten bei Ihrem Kunden nicht auf, nennen uns nicht in Dateien oder Metadaten und zeigen das Projekt nur mit Ihrer Freigabe als Referenz."
+        },
+        {
+          "q": "Unterschreiben Sie eine NDA?",
+          "a": "Ja, gern vor dem ersten Datenaustausch. Unveröffentlichte Produkte, Verpackungen und Kampagnen bleiben vertraulich, bis Ihr Kunde sie selbst zeigt."
+        },
+        {
+          "q": "Welche Daten brauchen Sie?",
+          "a": "Am besten CAD-Daten (STEP, OBJ, FBX) oder die Dieline der Verpackung als PDF oder AI. Fotos vom Muster mit Maßen reichen aber auch. Dazu Moodboard, Farbwerte und Ihr Briefing."
+        },
+        {
+          "q": "Was kostet ein Packshot oder eine Kampagne?",
+          "a": "Sie bekommen ein faires Angebot pro Projekt, nachdem wir Briefing und Daten gesehen haben. Es hängt von Modellaufwand, Anzahl der Varianten und Szenen sowie davon ab, ob Animation, AR oder eine WebGL-Seite dazukommt. So können Sie sauber an Ihren Kunden weiterkalkulieren."
+        },
+        {
+          "q": "Wie läuft die Zusammenarbeit ab?",
+          "a": "Sie briefen uns, wir melden uns mit einem fairen Angebot und Zeitplan. Danach erhalten Sie einen ersten Entwurf, geben Korrekturen Ihres Kunden gesammelt weiter und bekommen die finalen Dateien. Sie haben dabei immer denselben Ansprechpartner."
+        },
+        {
+          "q": "In welchen Formaten liefern Sie?",
+          "a": "Stills in jeder Auflösung (z. B. PNG, TIFF mit Freisteller), Filme für Social Media und Screens, 3D-Modelle als GLB und USDZ für AR und Shop-Viewer sowie WebGL-Seiten, die Sie auf Ihrem oder dem Server Ihres Kunden betreiben."
+        },
+        {
+          "q": "Dürfen wir die Ergebnisse an unseren Kunden weitergeben?",
+          "a": "Ja. Die Nutzungsrechte sind so gestaltet, dass Sie sie an Ihren Kunden übertragen können. Den genauen Umfang für Medien, Laufzeit und Gebiet legen wir im Angebot fest."
+        },
+        {
+          "q": "Arbeiten Sie nur mit Agenturen in der Nähe?",
+          "a": "Nein. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Agenturen in ganz Deutschland, Österreich und der Schweiz."
+        }
+      ]
+    }
+  ]
+}

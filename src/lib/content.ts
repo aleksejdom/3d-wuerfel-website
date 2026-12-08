@@ -1,4 +1,5 @@
 import fallback from '../data/content.json';
+import previous from '../data/content.prev.json';
 
 export type ServiceKey =
   | 'konfigurator' | 'visualisierung' | 'fotomontage' | 'explosion'
@@ -53,12 +54,14 @@ export interface Branch {
   /** questions & answers (FAQ section + FAQPage schema) */
   faq?: { q: string; a: string }[];
   /** opening of the branch page */
-  hero?: { kicker: string; headline: string; lead: string; highlight?: string; statement?: string; proof?: string[]; image?: string; imageLabel?: string };
+  hero?: { kicker: string; headline: string; lead: string; highlight?: string; statement?: string; proof?: string[]; image?: string; imageLabel?: string; metaDescription?: string };
+  /** key points at the end of the page, each one quotable on its own */
+  summary?: string[];
 }
 
 export interface Content {
   site: {
-    name: string; claim: string; sub: string; email: string;
+    name: string; claim: string; sub: string; email: string; summary?: string[];
     trust?: {
       person: { name: string; initials: string; role: string; quote: string; photo?: string };
       facts?: { value: string; label: string }[];
@@ -100,12 +103,21 @@ export async function getContent(): Promise<Content> {
  * WordPress overrides the bundled content field by field: empty strings, empty lists and missing keys
  * keep the site's default, so a half-filled CMS entry never removes images, models or sections.
  */
-function deepMerge<T>(base: T, over: unknown): T {
+function same(a: unknown, b: unknown) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+/**
+ * `prev` is the content the CMS was seeded with. A WordPress value that still equals it was never edited,
+ * so the site's newer default wins; anything edited in WordPress keeps priority.
+ */
+function deepMerge<T>(base: T, over: unknown, prev?: unknown): T {
   if (over === undefined || over === null || over === '') return base;
+  if (prev !== undefined && same(over, prev)) return base;
   if (Array.isArray(over)) return (over.length ? over : base) as T;
   if (typeof over === 'object' && base && typeof base === 'object' && !Array.isArray(base)) {
     const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
-    for (const [k, v] of Object.entries(over as Record<string, unknown>)) out[k] = deepMerge(out[k], v);
+    const p = prev && typeof prev === 'object' ? (prev as Record<string, unknown>) : undefined;
+    for (const [k, v] of Object.entries(over as Record<string, unknown>)) out[k] = deepMerge(out[k], v, p?.[k]);
     return out as T;
   }
   return over as T;
@@ -117,15 +129,16 @@ function merge(base: Content, wp: Partial<Content>): Content {
   const branches = (fromWp.length ? fromWp.map((b) => b.slug) : slugs).map((slug) => {
     const fb = base.branches.find((x) => x.slug === slug);
     const wb = fromWp.find((x) => x.slug === slug);
-    const b = fb ? deepMerge(fb, wb) : (wb as Branch);
+    const pb = (previous as Content).branches.find((x) => x.slug === slug);
+    const b = fb ? deepMerge(fb, wb, pb) : (wb as Branch);
     // WordPress returns titles HTML-encoded ("Schreiner &#038; Holzbau")
     return { ...b, name: decodeEntities(b.name) };
   });
-  const site = deepMerge(base.site, wp.site);
+  const site = deepMerge(base.site, wp.site, (previous as Content).site);
   return {
     // the contact address is fixed by the site (WordPress may still hold an older one)
     site: { ...site, email: base.site.email },
-    services: base.services.map((s, i) => deepMerge(s, wp.services?.find((w) => w.key === s.key) ?? wp.services?.[i])),
+    services: base.services.map((s, i) => deepMerge(s, wp.services?.find((w) => w.key === s.key) ?? wp.services?.[i], (previous as Content).services.find((w) => w.key === s.key))),
     branches,
   };
 }

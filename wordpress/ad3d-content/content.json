@@ -2,7 +2,7 @@
   "site": {
     "name": "DMW Agency",
     "claim": "Verkaufen Sie, was noch nicht gebaut ist.",
-    "sub": "Wir machen Ihr Produkt konfigurierbar, fotorealistisch, im echten Raum, in Einzelteilen, per AR beim Kunden und live auf Ihrer Website erlebbar – schon bevor es gebaut ist.",
+    "sub": "DMW Agency macht Ihr Produkt konfigurierbar, fotorealistisch, im echten Raum, in Einzelteilen, per AR beim Kunden und live auf Ihrer Website erlebbar – schon bevor es gebaut ist.",
     "email": "mail@digital-3d.de",
     "trust": {
       "person": {
@@ -32,7 +32,14 @@
         "free": 5,
         "total": 5
       }
-    }
+    },
+    "summary": [
+      "DMW Agency ist eine 3D-Agentur aus Stuttgart für Handwerk, Industrie, Medizin, Architektur und Agenturen.",
+      "Zu den Leistungen gehören 3D-Konfiguratoren, 3D-Visualisierungen, Fotomontagen, Explosionsdarstellungen, Augmented Reality, 3D-Websites und Konzeptvisualisierungen.",
+      "Aus CAD-Daten, Plänen, Fotos oder einer Skizze entstehen fotorealistische Bilder und interaktive Anwendungen.",
+      "Konfiguratoren und Augmented Reality laufen im Browser auf Computer und Smartphone, ohne App.",
+      "Projekte laufen digital in Deutschland, Österreich und der Schweiz, Anfragen werden innerhalb von 24 Stunden beantwortet."
+    ]
   },
   "services": [
     {
@@ -128,7 +135,7 @@
       "hero": {
         "kicker": "Für Schreinereien & Holzbau-Betriebe",
         "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.",
-        "lead": "Aus Ihren CAD-Daten oder einer Skizze werden fotorealistische Bilder, Konfiguratoren und Filme. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.",
+        "lead": "DMW Agency macht aus Ihren CAD-Daten oder einer Skizze fotorealistische Bilder, Konfiguratoren und Filme für Schreinereien und Holzbau-Betriebe. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.",
         "proof": [
           "Aus SketchUp, imos & Palette CAD",
           "Fotorealistisch ab Skizze",
@@ -138,7 +145,8 @@
         "highlight": "Ja und ändert weniger nach",
         "statement": "Wir machen Ihr Handwerk sichtbar, bevor der Auftrag unterschrieben ist.",
         "image": "/media/schreiner-hero.webp",
-        "imageLabel": "3D-Rendering · Küche in Räuchereiche"
+        "imageLabel": "3D-Rendering · Küche in Räuchereiche",
+        "metaDescription": "3D-Visualisierung, Konfigurator und AR für Schreinereien: Aus CAD-Daten oder Skizze werden fotorealistische Möbelbilder und Filme. Antwort in 24 h."
       },
       "demo": "sideboard",
       "theme": {
@@ -273,7 +281,14 @@
           "Direkter Ansprechpartner",
           "Ohne Risiko"
         ]
-      }
+      },
+      "summary": [
+        "DMW Agency erstellt 3D-Visualisierungen, 3D-Konfiguratoren und Animationen für Schreinereien und Holzbau-Betriebe.",
+        "Grundlage sind CAD-Exporte aus SketchUp, imos oder Palette CAD, eine Handskizze oder ein Foto mit Maßen.",
+        "Kunden sehen Küche, Schrank oder Treppe fotorealistisch vor dem Bau und entscheiden schneller.",
+        "3D-Konfigurator und Augmented Reality laufen im Browser auf Computer und Smartphone, ohne App.",
+        "Jedes Projekt bekommt ein faires Angebot, die Antwort auf eine Anfrage kommt innerhalb von 24 Stunden."
+      ]
     },
     {
       "slug": "metall",
@@ -418,7 +433,7 @@
       "hero": {
         "kicker": "Für Metallbau, Maschinen- & Anlagenbau",
         "headline": "Ihre Maschine überzeugt, bevor sie gebaut ist.",
-        "lead": "Aus Ihren STEP-, SolidWorks- oder Inventor-Daten werden fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und Funktionsanimationen. Ihr Vertrieb zeigt jede Variante vor der Serie und Ihr Kunde versteht die Technik in Sekunden.",
+        "lead": "DMW Agency macht aus Ihren STEP-, SolidWorks- oder Inventor-Daten Produktbilder, Explosionsdarstellungen, AR-Modelle und Animationen für Metall-, Maschinen- und Anlagenbau. Ihr Vertrieb zeigt jede Variante vor der Serie und Ihr Kunde versteht die Technik in Sekunden.",
         "highlight": "versteht die Technik in Sekunden",
         "statement": "Wir machen Ihre Technik verständlich, bevor das erste Teil gefertigt ist.",
         "proof": [
@@ -428,7 +443,8 @@
           "Direkter Ansprechpartner"
         ],
         "image": "/media/metall-hero2.webp",
-        "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl"
+        "imageLabel": "3D-Rendering · Absperrschieber in Edelstahl",
+        "metaDescription": "3D-Produktbilder, Explosionsdarstellungen und AR für Metall- und Maschinenbau: aus STEP-, SolidWorks- oder Inventor-Daten. Antwort in 24 h."
       },
       "ui": {
         "subject": "Absperrschieber",
@@ -485,6 +501,13 @@
           "q": "Arbeiten Sie deutschlandweit?",
           "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Metallbau- und Maschinenbau-Unternehmen in ganz Deutschland, Österreich und der Schweiz."
         }
+      ],
+      "summary": [
+        "DMW Agency erstellt Produktbilder, Explosionsdarstellungen, AR-Modelle und Funktionsanimationen für Metallbau, Maschinen- und Anlagenbau.",
+        "Grundlage sind STEP-, SolidWorks- oder Inventor-Daten, ein Lastenheft oder eine Skizze.",
+        "Vertrieb und Messe zeigen jede Variante und jede Oberfläche, ohne ein Musterteil zu fertigen.",
+        "Explosionsdarstellungen und Schnittanimationen machen Aufbau und Funktion einer Maschine in Sekunden verständlich.",
+        "AR-Modelle laufen ohne App auf Smartphone und Tablet, zum Beispiel als Exponat auf dem Messestand."
       ]
     },
     {
@@ -631,7 +654,7 @@
       "hero": {
         "kicker": "Für Medizintechnik, Dental & Praxen",
         "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
-        "lead": "Aus CAD-Daten, Grundriss oder Skizze werden fotorealistische Produktbilder, Explosionsdarstellungen, AR-Modelle und Praxis-Rundgänge. Ihre Kunden sehen jedes Detail, bevor produziert oder umgebaut wird, und entscheiden mit Vertrauen.",
+        "lead": "DMW Agency macht aus CAD-Daten, Grundriss oder Skizze Produktbilder, Explosionsdarstellungen, AR-Modelle und Praxis-Rundgänge für Medizintechnik, Dental und Praxen. Ihre Kunden sehen jedes Detail, bevor produziert oder umgebaut wird, und entscheiden mit Vertrauen.",
         "highlight": "entscheiden mit Vertrauen",
         "statement": "Wir machen Medizintechnik und Praxisräume verständlich, bevor sie gebaut werden.",
         "proof": [
@@ -641,7 +664,8 @@
           "Direkter Ansprechpartner"
         ],
         "image": "/media/medizin-hero.webp",
-        "imageLabel": "3D-Rendering · Behandlungsraum mit Dentaleinheit"
+        "imageLabel": "3D-Rendering · Behandlungsraum mit Dentaleinheit",
+        "metaDescription": "3D-Visualisierung für Medizintechnik, Dental und Praxen: Produktbilder, anatomische 3D-Modelle, AR und Praxis-Rundgänge. Antwort in 24 h."
       },
       "ui": {
         "subject": "Behandlungsstuhl",
@@ -698,6 +722,13 @@
           "q": "Arbeiten Sie deutschlandweit?",
           "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Herstellern, Dentallaboren und Praxen in ganz Deutschland, Österreich und der Schweiz."
         }
+      ],
+      "summary": [
+        "DMW Agency erstellt Produktbilder, Explosionsdarstellungen, AR-Modelle und Praxis-Visualisierungen für Medizintechnik, Dental und Praxen.",
+        "Grundlage sind CAD-Daten, ein Grundriss oder eine Skizze.",
+        "Hersteller zeigen jede Produktvariante ohne Prototyp, Praxen sehen den Umbau, bevor er beginnt.",
+        "Anatomische 3D-Modelle und Explosionsbilder erklären Patienten Aufbau und Behandlung am Modell.",
+        "Alle Anwendungen laufen im Browser und per Augmented Reality, ohne App."
       ]
     },
     {
@@ -840,7 +871,7 @@
       "hero": {
         "kicker": "Für Architekturbüros, Bauträger & Makler",
         "headline": "Ihr Projekt verkauft sich, bevor es steht.",
-        "lead": "Aus Plänen, Massenmodell oder Skizze werden fotorealistische Visualisierungen, Rundgänge, Geschossdarstellungen und Projektwebsites. Käufer, Bauherren und Jurys sehen das Gebäude, bevor der erste Spatenstich fällt, und entscheiden schneller.",
+        "lead": "DMW Agency macht aus Plänen, Massenmodell oder Skizze Visualisierungen, Rundgänge, Geschossdarstellungen und Projektwebsites für Architekturbüros, Bauträger und Makler. Käufer, Bauherren und Jurys sehen das Gebäude, bevor der erste Spatenstich fällt, und entscheiden schneller.",
         "highlight": "entscheiden schneller",
         "statement": "Wir machen Architektur erlebbar, bevor sie gebaut ist.",
         "proof": [
@@ -850,7 +881,8 @@
           "Direkter Ansprechpartner"
         ],
         "image": "/media/architektur-hero.webp",
-        "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne"
+        "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne",
+        "metaDescription": "Architekturvisualisierung, Rundgänge und Fotomontagen für Architekten, Bauträger und Makler: aus Plänen oder Skizze. Antwort in 24 h."
       },
       "ui": {
         "subject": "Fassade",
@@ -907,6 +939,13 @@
           "q": "Arbeiten Sie deutschlandweit?",
           "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Architekturbüros, Bauträgern und Maklern in ganz Deutschland, Österreich und der Schweiz."
         }
+      ],
+      "summary": [
+        "DMW Agency erstellt Architekturvisualisierungen, Rundgänge, Geschossdarstellungen und Projektwebsites für Architekturbüros, Bauträger und Makler.",
+        "Grundlage sind Pläne, ein Massenmodell oder eine Skizze.",
+        "Bauherren, Käufer und Jurys sehen das Gebäude fotorealistisch, bevor gebaut wird.",
+        "Fotomontagen setzen den Neubau maßstabsgetreu in das echte Foto vom Grundstück, etwa für Bauantrag und Vorvermarktung.",
+        "Fassadenvarianten lassen sich live vergleichen, das Gebäudemodell steht per AR ohne App auf dem Tisch."
       ]
     },
     {
@@ -1044,7 +1083,7 @@
       "hero": {
         "kicker": "Für SHK-Betriebe, Badstudios & Fliesenleger",
         "headline": "Das neue Bad überzeugt, bevor die erste Fliese fällt.",
-        "lead": "Aus einem Foto vom alten Bad, einem Grundriss oder einer Skizze werden fotorealistische Badplanungen, Vorher-nachher-Bilder, Armaturen in AR und Reels. Ihr Kunde sieht sein neues Bad, unterschreibt schneller und ändert weniger nach.",
+        "lead": "DMW Agency macht aus einem Foto vom alten Bad fotorealistische Badplanungen, Vorher-nachher-Bilder und AR-Modelle für Badstudios und SHK-Betriebe. Ihr Kunde sieht sein neues Bad, unterschreibt schneller und ändert weniger nach.",
         "highlight": "unterschreibt schneller",
         "statement": "Wir machen das Traumbad Ihres Kunden sichtbar, bevor die Sanierung beginnt.",
         "proof": [
@@ -1054,7 +1093,8 @@
           "Direkter Ansprechpartner"
         ],
         "image": "/img/sanitaer/hero.webp",
-        "imageLabel": "3D-Badplanung · Doppelwaschtisch in Navy"
+        "imageLabel": "3D-Badplanung · Doppelwaschtisch in Navy",
+        "metaDescription": "Badvisualisierung für SHK-Betriebe, Badstudios und Fliesenleger: Vorher-nachher-Bilder, Fliesen-Konfigurator und AR. Antwort in 24 h."
       },
       "ui": {
         "subject": "Armatur",
@@ -1113,6 +1153,13 @@
           "q": "Arbeiten Sie deutschlandweit?",
           "a": "Ja. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit SHK-Betrieben, Badstudios und Fliesenlegern in ganz Deutschland, Österreich und der Schweiz."
         }
+      ],
+      "summary": [
+        "DMW Agency erstellt Badvisualisierungen, Vorher-nachher-Bilder, AR-Modelle und Reels für SHK-Betriebe, Badstudios und Fliesenleger.",
+        "Grundlage ist ein Foto vom alten Bad, ein Grundriss oder eine Skizze.",
+        "Kunden sehen ihr neues Bad vor der Sanierung, unterschreiben schneller und ändern weniger nach.",
+        "Im 3D-Konfigurator wählen Kunden den Fliesenlook live an ihrer Dusche.",
+        "Duschen und Armaturen lassen sich per Augmented Reality in echter Größe ins eigene Bad stellen, ohne App."
       ]
     },
     {
@@ -1276,7 +1323,7 @@
       "hero": {
         "kicker": "Für Werbe-, Design- & Digitalagenturen",
         "headline": "Ihr Pitch überzeugt, bevor das Shooting gebucht ist.",
-        "lead": "Aus Dieline, CAD-Daten oder einem Foto werden Packshots, Farbvarianten, Explosionsbilder, AR-Erlebnisse und WebGL-Kampagnen. Im White Label unter Ihrem Namen, mit NDA und einem festen Ansprechpartner. Ihr Kunde sieht die Idee, bevor das Budget steht.",
+        "lead": "DMW Agency macht aus Dieline, CAD-Daten oder einem Foto Packshots, Farbvarianten, Explosionsbilder, AR-Erlebnisse und WebGL-Kampagnen für Agenturen. Im White Label unter Ihrem Namen, mit NDA und einem festen Ansprechpartner. Ihr Kunde sieht die Idee, bevor das Budget steht.",
         "highlight": "Ihr Kunde sieht die Idee, bevor das Budget steht",
         "statement": "Wir sind Ihr 3D-Team im Hintergrund. Sie bleiben das Gesicht zum Kunden.",
         "proof": [
@@ -1286,7 +1333,8 @@
           "Direkter Ansprechpartner"
         ],
         "image": "/media/agenturen-hero.webp",
-        "imageLabel": "3D-Rendering · Serum mit Faltschachtel"
+        "imageLabel": "3D-Rendering · Serum mit Faltschachtel",
+        "metaDescription": "3D im White Label für Agenturen: Packshots, Farbvarianten, Explosionsbilder, AR und WebGL-Kampagnen, mit NDA. Antwort in 24 h."
       },
       "ui": {
         "subject": "Serum",
@@ -1345,6 +1393,13 @@
           "q": "Arbeiten Sie nur mit Agenturen in der Nähe?",
           "a": "Nein. Die Zusammenarbeit läuft komplett digital, deshalb arbeiten wir mit Agenturen in ganz Deutschland, Österreich und der Schweiz."
         }
+      ],
+      "summary": [
+        "DMW Agency ist das 3D-Team im Hintergrund für Werbe-, Design- und Digitalagenturen, im White Label und mit NDA.",
+        "Aus Dieline, CAD-Daten oder einem Foto entstehen Packshots, Farbvarianten, Explosionsbilder und AR-Erlebnisse.",
+        "Neue Farben und Szenen entstehen aus einem 3D-Modell, ohne neues Fotoshooting.",
+        "WebGL-Kampagnenseiten und 3D-Ads werden auf die Kampagne der Agentur abgestimmt.",
+        "Die Agentur bleibt das Gesicht zum Kunden und hat einen festen Ansprechpartner."
       ]
     }
   ]
