@@ -1317,12 +1317,12 @@
           ],
           "kicker": "WebGL & Kampagne",
           "web": {
-            "site": "/media/agenturen-webgl.webp",
+            "site": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-website-hero-3d.webp",
             "social": "/media/agenturen-social.webp",
             "search": "3D-Agentur White Label",
-            "domain": "kampagne-mustermann.de"
+            "domain": "ihre-agentur.de"
           },
-          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-website-laptop.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/agenturen-website-laptop-v2.webp"
         },
         "extra": {
           "headline": "Ihre Kunden staunen.\nWir rendern.",
@@ -1408,7 +1408,7 @@
         "arOpen": "Auf die Straße stellen",
         "arModalTitle": "Ihr Produkt. In der Hand Ihrer Kunden.",
         "arModalText": "Mit dem Smartphone scannen: Der Laufschuh steht in der gewählten Farbe in echter Größe vor Ihnen. Ohne App.",
-        "browserHero": "Immersive WebGL-Kampagne.",
+        "browserHero": "Ihre Agentur.",
         "serpTitle": "3D-Kampagnen im White Label",
         "placeholder": "z. B. Packshots für 12 Farbvarianten und ein Explosionsbild für den Pitch",
         "variantsChip": "Ohne Shooting",
