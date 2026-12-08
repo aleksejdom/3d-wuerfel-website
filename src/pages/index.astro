@@ -75,9 +75,17 @@ const data = {
   </header>
 
   <main>
-    <section class="hero__copy wrap" aria-label="Einleitung">
-      <h1 class="display">{content.site.claim.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h1>
-      <p class="lead">{content.site.sub}</p>
+    <!-- header: the film scrubs frame by frame with the scroll position, forwards and backwards -->
+    <section class="intro" data-scrub aria-label="Einleitung">
+      <div class="intro__sticky">
+        <video class="intro__video" data-scrub-video muted playsinline preload="auto" poster="/video/header-poster.webp" aria-hidden="true" tabindex="-1"></video>
+        <div class="intro__scrim" aria-hidden="true"></div>
+        <div class="hero__copy wrap">
+          <h1 class="display">{content.site.claim.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h1>
+          <p class="lead">{content.site.sub}</p>
+        </div>
+        <div class="intro__progress" aria-hidden="true"><i data-scrub-bar></i></div>
+      </div>
     </section>
     <section class="services wrap" id="leistungen">
       <div class="services__head">
@@ -234,6 +242,44 @@ const data = {
     </ul>
   </nav>
   <script>
+    // header film: scroll position inside the tall .intro section maps to the video time, both directions.
+    // The file is fetched whole into a blob so seeks never wait on range requests; the time eases toward the target.
+    {
+      const sec = document.querySelector<HTMLElement>('[data-scrub]');
+      const vid = sec?.querySelector<HTMLVideoElement>('[data-scrub-video]');
+      const bar = sec?.querySelector<HTMLElement>('[data-scrub-bar]');
+      if (sec && vid) {
+        const src = matchMedia('(max-width: 760px)').matches ? '/video/header-960.mp4' : '/video/header-1280.mp4';
+        let dur = 0, cur = 0, target = 0, raf = 0, visible = true;
+        const progress = () => {
+          const span = sec.offsetHeight - innerHeight;
+          return span > 0 ? Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / span)) : 0;
+        };
+        const tick = () => {
+          raf = 0;
+          const p = progress();
+          if (bar) bar.style.transform = `scaleX(${p})`;
+          if (!dur) return;
+          target = p * (dur - 0.04);
+          cur += (target - cur) * 0.2;
+          if (Math.abs(target - cur) < 0.002) cur = target;
+          if (!vid.seeking && Math.abs(vid.currentTime - cur) > 0.012) vid.currentTime = cur;
+          if (visible && cur !== target) raf = requestAnimationFrame(tick);
+        };
+        const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
+        vid.addEventListener('loadedmetadata', () => {
+          dur = vid.duration || 0;
+          // iOS paints seeked frames only after the element has played once
+          vid.play().then(() => { vid.pause(); kick(); }).catch(kick);
+        });
+        vid.addEventListener('seeked', kick);
+        fetch(src).then((r) => r.blob()).then((b) => { vid.src = URL.createObjectURL(b); }).catch(() => { vid.src = src; });
+        addEventListener('scroll', kick, { passive: true });
+        addEventListener('resize', kick);
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }).observe(sec);
+        kick();
+      }
+    }
     // branch rotor: swaps the branch name every 2.2 s; pointer or focus on it stops the roll
     {
       const win = document.querySelector<HTMLElement>('[data-rotor]');
@@ -299,11 +345,26 @@ const data = {
   @media (max-width: 760px) { .loader { left: 50%; top: 62%; } }
   .hero__fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
   /* headline above the game; the 3D scene gets the full viewport below it */
-  .hero__copy {
-    padding-top: clamp(120px, 16vh, 170px); padding-bottom: clamp(28px, 5vh, 56px);
-    display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
+  /* scroll-scrubbed header film: tall section, sticky viewport panel */
+  .intro { position: relative; height: 320vh; margin-bottom: clamp(28px, 5vh, 56px); }
+  .intro__sticky { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; align-items: center; background: #111; }
+  .intro__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .intro__scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(12 12 12 / .86) 0%, rgb(12 12 12 / .62) 38%, rgb(12 12 12 / .12) 72%, rgb(12 12 12 / 0) 100%),
+      linear-gradient(180deg, rgb(12 12 12 / .45) 0%, rgb(12 12 12 / 0) 22%, rgb(12 12 12 / 0) 78%, var(--bg) 100%);
   }
-  .hero__copy .lead { max-width: 640px; }
+  .intro__progress { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; width: 120px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .22); overflow: hidden; }
+  .intro__progress i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+  .hero__copy {
+    position: relative; z-index: 1;
+    padding-top: 80px; padding-bottom: 40px;
+    display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
+    color: #F3EFE8;
+  }
+  .hero__copy .display { color: #F3EFE8; text-shadow: 0 2px 30px rgb(0 0 0 / .35); }
+  .hero__copy .lead { max-width: 640px; color: rgb(243 239 232 / .86); text-shadow: 0 1px 14px rgb(0 0 0 / .5); }
   .hero__hint {
     position: absolute; z-index: 4; top: 104px; left: 50%; margin: 0 !important; translate: -50% 0;
     width: fit-content; pointer-events: auto; gap: 14px; padding: 12px 22px 12px 16px; font-size: 15px; line-height: 1.3;
@@ -388,7 +449,13 @@ const data = {
     .svc-anim { display: none; }
   }
   @media (max-width: 760px) {
-    .hero__copy { padding-top: 104px; padding-bottom: 20px; }
+    .intro { height: 260vh; margin-bottom: 20px; }
+    .intro__sticky { align-items: flex-end; }
+    .intro__scrim {
+      background: linear-gradient(180deg, rgb(12 12 12 / .5) 0%, rgb(12 12 12 / .1) 26%, rgb(12 12 12 / .35) 52%, rgb(12 12 12 / .85) 80%, var(--bg) 100%);
+    }
+    .hero__copy { padding-top: 104px; padding-bottom: 64px; }
+    .intro__progress { bottom: 22px; }
     .display { font-size: 40px; }
     .hero__hint { text-align: left; font-size: 15px; top: 88px; }
     .hero__hint :global([data-hint-text]) { white-space: nowrap; }
