@@ -176,7 +176,9 @@
             "/media/schreiner-kueche-esche.webp",
             "/media/schreiner-kueche-lackweiss.webp"
           ],
-          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-konfigurator-ui.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/schreiner-konfigurator-ui.webp",
+          "detail": "83% 60%",
+          "detailZoom": 1
         },
         "visualisierung": {
           "headline": "Aus CAD wird Verkauf.",
