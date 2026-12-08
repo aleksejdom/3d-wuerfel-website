@@ -24,7 +24,7 @@ export function initChair(el: HTMLElement, renderer: THREE.WebGLRenderer, scene:
   });
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target);
-  controls.enableDamping = true; controls.enablePan = false;
+  controls.enableDamping = true; controls.enablePan = true; controls.zoomToCursor = true; // zoom right into instruments or lamp
   controls.autoRotate = true; controls.autoRotateSpeed = 0.7;
   controls.minDistance = 2; controls.maxDistance = 7;
   controls.maxPolarAngle = Math.PI * 0.47;
@@ -47,7 +47,7 @@ export function initChair(el: HTMLElement, renderer: THREE.WebGLRenderer, scene:
     const dist = fit.radius / Math.sin(Math.min(vfov, hfov) / 2) * 0.92;
     const dir = camera.position.clone().sub(target).normalize();
     camera.position.copy(target).addScaledVector(dir, dist);
-    controls.minDistance = dist * 0.6; controls.maxDistance = dist * 1.6;
+    controls.minDistance = dist * 0.18; controls.maxDistance = dist * 1.6;
     el.dataset.ready = 'true';
   });
   return () => controls.update();
