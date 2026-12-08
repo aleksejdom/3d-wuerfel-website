@@ -134,9 +134,8 @@ const jsonld = [
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('split-on');</script>
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
-    <p class="crumb label" aria-live="polite"><a href="/">{branch.short}</a> / <span data-crumb>{services[0].cube}</span></p>
+    <p class="crumb label"><a href={`/${branch.slug}`}>{branch.short}</a></p>
     <nav class="nav__links" aria-label="Hauptnavigation">
-      <a href="/">Zu den Würfeln</a>
       <BranchMenu branches={content.branches} current={branch.slug} />
       <ThemeToggle />
       <a class="btn btn--solid" href="#kontakt"><span class="nav__long">Projekt </span>anfragen</a>
@@ -1965,7 +1964,6 @@ const jsonld = [
   const key = `ad3d-seen-${branch}`;
   const seen = new Set<number>(JSON.parse(localStorage.getItem(key) || '[]'));
   const items = [...document.querySelectorAll<HTMLElement>('[data-nav]')];
-  const crumb = document.querySelector('[data-crumb]')!;
   let current = 0;
   const render = (active?: number) => {
     if (active !== undefined) { current = active; dialCurrent(active); }
@@ -1978,7 +1976,6 @@ const jsonld = [
       const i = Number((e.target as HTMLElement).dataset.service);
       seen.add(i);
       localStorage.setItem(key, JSON.stringify([...seen]));
-      crumb.textContent = items[i].getAttribute('title') ?? '';
       render(i);
       history.replaceState(null, '', `/${branch}/${e.target.id}`);
     });

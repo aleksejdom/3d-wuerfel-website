@@ -13,7 +13,6 @@ const { content, title, description, path } = Astro.props;
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <nav class="nav__links" aria-label="Hauptnavigation">
-      <a href="/">Zu den Würfeln</a>
       <BranchMenu branches={content.branches} />
       <ThemeToggle />
       <a class="btn btn--solid" href={`/${content.branches[0].slug}#kontakt`}><span class="nav__long">Projekt </span>anfragen</a>
