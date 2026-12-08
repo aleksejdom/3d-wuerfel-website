@@ -31,7 +31,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const res = await add({ name, email, time, cubes, lead });
 
   // new lead: short note to the agency (only with consent)
-  if (lead && env('SMTP_USER') && env('SMTP_PASS')) {
+  if (lead && !res.existed && env('SMTP_USER') && env('SMTP_PASS')) {
     const content = await getContent();
     const port = Number(env('SMTP_PORT') || 465);
     nodemailer.createTransport({ host: env('SMTP_HOST') || 'smtp.strato.de', port, secure: port === 465, requireTLS: true, auth: { user: env('SMTP_USER'), pass: env('SMTP_PASS') } })
@@ -43,5 +43,5 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         text: `${name} <${email}> hat das Würfelspiel in ${time.toFixed(1)} s geschafft (Platz ${res.rank}) und der Kontaktaufnahme zugestimmt.`,
       }).catch((err) => console.error('[highscore] SMTP', err));
   }
-  return json(200, { ok: true, rank: res.rank, id: res.entry.id, top: res.top });
+  return json(200, { ok: true, rank: res.rank, id: res.entry.id, improved: res.improved, existed: res.existed, best: res.best, top: res.top });
 };

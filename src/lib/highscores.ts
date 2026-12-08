@@ -29,13 +29,24 @@ export const publicTop = (list: Entry[], n = 10) => ranked(list).slice(0, n).map
 
 export const top = async (n = 10) => publicTop(await read(), n);
 
+/** one entry per e-mail address: playing again updates the name and keeps the better time */
 export const add = (e: Omit<Entry, 'id' | 'at'>) => locked(async () => {
   const list = await read();
-  const entry: Entry = { ...e, id: crypto.randomUUID(), at: new Date().toISOString() };
-  list.push(entry);
+  const old = list.find((x) => x.email.toLowerCase() === e.email.toLowerCase());
+  let entry: Entry, improved = true;
+  if (old) {
+    improved = e.time < old.time;
+    old.name = e.name;
+    old.lead = old.lead || e.lead;
+    if (improved) { old.time = e.time; old.cubes = e.cubes; old.at = new Date().toISOString(); }
+    entry = old;
+  } else {
+    entry = { ...e, id: crypto.randomUUID(), at: new Date().toISOString() };
+    list.push(entry);
+  }
   await write(list);
   const rank = ranked(list).findIndex((x) => x.id === entry.id) + 1;
-  return { entry, rank, top: publicTop(list) };
+  return { entry, rank, improved, existed: !!old, best: entry.time, top: publicTop(list) };
 });
 
 /** unsubscribe: every entry with this address is deleted, name and lead consent included */

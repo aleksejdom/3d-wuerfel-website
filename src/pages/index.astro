@@ -122,8 +122,9 @@ const data = {
         <div class="finish__card">
           <p class="label finish__kicker">Geschafft! Alle Würfel zerlegt</p>
           <p class="finish__time" id="finish-title"><span data-finish-time>0,0</span> s</p>
+          <p class="finish__who" data-hs-who hidden>Gespielt als <b data-hs-who-name></b> · <button type="button" data-hs-other>Nicht Sie?</button></p>
           <form class="finish__form" data-hs-form novalidate>
-            <p class="finish__lead">Tragen Sie sich in die Bestenliste ein.</p>
+            <p class="finish__lead">Tragen Sie sich in die Bestenliste ein. Pro E-Mail-Adresse gibt es einen Eintrag; spielen Sie wieder, zählt Ihre beste Zeit.</p>
             <div class="finish__row">
               <label><span>Name</span><input name="name" required minlength="2" maxlength="24" autocomplete="nickname" placeholder="Wird angezeigt" /></label>
               <label><span>E-Mail</span><input name="email" type="email" required autocomplete="email" placeholder="Wird nicht angezeigt" /></label>
@@ -131,8 +132,8 @@ const data = {
             <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
             <label class="finish__consent"><input type="checkbox" name="lead" /><span>Ich bin einverstanden, dass DMW Agency mich per E-Mail zu 3D-Projekten kontaktiert. Widerruf jederzeit, Details in der <a href="/datenschutz#spiel">Datenschutzerklärung</a>.</span></label>
             <button type="submit" class="finish__submit">In Bestenliste eintragen</button>
-            <p class="finish__msg" data-hs-msg role="status"></p>
           </form>
+          <p class="finish__msg" data-hs-msg role="status"></p>
           <div class="finish__board">
             <p class="label">Bestenliste</p>
             <ol class="finish__table" data-hs-table><li class="finish__empty">Noch keine Einträge</li></ol>
@@ -517,6 +518,10 @@ const data = {
   .finish__submit, .finish__again { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent-fg); color: var(--bg); font: 700 15px/1 var(--sans); cursor: pointer; }
   .finish__close { min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
   .finish__submit:disabled { opacity: .5; }
+  .finish__who { margin: 0; font-size: 14px; color: var(--muted); }
+  .finish__who[hidden] { display: none; }
+  .finish__who b { color: var(--ink); }
+  .finish__who button { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; cursor: pointer; font: inherit; }
   .finish__msg { margin: 0; font-size: 13px; min-height: 1em; }
   .finish__msg.is-error { color: #e5533d; }
   .finish__board { display: grid; gap: 8px; }
@@ -639,11 +644,20 @@ const data = {
       this.running = false; cancelAnimationFrame(this.raf);
       this.time = (performance.now() - this.t0) / 1000; this.render();
       $('[data-finish-time]').textContent = fmt(this.time);
-      const f = $<HTMLFormElement>('[data-hs-form]'); f.hidden = false; f.reset();
+      const f = $<HTMLFormElement>('[data-hs-form]'); f.reset();
       $('[data-hs-msg]').textContent = ''; $('[data-hs-msg]').classList.remove('is-error');
       $('[data-finish]').hidden = false;
-      setTimeout(() => f.querySelector<HTMLInputElement>('input[name=name]')?.focus({ preventScroll: true }), 300);
-      fetch('/api/highscore').then((r) => r.json()).then((d) => drawTable(d.top)).catch(() => {});
+      const me = player();
+      if (me) {
+        // known player: the new time goes straight into the existing entry
+        f.hidden = true; $('[data-hs-who]').hidden = false;
+        $('[data-hs-who-name]').textContent = me.name;
+        submitScore(me.name, me.email, false);
+      } else {
+        f.hidden = false; $('[data-hs-who]').hidden = true;
+        setTimeout(() => f.querySelector<HTMLInputElement>('input[name=name]')?.focus({ preventScroll: true }), 300);
+        fetch('/api/highscore').then((r) => r.json()).then((d) => drawTable(d.top)).catch(() => {});
+      }
     },
   };
   const drawTable = (rows: { rank: number; name: string; time: number; id: string }[], me?: string) => {
@@ -656,21 +670,34 @@ const data = {
       li.append(a, b, c); return li;
     }) : [Object.assign(document.createElement('li'), { className: 'finish__empty', textContent: 'Noch keine Einträge – Sie können der Erste sein.' })]));
   };
+  // the player is remembered on this device after the first entry (name + e-mail in local storage)
+  const player = (): { name: string; email: string } | null => { try { return JSON.parse(localStorage.getItem('ad3d-player') || 'null'); } catch { return null; } };
+  const submitScore = async (name: string, email: string, lead: boolean, website = '') => {
+    const msg = $('[data-hs-msg]');
+    msg.classList.remove('is-error'); msg.textContent = 'Wird eingetragen …';
+    const res = await fetch('/api/highscore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, website, lead, time: game.time, cubes: game.total }) });
+    const d = await res.json();
+    if (!res.ok) { msg.classList.add('is-error'); msg.textContent = d.message || 'Eintragen hat nicht geklappt.'; return false; }
+    try { localStorage.setItem('ad3d-player', JSON.stringify({ name, email })); } catch { /* private mode */ }
+    msg.textContent = !d.existed ? `Eingetragen – Platz ${d.rank}!`
+      : d.improved ? `Neue Bestzeit! Ihr Eintrag ist aktualisiert – Platz ${d.rank}.`
+      : `Ihre Bestzeit bleibt ${fmt(d.best)} s – Platz ${d.rank}.`;
+    drawTable(d.top, d.id);
+    return true;
+  };
   $<HTMLFormElement>('[data-hs-form]').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = e.currentTarget as HTMLFormElement, msg = $('[data-hs-msg]'), btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const f = e.currentTarget as HTMLFormElement, btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!;
     const fd = new FormData(f);
-    msg.classList.remove('is-error'); msg.textContent = 'Wird eingetragen …'; btn.disabled = true;
-    try {
-      const res = await fetch('/api/highscore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-        name: fd.get('name'), email: fd.get('email'), website: fd.get('website'), lead: fd.get('lead') === 'on', time: game.time, cubes: game.total,
-      }) });
-      const d = await res.json();
-      if (!res.ok) throw new Error(d.message || 'Eintragen hat nicht geklappt.');
-      msg.textContent = `Eingetragen – Platz ${d.rank}!`;
-      f.hidden = true; drawTable(d.top, d.id);
-    } catch (err) { msg.classList.add('is-error'); msg.textContent = (err as Error).message; }
+    btn.disabled = true;
+    try { if (await submitScore(String(fd.get('name') ?? ''), String(fd.get('email') ?? ''), fd.get('lead') === 'on', String(fd.get('website') ?? ''))) f.hidden = true; }
+    catch { $('[data-hs-msg]').textContent = 'Eintragen hat nicht geklappt.'; }
     finally { btn.disabled = false; }
+  });
+  $('[data-hs-other]').addEventListener('click', () => {
+    try { localStorage.removeItem('ad3d-player'); } catch { /* ignore */ }
+    $('[data-hs-who]').hidden = true; const f = $<HTMLFormElement>('[data-hs-form]'); f.hidden = false; f.reset();
+    $('[data-hs-msg]').textContent = '';
   });
   $('[data-hs-again]').addEventListener('click', () => { scene?.recall(); game.start(); });
   $('[data-hs-close]').addEventListener('click', () => { $('[data-finish]').hidden = true; });
