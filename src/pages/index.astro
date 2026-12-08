@@ -3,7 +3,7 @@ import LogoMark from '../components/LogoMark.astro';
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { ArrowUpRight, Check, ChevronDown, ChevronsRight, Hand, RotateCcw, Hammer, Cog, Stethoscope, DraftingCompass, ShowerHead, Megaphone } from '@lucide/astro';
+import { ArrowUpRight, CarFront, Check, ChevronDown, ChevronsRight, Hand, RotateCcw, Hammer, Cog, Stethoscope, DraftingCompass, ShowerHead, Megaphone } from '@lucide/astro';
 import { getContent, servicesFor } from '../lib/content';
 import { SWATCH } from '../scripts/three/materials';
 import BranchMenu from '../components/BranchMenu.astro';
@@ -158,12 +158,11 @@ const data = {
       </div>
       <div class="hero__fade" aria-hidden="true"></div>
       <nav class="mnav glass" aria-label="Fahrzeug und Branche" data-mnav>
-        <span class="mnav__label">Fahrzeug:</span>
         <div class="mnav__dd">
-          <button type="button" class="mnav__pill mnav__pill--branch" aria-expanded="false" aria-controls="mnav-branches" data-mnav-toggle>
-            <span class="swatch" data-mnav-swatch style={`background:${SWATCH[first.material] ?? '#ddd'}`}></span>
-            <span class="mnav__txt" data-mnav-branch>{first.short.split(/\s*[&·,]\s*|\s+und\s+/)[0]}</span>
-            <ChevronDown class="mnav__chev" size={16} stroke-width={2} aria-hidden="true" />
+          <button type="button" class="mnav__fab" aria-expanded="false" aria-controls="mnav-branches" data-mnav-toggle>
+            <CarFront size={22} stroke-width={1.8} aria-hidden="true" />
+            <span class="swatch mnav__dot" data-mnav-swatch style={`background:${SWATCH[first.material] ?? '#ddd'}`}></span>
+            <span class="vh" data-mnav-branch>{first.short.split(/\s*[&·,]\s*|\s+und\s+/)[0]}</span>
           </button>
           <ul class="mnav__list" id="mnav-branches" hidden>
             {content.branches.map((b) => (
@@ -464,6 +463,16 @@ const data = {
   }
   :global(html:not([data-theme='dark'])) .rotor__link { color: color-mix(in oklab, var(--rc) 72%, #000); }
   @media (prefers-reduced-motion: reduce) { .rotor__list li { transition: none; } }
+  /* phone: vehicle picker is a round icon; tapping it slides the vehicle list out to the right */
+  @media (max-width: 760px) {
+    .mnav { left: 16px; right: auto; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .mnav__fab { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--bg); color: var(--ink); border: 1px solid var(--ink); cursor: pointer; box-shadow: 0 8px 20px rgb(0 0 0 / .25); }
+    .mnav__fab .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .mnav__dot { position: absolute; right: -3px; top: -3px; width: 16px !important; height: 16px !important; border: 2px solid var(--bg); }
+    .mnav__fab[aria-expanded='true'] { background: var(--ink); color: var(--bg); }
+    .mnav__list { left: calc(100% + 10px) !important; right: auto !important; bottom: 0 !important; flex-direction: column; transform-origin: 0 100%; animation: mnav-slide .32s cubic-bezier(.2,.8,.2,1) !important; }
+    @keyframes mnav-slide { from { opacity: 0; transform: translateX(-16px) scale(.96); } to { opacity: 1; transform: none; } }
+  }
   /* phone joystick, bottom right above the vehicle picker */
   .joy { display: none; }
   @media (max-width: 760px) {
