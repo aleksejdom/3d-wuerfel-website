@@ -28,6 +28,7 @@ const optSwatch: Record<string, string> = {
   blau: '#4f9be0', rot: '#e04848', gruen: '#4fae6a', lila: '#8a5ad8',
 };
 const num = (i: number) => String(i + 1).padStart(2, '0');
+const fit = (t: string) => (t.length + content.site.name.length + 3 <= 60 ? `${t} – ${content.site.name}` : t);
 const title = target ? `${services.find((s) => s.slug === target)?.cube.replace(/­/g, '') ?? '3D'} für ${branch.name}` : `3D-Visualisierung für ${branch.name}`;
 const mat = branch.material;
 // section labels name the service itself: a clear, machine-readable subheading above every slogan
@@ -111,7 +112,7 @@ const jsonld = [
   },
   {
     '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${pageUrl}#webpage`, url: pageUrl,
-    name: (!target && (hero as { metaTitle?: string }).metaTitle) || `${title} – ${content.site.name}`, inLanguage: 'de-DE',
+    name: (!target && (hero as { metaTitle?: string }).metaTitle) || fit(title), inLanguage: 'de-DE',
     description: hero.metaDescription ?? hero.lead.replace(/\n+/g, ' '),
     abstract: summary.join(' ') || hero.lead.replace(/\n+/g, ' '),
     about: { '@id': `${pageUrl}#service` },
@@ -133,7 +134,7 @@ const jsonld = [
   },
 ];
 ---
-<Base title={(!target && (hero as { metaTitle?: string }).metaTitle) || `${title} – ${content.site.name}`} branch={branch} description={hero.metaDescription ?? hero.lead.replace(/\n+/g, ' ')} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
+<Base title={(!target && (hero as { metaTitle?: string }).metaTitle) || fit(title)} branch={branch} description={hero.metaDescription ?? hero.lead.replace(/\n+/g, ' ')} canonical={`/${branch.slug}`} jsonld={jsonld} image={hero.image}>
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('split-on');</script>
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>

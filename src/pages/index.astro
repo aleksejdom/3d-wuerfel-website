@@ -31,6 +31,16 @@ const SVC_ANIM: Record<string, string> = {
 const content = await getContent();
 const first = content.branches[0];
 const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
+// homepage FAQ: answers the questions behind the main search terms (konfigurator, explosionszeichnung, 3D-Website, AR, Kosten)
+const homeFaq = [
+  { q: 'Was ist ein 3D-Produktkonfigurator?', a: 'Ein 3D-Produktkonfigurator zeigt Ihr Produkt live im Browser. Ihre Kunden wählen Farbe, Material, Maße oder Ausstattung und sehen jede Variante sofort fotorealistisch in 3D, ohne dass ein Muster gebaut werden muss. Der Konfigurator wird direkt in Ihre Website eingebunden.' },
+  { q: 'Was ist eine Explosionszeichnung und wofür braucht man sie?', a: 'Eine Explosionszeichnung, auch Explosionsdarstellung genannt, zeigt ein Produkt in seine Einzelteile zerlegt. So werden Aufbau, Technik und Qualität auf einen Blick verständlich, für Katalog, Bedienungsanleitung, Messe oder Website. Wir erstellen sie als Bild, Animation oder interaktiv in 3D.' },
+  { q: 'Welche Daten brauchen Sie für eine 3D-Visualisierung?', a: 'Ideal sind CAD-Daten wie STEP, SolidWorks, Inventor, SketchUp oder DWG. Eine Skizze mit Maßen und Fotos reicht aber auch: Daraus baut DMW Agency das 3D-Modell selbst und erstellt Renderings, Animationen oder einen Konfigurator.' },
+  { q: 'Was ist eine 3D-Website?', a: 'Eine 3D-Website bindet echte 3D-Modelle per WebGL direkt in die Seite ein. Besucher drehen, zerlegen oder konfigurieren Ihr Produkt selbst, ohne App und ohne Plugin. So wird Ihre Website zum Erlebnis statt zur Broschüre.' },
+  { q: 'Funktioniert Augmented Reality ohne App?', a: 'Ja. Ihr 3D-Modell öffnet sich per Klick direkt im Browser auf aktuellen iPhones und Android-Smartphones und steht in Originalgröße im Raum Ihres Kunden, im Büro, in der Halle oder im Wohnzimmer.' },
+  { q: 'Was kostet eine 3D-Visualisierung?', a: 'Der Preis hängt von Detailgrad, Anzahl der Ansichten und Zusatzleistungen wie 3D-Animation, Konfigurator oder AR ab. Nach einem kurzen Blick auf Ihre Daten bekommen Sie ein faires Angebot.' },
+  { q: 'Arbeitet DMW Agency nur in Stuttgart?', a: 'DMW Agency sitzt in Stuttgart und arbeitet digital für Unternehmen in ganz Deutschland, Österreich und der Schweiz: für Handwerk, Metall- und Maschinenbau, Medizintechnik, Architektur, Sanitär und Werbeagenturen.' },
+];
 const jsonld = [
   {
     '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${site}/#org`,
@@ -54,7 +64,11 @@ const jsonld = [
     about: { '@id': `${site}/#org` }, isPartOf: { '@id': `${site}/#web` },
     speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.hero__copy .lead', '.home-summary__list'] },
   },
-  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${site}/#web`, url: site, name: content.site.name, inLanguage: 'de-DE', publisher: { '@id': `${site}/#org` } },
+  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${site}/#web`, url: site, name: content.site.name, inLanguage: 'de-DE', publisher: { '@id': `${site}/#org` } },,
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${site}/#faq`,
+    mainEntity: homeFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  }
 ];
 const data = {
   services: content.services,
@@ -81,7 +95,7 @@ const data = {
         <video class="intro__video" data-scrub-video muted playsinline preload="auto" poster="/video/header-poster.webp" aria-hidden="true" tabindex="-1"></video>
         <div class="intro__scrim" aria-hidden="true"></div>
         <div class="hero__copy wrap">
-          <h1 class="display">{content.site.claim.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h1>
+          <h1 class="display"><span class="hero__eyebrow">3D-Agentur für 3D-Visualisierung, Konfigurator &amp; AR</span>{content.site.claim.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h1>
           <p class="lead">{content.site.sub}</p>
         </div>
         <div class="intro__progress" aria-hidden="true"><i data-scrub-bar></i></div>
@@ -224,6 +238,18 @@ const data = {
         </ul>
       </section>
     )}
+
+    <section class="home-faq wrap" id="faq" aria-labelledby="home-faq-title">
+      <h2 class="h2" id="home-faq-title">Häufige Fragen<br /> zu 3D-Visualisierung</h2>
+      <div class="home-faq__list">
+        {homeFaq.map((f, i) => (
+          <details class="home-faq__item" name="home-faq" open={i === 0}>
+            <summary><h3 class="home-faq__q">{f.q}</h3><ChevronDown class="home-faq__chev" size={20} stroke-width={1.8} aria-hidden="true" /></summary>
+            <p class="home-faq__a">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   </main>
 
   <!-- phone: app-style tab bar to jump into the branch pages, swipeable sideways -->
@@ -427,6 +453,18 @@ const data = {
   .branchbar__btn[aria-pressed='true'] { background: var(--bg); border-color: var(--ink); }
   .branchbar :global(.branchbar__chev) { display: none; }
   .mnav { display: none; }
+  .home-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 5vw, 90px); padding: 0 0 110px; align-items: start; }
+  .home-faq .h2 { font-size: clamp(32px, 3.4vw, 54px); position: sticky; top: 110px; }
+  .home-faq__list { border-top: 1px solid var(--line); }
+  .home-faq__item { border-bottom: 1px solid var(--line); }
+  .home-faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; cursor: pointer; list-style: none; }
+  .home-faq__item summary::-webkit-details-marker { display: none; }
+  .home-faq__q { margin: 0; font: 500 clamp(18px, 1.6vw, 21px)/1.35 var(--head); letter-spacing: -0.01em; }
+  .home-faq__item :global(.home-faq__chev) { flex: none; transition: rotate .3s var(--ease); }
+  .home-faq__item[open] :global(.home-faq__chev) { rotate: 180deg; }
+  .home-faq__a { margin: 0; padding: 0 0 24px; max-width: 680px; color: var(--muted, inherit); font-size: 17px; line-height: 1.6; }
+  .hero__eyebrow { display: block; margin-bottom: 18px; font: 500 15px/1.3 var(--sans); letter-spacing: .02em; text-transform: none; color: rgb(243 239 232 / .8); }
+  @media (max-width: 760px) { .home-faq { grid-template-columns: 1fr; gap: 24px; padding-bottom: 80px; } .home-faq .h2 { position: static; } .hero__eyebrow { font-size: 13px; margin-bottom: 12px; } }
   .home-summary { padding: 0 0 100px; display: flex; flex-direction: column; gap: 32px; }
   .home-summary__head { display: flex; flex-direction: column; gap: 16px; margin: 0; padding-top: clamp(56px, 7vw, 104px); }
   .home-summary__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
