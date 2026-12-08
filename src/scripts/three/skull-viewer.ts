@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { speckleMap } from './pbr';
 
 /**
  * Skull with brain for the AR section (Medizin & Dental), /models/schaedel.glb.
@@ -48,9 +49,22 @@ export function initSkull(el: HTMLElement, renderer: THREE.WebGLRenderer, scene:
 
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(SKULL_SRC, (gltf) => {
     const root = gltf.scene;
+    // no nose: the cartilage parts are dropped, only bone remains
+    const drop: THREE.Object3D[] = [];
+    root.traverse((o) => { if (/Septal_cartilage|Alar_Cartilage|Lateral_Cartilage/.test(o.name)) drop.push(o); });
+    drop.forEach((o) => o.removeFromParent());
+    // photographic anatomy-model finish: ivory bone with pores, glossy enamel, moist brain tissue
+    const pores = speckleMap('bone', 1.8), gyri = speckleMap('brain', 0.6);
+    const bone = new THREE.MeshPhysicalMaterial({ color: '#d6c7ab', roughness: 0.66, roughnessMap: pores, bumpMap: pores, bumpScale: 0.5, sheen: 0.3, sheenColor: new THREE.Color('#fff4e0') });
+    const enamel = new THREE.MeshPhysicalMaterial({ color: '#f4efe4', roughness: 0.18, clearcoat: 0.8, clearcoatRoughness: 0.15, transmission: 0.05, thickness: 0.01 });
+    const brain = new THREE.MeshPhysicalMaterial({ color: '#d9a8a0', roughness: 0.38, bumpMap: gyri, bumpScale: 0.8, clearcoat: 0.6, clearcoatRoughness: 0.35, sheen: 0.6, sheenColor: new THREE.Color('#ffd6cf') });
+    const stem = new THREE.MeshPhysicalMaterial({ color: '#d7b3a4', roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.4, bumpMap: gyri, bumpScale: 0.4 });
+    const nerve = new THREE.MeshPhysicalMaterial({ color: '#e8d6a6', roughness: 0.45, clearcoat: 0.4 });
     root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
+      const n = `${m.name} ${(m.material as THREE.Material).name}`;
+      m.material = /teeth/i.test(n) ? enamel : /hemisphere|Cerebellum/i.test(n) ? brain : /Brain_stem|Stria/i.test(n) ? stem : /Olfactory/i.test(n) ? nerve : /Glas/.test(n) ? m.material : bone;
       const mat = m.material as THREE.MeshStandardMaterial;
       const glass = mat.transparent || mat.name === 'Glas';
       m.castShadow = !glass; m.receiveShadow = true;

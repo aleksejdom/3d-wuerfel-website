@@ -552,11 +552,12 @@
           ],
           "kicker": "Ausführung",
           "images": [
-            "/media/medizin-stuhl-mint.webp",
-            "/media/medizin-stuhl-anthrazit.webp",
-            "/media/medizin-stuhl-sand.webp",
-            "/media/medizin-stuhl-weiss.webp"
-          ]
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-einheit-mint.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-einheit-anthrazit.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-einheit-sand.webp",
+            "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-einheit-weiss.webp"
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-konfigurator-ui.webp"
         },
         "visualisierung": {
           "headline": "Aus CAD wird Vertrauen.",
@@ -568,25 +569,29 @@
             "Creo",
             "Skizze"
           ],
-          "imageBefore": "/media/medizin-cad.webp",
-          "imageAfter": "/media/medizin-render.webp"
+          "imageBefore": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-mrt-cad.webp",
+          "imageAfter": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-mrt-render.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-ct-cad-render.webp"
         },
         "fotomontage": {
           "headline": "Die neue Praxis. Vor dem Umbau.",
           "text": "Ein Foto vom leeren Raum reicht. Wir richten die neue Praxis darin ein, mit Behandlungseinheit, Schränken und Licht. So sehen Sie das Ergebnis, bevor der Umbau beginnt.",
           "imageBefore": "/media/medizin-raum-vorher.webp",
-          "imageAfter": "/media/medizin-raum-nachher.webp"
+          "imageAfter": "/media/medizin-raum-nachher.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-implantat-montage.webp"
         },
         "explosion": {
           "kind": "ohr",
           "headline": "Ein Blick ins Ohr.",
-          "text": "Die Ohrmuschel im seitlichen Kopfausschnitt. Ein Tipp öffnet den Schnitt: Gehörgang, Trommelfell und Gehörknöchelchen rücken kurz auseinander, ein zweiter Tipp setzt alles wieder zusammen. So zeigt die Ärztin Eltern und Kindern im Gespräch genau die Stelle am Modell."
+          "text": "Die Ohrmuschel im seitlichen Kopfausschnitt. Ein Tipp öffnet den Schnitt: Gehörgang, Trommelfell und Gehörknöchelchen rücken kurz auseinander, ein zweiter Tipp setzt alles wieder zusammen. So zeigt die Ärztin Eltern und Kindern im Gespräch genau die Stelle am Modell.",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-implantat-explosion.webp"
         },
         "ar": {
           "kind": "schaedel",
           "headline": "Der Schädel auf dem Beratungstisch.",
           "text": "QR-Code scannen und den Schädel in Originalgröße auf den Tisch stellen: von allen Seiten betrachten, näher herangehen und mit „Schädeldecke öffnen“ das Gehirn freilegen. Großhirn, Kleinhirn und Hirnstamm liegen genau dort, wo sie hingehören. Ohne App.",
-          "image": "/media/medizin-ar-praxis.webp"
+          "image": "/media/medizin-ar-praxis.webp",
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-ar-herz.webp"
         },
         "websites": {
           "headline": "Seriös sichtbar.",
@@ -601,7 +606,8 @@
             "social": "/media/medizin-social.webp",
             "search": "Medizintechnik Hersteller",
             "domain": "medtech-mustermann.de"
-          }
+          },
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-website-laptop.webp"
         },
         "extra": {
           "headline": "Praxis planen. Messe bespielen.",
@@ -640,12 +646,13 @@
               "title": "Handgerät im Anwendungsfilm",
               "image": "/media/medizin-anwendung.webp"
             }
-          ]
+          ],
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-vr-rundgang.webp"
         },
         "konzept": {
           "headline": "Ihre Praxisidee als Bild.",
           "text": "Aus Grundriss, Skizze und Ihren Wünschen wird eine Visualisierung der neuen Praxis, für Planung, Bank und Team.",
-          "image": "/media/medizin-skizze.webp"
+          "image": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-konzept-praxis.webp"
         }
       },
       "cta": {

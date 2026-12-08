@@ -204,8 +204,9 @@ const jsonld = [
           <figure class="tile tile--main media" data-fx>
             {konfigImages.map((src, i) => <img src={src} alt={`${ui.subject} in ${sec.konfigurator.options?.[i] ?? ''}`} data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
           </figure>
-          <figure class="tile tile--slim media">
+          <figure class="tile tile--slim media" aria-label="Detailansicht der Oberfläche">
             {konfigImages.map((src, i) => <img src={src} alt="" data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
+            <span class="note tile__note">Detail · Oberfläche</span>
           </figure>
           <div class="tile tile--panel media">
             {konfigImages.map((src, i) => <img src={src} alt="" data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
@@ -1001,7 +1002,9 @@ const jsonld = [
   .mosaic { display: grid; grid-template-columns: 1.55fr .5fr 1fr; gap: clamp(10px, 1.4vw, 20px); height: clamp(380px, 44vw, 620px); }
   .mosaic img { opacity: 0; transition: opacity .7s var(--ease), scale 1.2s var(--ease); scale: 1.03; }
   .mosaic img.is-on { opacity: 1; scale: 1; }
-  .tile--slim img { object-position: 82% 50%; }
+  /* the slim tile is a macro of the finish: same variant, strongly zoomed into the product */
+  .tile--slim img { object-position: 50% 50%; transform: scale(2.6); transform-origin: 52% 58%; }
+  .tile__note { position: absolute; left: 14px; bottom: 14px; z-index: 2; }
   .tile--panel img, .tile--panel img.is-on { object-position: 8% 50%; filter: blur(6px) saturate(.9); scale: 1.12; }
   .picker { position: absolute; inset: 7% 8%; border-radius: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; align-content: center; justify-items: center; padding: 22px; }
   .picker__opt { display: flex; flex-direction: column; align-items: center; gap: 10px; background: none; border: 0; cursor: pointer; font-size: 15px; padding: 4px; }
@@ -1915,7 +1918,7 @@ const jsonld = [
 
     // parallax inside every photo (the frame stays, the picture drifts)
     gsap.utils.toArray<HTMLElement>('.intro__media img, .tile--main img, .tile--slim img, .room img, .sketch img, .compare--wide img').forEach((img) => {
-      gsap.set(img, { height: '116%', top: '-8%' });
+      gsap.set(img, { height: '116%', top: '-8%', ...(img.closest('.tile--slim') ? { scale: 2.6, transformOrigin: '52% 58%' } : {}) });
       gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 

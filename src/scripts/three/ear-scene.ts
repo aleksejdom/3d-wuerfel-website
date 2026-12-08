@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gsap } from 'gsap';
+import { aoRenderer } from './pbr';
 import { buildEar, EAR_PARTS, EAR_LIFT, S, type EarPart } from './ear-model';
 
 /**
@@ -144,12 +145,13 @@ export function initEar(root: HTMLElement) {
     const p = v.clone().project(camera);
     el.style.transform = `translate(${(p.x * 0.5 + 0.5) * stage.clientWidth}px, ${(-p.y * 0.5 + 0.5) * stage.clientHeight}px)`;
   };
+  const draw = aoRenderer(renderer, scene, camera, stage);
   let running = false;
   const loop = () => {
     if (!running) return;
     requestAnimationFrame(loop);
     camera.lookAt(look);
-    renderer.render(scene, camera);
+    draw();
     project(new THREE.Vector3(0.0, 0.0, 0.06), hotspot);
     labels.forEach((el) => project(ear.anchor(el.dataset.earPart as EarPart), el));
   };

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { speckleMap } from './pbr';
 
 /**
  * Anatomical ear model (Medizin & Dental), built to scale in millimetres.
@@ -160,8 +161,8 @@ function sectionTexture() {
     path(); g.strokeStyle = fill; g.lineWidth = tx(w); g.stroke();
     g.save(); g.translate(-tx(w * 0.18), 0); path(); g.strokeStyle = shine; g.lineWidth = tx(w * 0.22); g.stroke(); g.restore();
   };
-  vessel([[-13.5, 31.4], [-16, 31.0], [-24, 30.2], [-BY - 3, 29.6]], 6.4, '#3563a8', '#22457a', 'rgba(140,175,225,.45)');
-  vessel([[-BY - 3, 46.5], [-27, 46.8], [-22.5, 47.4], [-19.8, 49.6], [-18.9, BD + 3]], 4.6, '#b8323a', '#7e1d24', 'rgba(240,150,150,.45)');
+  vessel([[-13.5, 31.4], [-16, 31.0], [-24, 30.2], [-BY - 3, 29.6]], 6.4, '#45597e', '#2c3a57', 'rgba(170,190,220,.35)');
+  vessel([[-BY - 3, 46.5], [-27, 46.8], [-22.5, 47.4], [-19.8, 49.6], [-18.9, BD + 3]], 4.6, '#9a3b40', '#6a2328', 'rgba(240,170,165,.35)');
   g.lineCap = 'round';
 
   // mucosa of the middle ear and the tube
@@ -408,18 +409,20 @@ export function buildEar(): EarModel {
   const model = new THREE.Group();
   root.add(model);
 
-  const skin = new THREE.MeshPhysicalMaterial({ color: '#dc9f84', roughness: 0.55, sheen: 0.5, sheenColor: new THREE.Color('#ffd5c0'), sheenRoughness: 0.55, side: THREE.DoubleSide });
-  const skinFace = new THREE.MeshPhysicalMaterial({ color: '#dfa387', roughness: 0.6, sheen: 0.4, sheenColor: new THREE.Color('#ffd9c6') });
-  const layers = new THREE.MeshStandardMaterial({ map: layerTexture(), roughness: 0.85 });
-  const section = new THREE.MeshStandardMaterial({ map: sectionTexture(), roughness: 0.82, side: THREE.DoubleSide });
-  const canalWall = new THREE.MeshStandardMaterial({ color: '#d4917c', roughness: 0.7, side: THREE.DoubleSide });
-  const mucosa = new THREE.MeshStandardMaterial({ color: '#c9837b', roughness: 0.75, side: THREE.DoubleSide });
+  // tissue with micro structure: pores in the skin, a wet sheen on mucosa, fine bone porosity
+  const pores = speckleMap('skin', 2.2), wet = speckleMap('tissue', 1.2), porous = speckleMap('bone', 1.8);
+  const skin = new THREE.MeshPhysicalMaterial({ color: '#d9a084', roughness: 0.5, roughnessMap: pores, bumpMap: pores, bumpScale: 0.35, sheen: 0.6, sheenColor: new THREE.Color('#ffd5c0'), sheenRoughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.5, side: THREE.DoubleSide });
+  const skinFace = new THREE.MeshPhysicalMaterial({ color: '#dba387', roughness: 0.55, roughnessMap: pores, bumpMap: pores, bumpScale: 0.3, sheen: 0.5, sheenColor: new THREE.Color('#ffd9c6') });
+  const layers = new THREE.MeshPhysicalMaterial({ map: layerTexture(), roughness: 0.6, bumpMap: wet, bumpScale: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.5 });
+  const section = new THREE.MeshPhysicalMaterial({ map: sectionTexture(), roughness: 0.6, bumpMap: porous, bumpScale: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5, side: THREE.DoubleSide });
+  const canalWall = new THREE.MeshPhysicalMaterial({ color: '#cf8f7b', roughness: 0.45, bumpMap: wet, bumpScale: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  const mucosa = new THREE.MeshPhysicalMaterial({ color: '#c4837b', roughness: 0.35, bumpMap: wet, bumpScale: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.3, side: THREE.DoubleSide });
   const opening = new THREE.MeshStandardMaterial({ color: '#4a221c', roughness: 0.9, side: THREE.DoubleSide });
-  const lining = new THREE.MeshPhysicalMaterial({ color: '#e0957f', roughness: 0.45, clearcoat: 0.35, clearcoatRoughness: 0.45, side: THREE.DoubleSide });
-  const drum = new THREE.MeshPhysicalMaterial({ color: '#dcc7bf', roughness: 0.32, clearcoat: 0.7, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
-  const bone = new THREE.MeshPhysicalMaterial({ color: '#ecdfc4', roughness: 0.45, clearcoat: 0.3 , side: THREE.DoubleSide });
-  const labyrinth = new THREE.MeshPhysicalMaterial({ color: '#a7b2b8', roughness: 0.45, clearcoat: 0.25 , side: THREE.DoubleSide });
-  const nerve = new THREE.MeshPhysicalMaterial({ color: '#d8b13a', roughness: 0.5, clearcoat: 0.2 , side: THREE.DoubleSide });
+  const lining = new THREE.MeshPhysicalMaterial({ color: '#dc957f', roughness: 0.4, bumpMap: wet, bumpScale: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.35, side: THREE.DoubleSide });
+  const drum = new THREE.MeshPhysicalMaterial({ color: '#e2d2c8', roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.2, transmission: 0.25, thickness: 0.002, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+  const bone = new THREE.MeshPhysicalMaterial({ color: '#eadfc8', roughness: 0.5, roughnessMap: porous, bumpMap: porous, bumpScale: 0.45, sheen: 0.3, sheenColor: new THREE.Color('#fff3df'), side: THREE.DoubleSide });
+  const labyrinth = new THREE.MeshPhysicalMaterial({ color: '#d9d3c4', roughness: 0.42, bumpMap: porous, bumpScale: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.35, side: THREE.DoubleSide });
+  const nerve = new THREE.MeshPhysicalMaterial({ color: '#dcc68e', roughness: 0.42, bumpMap: wet, bumpScale: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
 
   const cap = capGeometry();
   const opener = (side: -1 | 1) => {
