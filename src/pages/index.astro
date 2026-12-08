@@ -114,6 +114,7 @@ const data = {
 
     <section class="hero is-locked" aria-label="Interaktive Würfelszene">
       <div class="stage" data-stage></div>
+      <div class="joy" data-joy aria-label="Joystick: Fahrzeug steuern" role="application"><span class="joy__knob" data-joy-knob></span></div>
       <div class="gate" data-gate>
         <p class="gate__title">Auf Gaspedal drücken und Vorteile von 3D entdecken</p>
         <button type="button" class="gate__btn" data-gate-start>
@@ -463,6 +464,16 @@ const data = {
   }
   :global(html:not([data-theme='dark'])) .rotor__link { color: color-mix(in oklab, var(--rc) 72%, #000); }
   @media (prefers-reduced-motion: reduce) { .rotor__list li { transition: none; } }
+  /* phone joystick, bottom right above the vehicle picker */
+  .joy { display: none; }
+  @media (max-width: 760px) {
+    .joy { display: grid; place-items: center; position: absolute; right: 18px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 6; width: 112px; height: 112px; border-radius: 50%;
+      background: color-mix(in oklab, var(--bg) 55%, transparent); border: 1.5px solid color-mix(in oklab, var(--ink) 30%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); touch-action: none; box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+    .joy::before { content: ''; position: absolute; inset: 22%; border-radius: 50%; border: 1px dashed color-mix(in oklab, var(--ink) 25%, transparent); }
+    .joy__knob { width: 48px; height: 48px; border-radius: 50%; background: var(--accent-fg); box-shadow: 0 6px 16px rgb(0 0 0 / .35), inset 0 2px 0 rgb(255 255 255 / .25); transition: translate .18s cubic-bezier(.2,.8,.2,1); }
+    .joy.is-active .joy__knob { transition: none; }
+    .hero.is-locked .joy { opacity: .35; pointer-events: none; }
+  }
   /* start gate: the scene waits greyed out until the visitor presses play */
   .stage { transition: filter .8s ease; }
   .hero.is-locked .stage { filter: grayscale(1) brightness(.55) blur(1.5px); pointer-events: none; }
@@ -584,13 +595,32 @@ const data = {
       },
       onModeChange: (mode) => {
         document.querySelector('[data-hint-text]')!.innerHTML =
-          mode === 'mobile' ? 'Auto antippen und mit dem Finger<br>durch die Würfel fahren' : 'Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.';
+          mode === 'mobile' ? 'Mit dem Joystick unten rechts<br>durch die Würfel fahren' : 'Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.';
       },
     });
     // the scene is running: let the loader fold away
     const loader = document.querySelector<HTMLElement>('[data-loader]');
     requestAnimationFrame(() => { loader?.classList.add('is-done'); setTimeout(() => loader?.remove(), 700); });
     // short intro hint inside the scene, the first time it is properly in view
+    // phone joystick: one thumb in the corner steers the vehicle
+    {
+      const joyEl = document.querySelector<HTMLElement>('[data-joy]');
+      const knob = document.querySelector<HTMLElement>('[data-joy-knob]');
+      if (joyEl && knob) {
+        let id: number | null = null;
+        const move = (e: PointerEvent) => {
+          const r = joyEl.getBoundingClientRect(), R = r.width / 2 - 14;
+          let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+          const m = Math.hypot(x, y); if (m > R) { x *= R / m; y *= R / m; }
+          knob.style.translate = `${x}px ${y}px`;
+          scene?.joystick({ x: x / R, y: y / R });
+        };
+        const end = () => { id = null; joyEl.classList.remove('is-active'); knob.style.translate = '0 0'; scene?.joystick(null); };
+        joyEl.addEventListener('pointerdown', (e) => { id = e.pointerId; joyEl.setPointerCapture(id); joyEl.classList.add('is-active'); hideHint(); move(e); e.preventDefault(); });
+        joyEl.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
+        joyEl.addEventListener('pointerup', end); joyEl.addEventListener('pointercancel', end);
+      }
+    }
     const hint = document.querySelector<HTMLElement>('[data-hint]');
     document.querySelector('[data-gate-start]')?.addEventListener('click', () => {
       document.querySelector('.hero')!.classList.remove('is-locked');

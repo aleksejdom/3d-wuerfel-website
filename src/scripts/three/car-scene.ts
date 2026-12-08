@@ -592,10 +592,13 @@ export async function createCubeScene(opts: SceneOptions) {
   let running = true;
   let acc = 0;
   const fwd = new THREE.Vector3();
+  const joy = { active: false, x: 0, y: 0 };
   const loop = () => {
     if (!running) return;
     const dt = Math.min(clock.getDelta(), 1 / 20);
 
+    // joystick (phone): the stick direction sets a target ahead of the car, its tilt the speed
+    if (joy.active) { target.set(carPos.x + joy.x * 3.2, 0, carPos.z + joy.y * 3.2); driving = joy.x * joy.x + joy.y * joy.y > 0.02; }
     // drive towards the target: turn first, speed falls off close to it
     const to = new THREE.Vector3().subVectors(target, carPos).setY(0);
     const dist = to.length();
@@ -770,6 +773,11 @@ export async function createCubeScene(opts: SceneOptions) {
         vehicle!.scale.setScalar(0.01);
         gsap.to(vehicle!.scale, { x: 1, y: 1, z: 1, duration: 0.55, ease: 'back.out(2.2)' });
       });
+    },
+    /** phone joystick: x/y in -1…1 (screen right / down), null when released */
+    joystick(v: { x: number; y: number } | null) {
+      if (!v) { joy.active = false; driving = false; target.copy(carPos); return; }
+      joy.active = true; joy.x = v.x; joy.y = v.y;
     },
     setFloor(color: string) {
       floorMat.color.copy(floorTint(color));
