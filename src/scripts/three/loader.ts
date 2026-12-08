@@ -22,12 +22,16 @@ export function attachLoader(stage: HTMLElement, label = '3D-Modell lädt') {
   el.innerHTML = `<div class="ld3d__cubes" aria-hidden="true"><i></i><i></i><i></i></div><p class="ld3d__txt">${label}<span class="ld3d__pct"></span></p>`;
   stage.append(el);
   const pct = el.querySelector<HTMLElement>('.ld3d__pct')!;
-  let quiet = 0;
+  // done when the scene says so (data-ready), or once a canvas has been drawing for a moment and
+  // nothing is left in three's loading queue; the stage may initialise lazily when it scrolls into view
+  let quiet = 0, since = 0;
   const t = setInterval(() => {
     pct.textContent = pending ? ` ${Math.round(progress * 100)} %` : '';
     const drawn = !!stage.querySelector('canvas');
+    if (drawn && !since) since = performance.now();
     quiet = drawn && pending === 0 ? quiet + 1 : 0;
-    if (quiet >= 3) {
+    const settled = since && performance.now() - since > 900 && quiet >= 4;
+    if (stage.dataset.ready === 'true' || (settled && !stage.hasAttribute('data-loading'))) {
       clearInterval(t);
       el.classList.add('is-done');
       setTimeout(() => el.remove(), 600);

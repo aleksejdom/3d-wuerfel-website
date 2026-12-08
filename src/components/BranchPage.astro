@@ -1730,7 +1730,7 @@ const jsonld = [
     img.addEventListener('error', () => (img.style.visibility = 'hidden')),
   );
 
-  document.querySelectorAll<HTMLElement>('[data-viewer], [data-grip-stage], [data-ear-stage], [data-drain-stage]').forEach((st) => attachLoader(st));
+  document.querySelectorAll<HTMLElement>('[data-viewer]:not([data-mode="cube"]), [data-grip-stage], [data-ear-stage], [data-drain-stage]').forEach((st) => attachLoader(st));
   initViewers();
   const gripRoot = document.querySelector<HTMLElement>('[data-grip]');
   if (gripRoot) {
