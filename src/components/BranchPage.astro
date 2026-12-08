@@ -1981,7 +1981,7 @@ const jsonld = [
 
     // parallax inside every photo (the frame stays, the picture drifts)
     gsap.utils.toArray<HTMLElement>('.intro__media img, .tile--main img, .tile--slim img, .room img, .sketch img, .compare--wide img').forEach((img) => {
-      gsap.set(img, { height: '116%', top: '-8%', ...(img.closest('.tile--slim') ? { scale: 2.6, transformOrigin: img.closest<HTMLElement>('.tile--slim')!.dataset.detail ?? '52% 58%' } : {}) });
+      gsap.set(img, { height: '116%', top: '-8%', ...(img.closest('.tile--slim') ? { scale: 2.6, transformOrigin: img.closest<HTMLElement>('.tile--slim')!.dataset.detail ?? '52% 58%', objectPosition: img.closest<HTMLElement>('.tile--slim')!.dataset.detail ?? '52% 58%' } : {}) });
       gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 

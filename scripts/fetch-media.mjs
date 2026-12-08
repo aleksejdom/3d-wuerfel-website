@@ -27,3 +27,19 @@ await Promise.all(Object.entries(media).map(async ([name, { url, width = 1800, t
   }
 }));
 console.log(`[media] ${ok} geladen, ${skipped} vorhanden, ${failed} fehlgeschlagen`);
+
+// 3D models generated elsewhere (src/data/models.json: name → GLB url) into public/models/<name>.glb
+try {
+  const models = JSON.parse(await readFile(new URL('../src/data/models.json', import.meta.url), 'utf8'));
+  const { writeFile } = await import('node:fs/promises');
+  await Promise.all(Object.entries(models).map(async ([name, url]) => {
+    const file = new URL(`../public/models/${name}.glb`, import.meta.url);
+    try { await access(file); return; } catch { /* not there yet */ }
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await writeFile(file, Buffer.from(await res.arrayBuffer()));
+      console.log(`[models] ${name} geladen`);
+    } catch (e) { console.warn(`[models] ${name}: ${e.cause?.code ?? e.message}`); }
+  }));
+} catch { /* no models.json */ }

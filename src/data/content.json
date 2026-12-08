@@ -608,7 +608,8 @@
             "search": "Medizintechnik Hersteller",
             "domain": "medtech-mustermann.de"
           },
-          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-website-laptop.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-website-laptop.webp",
+          "site": "/media/medizin-ct-website.webp"
         },
         "extra": {
           "headline": "Praxis planen. Messe bespielen.",
@@ -644,8 +645,8 @@
               "path": true
             },
             {
-              "title": "Handgerät im Anwendungsfilm",
-              "image": "/media/medizin-anwendung.webp"
+              "title": "Mitarbeiter-Fotoshooting",
+              "image": "/media/medizin-mitarbeiter-shooting.webp"
             }
           ],
           "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-vr-rundgang.webp"

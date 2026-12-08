@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { speckleMap } from './pbr';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
  * Anatomical ear model (Medizin & Dental), built to scale in millimetres.
@@ -296,6 +297,8 @@ function halfBlock(side: -1 | 1) {
     const d = -p.getZ(i) / S;
     uv.setXY(i, Math.min(d / BD, 1), (p.getY(i) / S + BY) / (2 * BY) + p.getX(i) / S / 200);
   }
+  // outer skin face (+z, vertices 16–19): plain planar mapping so the skin photo is not smeared
+  for (let i = 16; i < 20; i++) uv.setXY(i, p.getX(i) / S / 40, p.getY(i) / S / 40);
   const skip = side < 0 ? 0 : 1;   // groups: +x, −x, +y, −y, +z, −z
   const idx = geo.index!.array;
   const keep: number[] = [];
@@ -383,6 +386,24 @@ function auricle(skin: THREE.Material) {
     const a = i * 7 + k, b = a + 7;
     idx.push(a, b, a + 1, b, b + 1, a + 1);
   }
+  // photographed / scanned auricle (real skin texture and folds) replaces the modelled plate and rims
+  const modelled = [...ear.children];
+  new GLTFLoader().load('/models/ohr-scan.glb', (gltf) => {
+    const scan = gltf.scene;
+    const k = (62 * S) / 1.9;
+    scan.scale.setScalar(k);
+    scan.position.set((-15.4) * S, 1 * S, 0.25 * k);
+    scan.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const src = m.material as THREE.MeshStandardMaterial;
+      m.material = new THREE.MeshPhysicalMaterial({ map: src.map, roughness: 0.48, roughnessMap: speckleMap('skin', 2.2), bumpMap: speckleMap('skin', 2.2), bumpScale: 0.25, sheen: 0.6, sheenColor: new THREE.Color('#ffd5c0'), sheenRoughness: 0.5, clearcoat: 0.1, clearcoatRoughness: 0.5 });
+      m.castShadow = true; m.receiveShadow = true;
+    });
+    modelled.forEach((o) => (o.visible = false));
+    ear.add(scan);
+  }, undefined, () => { /* keep the modelled auricle */ });
+
   const bowl = new THREE.BufferGeometry();
   bowl.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   bowl.setIndex(idx); bowl.computeVertexNormals();
@@ -412,7 +433,8 @@ export function buildEar(): EarModel {
   // tissue with micro structure: pores in the skin, a wet sheen on mucosa, fine bone porosity
   const pores = speckleMap('skin', 2.2), wet = speckleMap('tissue', 1.2), porous = speckleMap('bone', 1.8);
   const skin = new THREE.MeshPhysicalMaterial({ color: '#d9a084', roughness: 0.5, roughnessMap: pores, bumpMap: pores, bumpScale: 0.35, sheen: 0.6, sheenColor: new THREE.Color('#ffd5c0'), sheenRoughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.5, side: THREE.DoubleSide });
-  const skinFace = new THREE.MeshPhysicalMaterial({ color: '#dba387', roughness: 0.55, roughnessMap: pores, bumpMap: pores, bumpScale: 0.3, sheen: 0.5, sheenColor: new THREE.Color('#ffd9c6') });
+  const skinTex = new THREE.TextureLoader().load('/media/tex-haut.webp'); skinTex.colorSpace = THREE.SRGBColorSpace; skinTex.wrapS = skinTex.wrapT = THREE.MirroredRepeatWrapping; skinTex.repeat.set(3, 3);
+  const skinFace = new THREE.MeshPhysicalMaterial({ map: skinTex, color: '#f3d2c2', roughness: 0.55, roughnessMap: pores, bumpMap: pores, bumpScale: 0.3, sheen: 0.5, sheenColor: new THREE.Color('#ffd9c6') });
   const layers = new THREE.MeshPhysicalMaterial({ map: layerTexture(), roughness: 0.6, bumpMap: wet, bumpScale: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.5 });
   const section = new THREE.MeshPhysicalMaterial({ map: sectionTexture(), roughness: 0.6, bumpMap: porous, bumpScale: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5, side: THREE.DoubleSide });
   const canalWall = new THREE.MeshPhysicalMaterial({ color: '#cf8f7b', roughness: 0.45, bumpMap: wet, bumpScale: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
