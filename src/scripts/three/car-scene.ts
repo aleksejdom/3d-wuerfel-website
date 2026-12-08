@@ -483,8 +483,24 @@ export async function createCubeScene(opts: SceneOptions) {
     speed = THREE.MathUtils.damp(speed, wanted * facing, wanted > speed ? 3.5 : 6, dt);
     fwd.set(Math.cos(heading), 0, -Math.sin(heading));
     const before = groundAt(carPos.x, carPos.z);
+    // the ramp is solid: only its low end can be driven onto, its sides and the high edge stop the car
+    const prevPos = carPos.clone();
     carPos.addScaledVector(fwd, speed * dt);
     clampToField(carPos);
+    const dir = Math.sign(speed) || 1;
+    const side = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading));
+    const hl = (CAR.len / 2) * K * dir, hw = (CAR.wid / 2) * K;
+    const blocked = [[hl, hw], [hl, -hw], [hl, 0], [0, hw], [0, -hw]].some(([a, b]) => {
+      const nx = carPos.x + fwd.x * a + side.x * b, nz = carPos.z + fwd.z * a + side.z * b;
+      const px = prevPos.x + fwd.x * a + side.x * b, pz = prevPos.z + fwd.z * a + side.z * b;
+      const hNext = groundAt(nx, nz).h, hNow = groundAt(px, pz).h;
+      return hNext - hNow > 0.12 && hNext > carY + 0.06;
+    });
+    if (blocked) {
+      carPos.copy(prevPos);
+      if (Math.abs(speed) > 1.5) gsap.fromTo(car.scale, { x: 0.9 * K }, { x: K, duration: 0.3, ease: 'back.out(4)' });
+      speed = -speed * 0.3;
+    }
     // height: follow the ramp surface, fly when the ground drops away under a fast car
     const g = groundAt(carPos.x, carPos.z);
     if (!airborne) {
