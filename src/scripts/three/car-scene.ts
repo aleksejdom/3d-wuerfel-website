@@ -452,7 +452,7 @@ export async function createCubeScene(opts: SceneOptions) {
   // every message has its own colour (background, text), all with readable contrast
   const WORDS: [string, string, string][] = [
     ['Produkte erleben', '#1F6B47', '#FFFFFF'], ['Gesehen werden', '#E8590C', '#FFFFFF'], ['Produkt verstehen', '#2F5BD8', '#FFFFFF'],
-    ['Mehr verkaufen!', '#D63A25', '#FFFFFF'], ['Konfigurieren', '#138A6A', '#FFFFFF'], ['Mehr Anfragen', '#132447', '#FFFFFF'],
+    ['Mehr verkaufen!', '#D63A25', '#FFFFFF'], ['Produkte konfigurieren', '#138A6A', '#FFFFFF'], ['Mehr Anfragen', '#132447', '#FFFFFF'],
     ['Weniger Retouren', '#B7790A', '#FFFFFF'], ['Spaß haben', '#C93A78', '#FFFFFF'], ['Konkurrenzfähig bleiben', '#5B2DB8', '#FFFFFF'],
     ['Mehr Leads', '#0F8F6A', '#FFFFFF'], ['Mehr Kundenzufriedenheit', '#1D1B19', '#FFFFFF'],
   ];
