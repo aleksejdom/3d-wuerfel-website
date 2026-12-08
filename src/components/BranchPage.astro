@@ -90,6 +90,7 @@ const faq = branch.faq ?? [
   { q: 'Funktionieren Konfigurator und Augmented Reality ohne App?', a: 'Ja. Beides läuft im Browser auf Computer und Smartphone, AR öffnet sich direkt auf aktuellen iPhones und Android-Geräten.' },
   { q: 'Arbeiten Sie deutschlandweit?', a: 'Ja. Die Zusammenarbeit läuft digital, für Betriebe in ganz Deutschland, Österreich und der Schweiz.' },
 ];
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
 const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
 const pageUrl = `${site}/${branch.slug}`;
 const clean = (t: string) => t.replace(/\u00AD/g, '');
@@ -105,7 +106,7 @@ const jsonld = [
     hasOfferCatalog: {
       '@type': 'OfferCatalog', name: `Leistungen für ${branch.name}`,
       itemListElement: services.map((sv, i) => ({
-        '@type': 'Offer', position: i + 1, url: `${pageUrl}/${sv.slug}`,
+        '@type': 'Offer', position: i + 1, url: `${pageUrl}#${sv.slug}`,
         itemOffered: { '@type': 'Service', name: clean(sv.cube), description: `${stackHead[i]} ${sv.kurz}` },
       })),
     },
@@ -113,6 +114,7 @@ const jsonld = [
   {
     '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${pageUrl}#webpage`, url: pageUrl,
     name: (!target && (hero as { metaTitle?: string }).metaTitle) || fit(title), inLanguage: 'de-DE',
+    dateModified: BUILD_DATE, author: { '@id': `${site}/#person` }, reviewedBy: { '@id': `${site}/#person` },
     description: hero.metaDescription ?? hero.lead.replace(/\n+/g, ' '),
     abstract: summary.join(' ') || hero.lead.replace(/\n+/g, ' '),
     about: { '@id': `${pageUrl}#service` },
@@ -805,6 +807,7 @@ const jsonld = [
             <p class="kicker">Zusammenfassung</p>
             <h2 class="h2" id="summary-title">Das Wichtigste<br /> in Kürze</h2>
           </hgroup>
+          <p class="stamp">Stand: <time datetime={BUILD_DATE}>{new Date(BUILD_DATE).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</time> · Aleksej Domowets, 3D-Artist</p>
         </header>
         <ul class="summary__list">
           {summary.map((p) => (
@@ -1748,7 +1751,8 @@ const jsonld = [
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const main = document.querySelector<HTMLElement>('main')!;
-  const target = main.dataset.target;
+  const hashId = decodeURIComponent(location.hash.slice(1));
+  const target = main.dataset.target || (hashId && document.querySelector(`section[id="${CSS.escape(hashId)}"]`) ? hashId : '');
   const branch = document.body.dataset.branch!;
 
   // landing from the cube scene: open the "cube" and scroll to the hit service
@@ -1766,7 +1770,7 @@ const jsonld = [
         .fromTo('.landing__cube', { scale: 0.2, rotate: 45 }, { scale: 1, rotate: 0, duration: 0.45, ease: 'back.out(2)' })
         .to('.landing__cube', { scale: 30, opacity: 0, duration: 0.6, ease: 'power3.in' })
         .to(landing, { opacity: 0, duration: 0.3 }, '-=0.25');
-      history.replaceState(null, '', location.pathname);
+      history.replaceState(null, '', location.pathname + location.hash);
     }
   }
 
@@ -2272,7 +2276,7 @@ const jsonld = [
       seen.add(i);
       localStorage.setItem(key, JSON.stringify([...seen]));
       render(i);
-      history.replaceState(null, '', `/${branch}/${e.target.id}`);
+      history.replaceState(null, '', `/${branch}#${e.target.id}`);
     });
   }, { rootMargin: '-45% 0px -45% 0px' });
   document.querySelectorAll('[data-service]').forEach((s) => io.observe(s));

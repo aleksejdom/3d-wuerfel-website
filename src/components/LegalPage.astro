@@ -5,11 +5,11 @@ import SiteFooter from './SiteFooter.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import BranchMenu from './BranchMenu.astro';
 import type { Content } from '../lib/content';
-interface Props { content: Content; title: string; description: string; path: string }
-const { content, title, description, path } = Astro.props;
+interface Props { content: Content; title: string; description: string; path: string; index?: boolean; jsonld?: object[]; pageTitle?: string }
+const { content, title, description, path, index = false, jsonld = [], pageTitle } = Astro.props;
 ---
-<Base title={`${title} – ${content.site.name} Stuttgart`} description={description} canonical={path}>
-  <meta name="robots" content="noindex, follow" slot="head" />
+<Base title={pageTitle ?? `${title} – ${content.site.name} Stuttgart`} description={description} canonical={path} jsonld={jsonld}>
+  {!index && <meta name="robots" content="noindex, follow" slot="head" />}
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <nav class="nav__links" aria-label="Hauptnavigation">

@@ -1,0 +1,45 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getContent } from '../lib/content';
+const content = await getContent();
+const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
+const person = content.site.trust?.person;
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${site}/ueber-uns#webpage`, url: `${site}/ueber-uns`, inLanguage: 'de-DE',
+  name: 'Über DMW Agency – Aleksej Domowets, 3D-Artist aus Stuttgart',
+  dateModified: new Date().toISOString().slice(0, 10),
+  about: { '@id': `${site}/#org` },
+  mainEntity: {
+    '@type': 'Person', '@id': `${site}/#person`, name: person?.name ?? 'Aleksej Domowets', jobTitle: '3D-Artist & Digital Designer',
+    image: `${site}/img/aleksej.webp`, url: `${site}/ueber-uns`, sameAs: ['https://www.ad-d.info'],
+    worksFor: { '@id': `${site}/#org` }, address: { '@type': 'PostalAddress', addressLocality: 'Stuttgart', addressCountry: 'DE' },
+    knowsAbout: ['3D-Visualisierung', '3D-Konfigurator', 'Explosionsdarstellung', 'Augmented Reality', '3D-Animation', '3D-Websites', 'WebGL', 'Online-Marketing'],
+  },
+}];
+---
+<LegalPage content={content} index title="Über uns" pageTitle="Über DMW Agency – Aleksej Domowets, 3D-Artist Stuttgart" description="DMW Agency ist die 3D-Agentur von Aleksej Domowets aus Stuttgart: 3D-Artist und Digital Designer, der jedes Modell selbst baut, von der Skizze bis zur 3D-Website." path="/ueber-uns" jsonld={jsonld}>
+  <img class="about__photo" src={person?.photo ?? '/img/aleksej.webp?v=2'} alt={`${person?.name ?? 'Aleksej Domowets'}, Gründer von DMW Agency`} width="160" height="160" />
+  <p><strong>DMW Agency ist die 3D-Agentur von Aleksej Domowets aus Stuttgart.</strong> Aleksej ist 3D-Artist und Digital Designer. Er baut jedes 3D-Modell selbst, von der Skizze oder den CAD-Daten bis zum fertigen Rendering, Konfigurator oder zur 3D-Website.</p>
+
+  <h2>Erfahrung aus der Werbeagentur</h2>
+  <p>Vor DMW Agency hat Aleksej mehrere Jahre in einer Werbeagentur für Industriemarken gearbeitet, an der Schnittstelle von Art Direction, 3D, Webentwicklung und Online-Marketing. Daraus kommt der Anspruch: Ein 3D-Bild soll nicht nur gut aussehen, sondern verkaufen und auf der Website Anfragen bringen.</p>
+
+  <h2>So arbeitet DMW Agency</h2>
+  <ul>
+    <li>Ein Ansprechpartner von der Anfrage bis zum fertigen Ergebnis, ohne Umwege über Projektmanager.</li>
+    <li>3D-Visualisierung, 3D-Konfigurator, Explosionsdarstellung, Augmented Reality und 3D-Websites aus einer Hand.</li>
+    <li>Vertraulicher Umgang mit Konstruktions- und Entwicklungsdaten, auf Wunsch mit NDA.</li>
+    <li>Digitale Zusammenarbeit mit Unternehmen in Deutschland, Österreich und der Schweiz.</li>
+    <li>Faire Angebote pro Projekt, nachdem die Daten gesichtet sind.</li>
+  </ul>
+
+  <h2>Branchen</h2>
+  <ul>{content.branches.map((b) => <li><a href={`/${b.slug}`}>3D-Visualisierung für {b.name}</a></li>)}</ul>
+
+  <h2>Mehr über Aleksej</h2>
+  <p>Weitere Arbeiten aus Design und Webentwicklung zeigt das Portfolio unter <a href="https://www.ad-d.info" rel="noopener">www.ad-d.info</a>. Kontakt: <a href={`mailto:${content.site.email}`}>{content.site.email}</a> oder über die <a href="/kontakt">Kontaktseite</a>.</p>
+</LegalPage>
+
+<style>
+  .about__photo { display: block; width: 160px; height: 160px; border-radius: 50%; object-fit: cover; margin: 0 0 28px; }
+</style>

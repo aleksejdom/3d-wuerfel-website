@@ -266,3 +266,6 @@ html[data-theme='dark'] body { --accent-fg: color-mix(in oklab, var(--accent) 22
 .c-fill { fill: var(--accent-fg) !important; stroke: none !important; opacity: 0; animation: c-fill 3.2s ease-in-out infinite; }
 @keyframes c-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
 @keyframes c-fill { 0%, 45% { opacity: 0; } 65%, 90% { opacity: .85; } 100% { opacity: 0; } }
+
+/* freshness + responsible author line under summary headings (GEO) */
+.stamp { margin: 10px 0 0; font-size: 14px; color: color-mix(in oklab, var(--ink) 60%, var(--bg)); }

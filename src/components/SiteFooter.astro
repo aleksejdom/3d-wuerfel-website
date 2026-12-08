@@ -17,7 +17,7 @@ const year = new Date().getFullYear();
       <nav class="sf__cols" aria-label="Fußnavigation">
         <details class="sf__col sf__col--wide" open data-acc>
           <summary class="sf__label">Leistungen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
-          <ul>{services.map((s) => <li><a href={`/${current.slug}/${s.slug}`}>{s.cube.replace(/­/g, '')}</a></li>)}</ul>
+          <ul>{services.map((s) => <li><a href={`/${current.slug}#${s.slug}`}>{s.cube.replace(/­/g, '')}</a></li>)}</ul>
         </details>
         <details class="sf__col" open data-acc>
           <summary class="sf__label">Branchen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
@@ -39,6 +39,8 @@ const year = new Date().getFullYear();
     <div class="sf__bar">
       <p class="sf__copy">© {year} {content.site.name}. Alle Rechte vorbehalten.</p>
       <nav class="sf__legal" aria-label="Rechtliches">
+        <a href="/ueber-uns">Über uns</a>
+        <a href="/kontakt">Kontakt</a>
         <a href="/impressum">Impressum</a>
         <a href="/datenschutz">Datenschutz</a>
         <a href="#" data-consent-open data-no-transition>Cookie-Einstellungen</a>

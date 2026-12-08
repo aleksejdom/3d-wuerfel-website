@@ -510,6 +510,10 @@
           "a": "Ja. Schnittansichten zeigen das Innenleben, animierte Strömungslinien oder bewegte Bauteile erklären die Funktion. Ideal für Messe, Vertrieb, Schulung und Bedienungsanleitung."
         },
         {
+          "q": "Explosionsdarstellung oder Explosionszeichnung: Was ist der Unterschied?",
+          "a": "Beide Begriffe meinen dasselbe: ein Produkt, dessen Einzelteile entlang ihrer Montagerichtung auseinandergezogen gezeigt werden. Klassisch ist die Explosionszeichnung eine technische Strichzeichnung, die 3D-Explosionsdarstellung zeigt die Teile fotorealistisch, als Animation oder interaktiv zum Drehen und Zerlegen."
+        },
+        {
           "q": "Brauche ich ein Musterteil für Katalogbilder?",
           "a": "Nein. Alle Oberflächen wie Edelstahl, Pulverbeschichtung in jeder RAL-Farbe, Eloxal oder Verzinkung entstehen direkt aus den CAD-Daten. So haben Sie Bilder, bevor die Serie anläuft."
         },
@@ -743,7 +747,7 @@
           "a": "Ja. Aus Grundriss oder Foto vom leeren Raum entsteht ein fotorealistisches Bild oder ein virtueller Rundgang. So können Sie Raumaufteilung, Farben und Möbel prüfen, bevor die Handwerker anfangen."
         },
         {
-          "q": "Brauche ich einen Prototyp für Produktbilder?",
+          "q": "Brauche ich einen Prototyp für die 3D-Produktvisualisierung?",
           "a": "Nein. Alle Farben, Polster und Ausführungen entstehen direkt aus den CAD-Daten. So haben Sie Bilder für Katalog, Website und Messe, bevor das erste Gerät produziert ist."
         },
         {
@@ -954,7 +958,7 @@
           "a": "Am besten Pläne als DWG oder PDF oder ein Modell aus Revit, ArchiCAD oder SketchUp. Dazu Angaben zu Materialien und Fassade, gern mit Referenzbildern. Für eine Fotomontage brauchen wir zusätzlich ein Foto vom Grundstück."
         },
         {
-          "q": "Was kostet eine 3D-Visualisierung für ein Bauprojekt?",
+          "q": "Was kostet eine Immobilien-Visualisierung?",
           "a": "Sie bekommen ein faires Angebot pro Projekt, sobald wir Ihre Unterlagen gesehen haben. Es hängt von Anzahl der Ansichten, Innen- oder Außenbildern und davon ab, ob ein Rundgang, ein Drohnenflug oder eine Projektwebsite dazukommt."
         },
         {
@@ -964,6 +968,10 @@
         {
           "q": "Können Sie den Neubau in ein Foto vom Grundstück setzen?",
           "a": "Ja. Wir setzen das Gebäude maßstabsgetreu und mit passendem Licht in Ihr Foto. Das hilft bei Bauantrag, Nachbarschaftsgesprächen und der Vorvermarktung."
+        },
+        {
+          "q": "Was ist ein virtueller Rundgang?",
+          "a": "Ein virtueller Rundgang führt durch das geplante Gebäude, bevor es gebaut ist: als Kamerafahrt im Video oder interaktiv im Browser, in dem sich Käufer frei von Raum zu Raum bewegen. Grundlage sind Ihre Pläne oder ein 3D-Modell, dazu Materialien, Licht und Möblierung."
         },
         {
           "q": "Zeigen Sie auch Innenräume und Grundrisse?",
@@ -1202,8 +1210,8 @@
           "a": "Ja. Aus dem Kundenfoto wird ein Vorher-nachher-Bild mit neuen Fliesen, Dusche, Waschtisch und Licht. Das hilft im Beratungsgespräch und als Referenz auf Website und Social Media."
         },
         {
-          "q": "Kann mein Kunde Armaturen und Fliesen selbst wechseln?",
-          "a": "Ja. Im 3D-Konfigurator wechselt Ihr Kunde Oberflächen wie Chrom, Schwarz matt oder Messing live, direkt im Browser auf Computer und Smartphone."
+          "q": "Wie funktioniert der Fliesen-Konfigurator?",
+          "a": "Im Fliesen-Konfigurator wechselt Ihr Kunde Fliesen, Fugenfarbe und Armaturen-Oberflächen wie Chrom, Schwarz matt oder Messing live am 3D-Bad, direkt im Browser auf Computer und Smartphone. So entscheidet er schneller und sicherer."
         },
         {
           "q": "Funktioniert AR für Armaturen ohne App?",
@@ -1449,6 +1457,10 @@
         {
           "q": "Was kostet ein Packshot oder eine Kampagne?",
           "a": "Sie bekommen ein faires Angebot pro Projekt, nachdem wir Briefing und Daten gesehen haben. Es hängt von Modellaufwand, Anzahl der Varianten und Szenen sowie davon ab, ob Animation, AR oder eine WebGL-Seite dazukommt. So können Sie sauber an Ihren Kunden weiterkalkulieren."
+        },
+        {
+          "q": "Erstellen Sie auch 3D-Mockups?",
+          "a": "Ja. Aus Ihrem Design entstehen fotorealistische 3D-Mockups von Verpackung, Produkt oder Gerät, in jeder Perspektive und Farbvariante, als Standbild, Animation oder interaktives Modell für Pitch und Kampagne."
         },
         {
           "q": "Wie läuft die Zusammenarbeit ab?",

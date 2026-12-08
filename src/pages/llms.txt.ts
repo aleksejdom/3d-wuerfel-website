@@ -25,7 +25,7 @@ export const GET: APIRoute = async ({ site }) => {
     (b.summary ?? []).forEach((t) => lines.push(`- ${t}`));
     servicesFor(c, b).forEach((s) => {
       const sec = b.sections[s.key];
-      lines.push(`- [${clean(s.cube)}](${base}/${b.slug}/${s.slug}): ${(sec?.headline ?? '').replace(/\n/g, ' ')} ${sec?.text ?? s.kurz}`.trim());
+      lines.push(`- [${clean(s.cube)}](${base}/${b.slug}#${s.slug}): ${(sec?.headline ?? '').replace(/\n/g, ' ')} ${sec?.text ?? s.kurz}`.trim());
     });
     (b.faq ?? []).forEach((f) => lines.push(`- Frage: ${f.q} Antwort: ${f.a}`));
   }

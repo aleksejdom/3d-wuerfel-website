@@ -1,0 +1,32 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getContent } from '../lib/content';
+const content = await getContent();
+const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
+const mail = content.site.email;
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'ContactPage', '@id': `${site}/kontakt#webpage`, url: `${site}/kontakt`, inLanguage: 'de-DE',
+  name: 'Kontakt – DMW Agency, 3D-Agentur Stuttgart', dateModified: new Date().toISOString().slice(0, 10),
+  about: { '@id': `${site}/#org` },
+  mainEntity: {
+    '@type': 'ProfessionalService', '@id': `${site}/#org`, name: content.site.name, email: mail, telephone: '+49 159 06372543',
+    address: { '@type': 'PostalAddress', streetAddress: 'Arnoldstr. 16', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
+  },
+}];
+---
+<LegalPage content={content} index title="Kontakt" pageTitle="Kontakt – DMW Agency, 3D-Agentur Stuttgart" description="Kontakt zu DMW Agency, der 3D-Agentur aus Stuttgart: Projekt anfragen, E-Mail oder Telefon. Für 3D-Visualisierung, 3D-Konfigurator, AR und 3D-Websites." path="/kontakt" jsonld={jsonld}>
+  <p><strong>Sie möchten Ihr Produkt in 3D zeigen?</strong> Beschreiben Sie kurz, was Sie zeigen möchten, und schicken Sie, falls vorhanden, CAD-Daten, Pläne, Fotos oder eine Skizze. Sie bekommen innerhalb von 24 Stunden eine Rückmeldung mit einem fairen Angebot.</p>
+
+  <h2>Projekt anfragen</h2>
+  <p>Am schnellsten geht es über das Anfrageformular Ihrer Branche:</p>
+  <ul>{content.branches.map((b) => <li><a href={`/${b.slug}#anfrage`}>Anfrage für {b.name}</a></li>)}</ul>
+
+  <h2>Direkt erreichen</h2>
+  <address>
+    <p>DMW Agency · Aleksej Domowets<br />Arnoldstr. 16<br />70378 Stuttgart</p>
+    <p>E-Mail: <a href={`mailto:${mail}`}>{mail}</a><br />Telefon: <a href="tel:+4915906372543">0159 06372543</a></p>
+  </address>
+
+  <h2>Einzugsgebiet</h2>
+  <p>DMW Agency sitzt in Stuttgart und arbeitet digital für Unternehmen in ganz Deutschland, Österreich und der Schweiz. Mehr über die Arbeitsweise steht unter <a href="/ueber-uns">Über uns</a>.</p>
+</LegalPage>

@@ -39,9 +39,16 @@ const homeFaq = [
   { q: 'Was ist eine 3D-Website?', a: 'Eine 3D-Website bindet echte 3D-Modelle per WebGL direkt in die Seite ein. Besucher drehen, zerlegen oder konfigurieren Ihr Produkt selbst, ohne App und ohne Plugin. So wird Ihre Website zum Erlebnis statt zur Broschüre.' },
   { q: 'Funktioniert Augmented Reality ohne App?', a: 'Ja. Ihr 3D-Modell öffnet sich per Klick direkt im Browser auf aktuellen iPhones und Android-Smartphones und steht in Originalgröße im Raum Ihres Kunden, im Büro, in der Halle oder im Wohnzimmer.' },
   { q: 'Was kostet eine 3D-Visualisierung?', a: 'Der Preis hängt von Detailgrad, Anzahl der Ansichten und Zusatzleistungen wie 3D-Animation, Konfigurator oder AR ab. Nach einem kurzen Blick auf Ihre Daten bekommen Sie ein faires Angebot.' },
-  { q: 'Arbeitet DMW Agency nur in Stuttgart?', a: 'DMW Agency sitzt in Stuttgart und arbeitet digital für Unternehmen in ganz Deutschland, Österreich und der Schweiz: für Handwerk, Metall- und Maschinenbau, Medizintechnik, Architektur, Sanitär und Werbeagenturen.' },
+  { q: 'Ist DMW Agency auch eine Augmented-Reality-Agentur?', a: 'Ja. DMW Agency erstellt AR-Modelle aus Ihren CAD-Daten, die Kunden im Browser per Smartphone in Originalgröße in den eigenen Raum stellen. Die Modelle eignen sich für Website, Messe, Vertrieb und Social Media, auch als Teil eines 3D-Konfigurators.' },
+  { q: '3D-Visualisierung aus Stuttgart: Arbeiten Sie auch deutschlandweit?', a: 'DMW Agency sitzt in Stuttgart und arbeitet digital für Unternehmen in ganz Deutschland, Österreich und der Schweiz: für Handwerk, Metall- und Maschinenbau, Medizintechnik, Architektur, Sanitär und Werbeagenturen.' },
 ];
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
 const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${site}/#webpage`, url: `${site}/`, inLanguage: 'de-DE',
+    name: content.site.metaTitle ?? content.site.name, description: content.site.metaDescription ?? content.site.sub,
+    dateModified: BUILD_DATE, author: { '@id': `${site}/#person` }, publisher: { '@id': `${site}/#org` },
+  },
   {
     '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${site}/#org`,
     name: content.site.name, url: site, email: content.site.email,
@@ -50,7 +57,8 @@ const jsonld = [
     areaServed: ['Deutschland', 'Österreich', 'Schweiz'],
     address: { '@type': 'PostalAddress', streetAddress: 'Arnoldstr. 16', postalCode: '70378', addressLocality: 'Stuttgart', addressCountry: 'DE' },
     telephone: '+49 159 06372543',
-    founder: { '@type': 'Person', '@id': `${site}/#person`, name: content.site.trust?.person.name ?? 'Aleksej Domowets', jobTitle: '3D-Artist & Digital Designer', worksFor: { '@id': `${site}/#org` } },
+    sameAs: ['https://www.ad-d.info'],
+    founder: { '@type': 'Person', '@id': `${site}/#person`, name: content.site.trust?.person.name ?? 'Aleksej Domowets', jobTitle: '3D-Artist & Digital Designer', image: `${site}/img/aleksej.webp`, url: `${site}/ueber-uns`, sameAs: ['https://www.ad-d.info'], knowsAbout: ['3D-Visualisierung', 'Webentwicklung', 'Online-Marketing'], worksFor: { '@id': `${site}/#org` } },
     knowsAbout: ['3D-Visualisierung', '3D-Konfigurator', 'Explosionsdarstellung', 'Augmented Reality', '3D-Animation', '3D-Websites', 'Fotomontage', 'Konzeptvisualisierung'],
     hasOfferCatalog: {
       '@type': 'OfferCatalog', name: 'Branchen',
@@ -232,6 +240,7 @@ const data = {
       <section class="home-summary wrap" id="zusammenfassung" aria-labelledby="home-summary-title">
         <hgroup class="home-summary__head">
           <h2 class="h2" id="home-summary-title">Das Wichtigste<br /> in Kürze</h2>
+          <p class="stamp">Stand: <time datetime={BUILD_DATE}>{new Date(BUILD_DATE).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</time> · Aleksej Domowets, 3D-Artist</p>
         </hgroup>
         <ul class="home-summary__list">
           {content.site.summary!.map((p) => <li><Check class="home-summary__icon" size={20} stroke-width={2.2} aria-hidden="true" /><span>{p}</span></li>)}
@@ -717,7 +726,7 @@ const data = {
     document.querySelectorAll<HTMLElement>('[data-service-key]').forEach((a) => {
       const sv = list.find((x) => x.key === a.dataset.serviceKey);
       if (!sv) return;
-      if (a instanceof HTMLAnchorElement) a.href = `/${b.slug}/${sv.slug}`;
+      if (a instanceof HTMLAnchorElement) a.href = `/${b.slug}#${sv.slug}`;
       a.querySelector('[data-service-title]')!.textContent = sv.cube;
       a.querySelector('[data-service-text]')!.textContent = sv.kurz;
     });
