@@ -403,7 +403,13 @@ export async function createCubeScene(opts: SceneOptions) {
   const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number; half: number }[] = [];
 
   // short message popping up over a smashed cube
-  const WORDS = ['Produkt erleben', 'Gesehen werden', 'Verstehen', 'Mehr verkaufen!', 'Konfigurieren', 'Mehr Anfragen', 'Weniger Retouren'];
+  // every message has its own colour (background, text), all with readable contrast
+  const WORDS: [string, string, string][] = [
+    ['Produkt erleben', '#1F3A2E', '#F3EFE7'], ['Gesehen werden', '#FF6A1A', '#1A0F08'], ['Produkt verstehen', '#2F5BD8', '#FFFFFF'],
+    ['Mehr verkaufen!', '#D63A25', '#FFFFFF'], ['Konfigurieren', '#A8E6D1', '#0F1B17'], ['Mehr Anfragen', '#132447', '#F7F8FA'],
+    ['Weniger Retouren', '#F2C94C', '#1D1A10'], ['Spaß haben', '#E86FB0', '#2A0D1C'], ['Konkurrenzfähig bleiben', '#5B2DB8', '#FFFFFF'],
+    ['Mehr Leads', '#16A37B', '#FFFFFF'], ['Mehr Kundenzufriedenheit', '#1D1B19', '#FFE7B0'],
+  ];
   let lastWord = -1;
   const popWord = (at: THREE.Vector3) => {
     let i = Math.floor(Math.random() * WORDS.length);
@@ -412,11 +418,11 @@ export async function createCubeScene(opts: SceneOptions) {
     const v = at.clone().setY(at.y + S * 0.9).project(camera);
     const el = document.createElement('span');
     el.className = 'smash-pop';
-    el.textContent = WORDS[i];
+    el.textContent = WORDS[i][0];
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = `position:absolute;left:${(v.x * 0.5 + 0.5) * 100}%;top:${(-v.y * 0.5 + 0.5) * 100}%;z-index:5;pointer-events:none;
       translate:-50% -100%;white-space:nowrap;padding:10px 18px;border-radius:999px;font:600 17px/1 var(--head, sans-serif);
-      background:var(--ink, #1b1a17);color:var(--bg, #fff);box-shadow:0 10px 30px -10px rgba(0,0,0,.45)`;
+      background:${WORDS[i][1]};color:${WORDS[i][2]};box-shadow:0 10px 30px -10px rgba(0,0,0,.45)`;
     container.appendChild(el);
     gsap.timeline({ onComplete: () => el.remove() })
       .fromTo(el, { opacity: 0, y: 12, scale: 0.6, rotate: (Math.random() - 0.5) * 16 }, { opacity: 1, y: 0, scale: 1, rotate: (Math.random() - 0.5) * 6, duration: 0.35, ease: 'back.out(2.6)' })
