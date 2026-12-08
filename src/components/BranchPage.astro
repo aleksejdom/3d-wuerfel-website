@@ -214,7 +214,6 @@ const jsonld = [
                   <span class="picker__dot" style={`background:${optSwatch[opts[i]] ?? '#ddd'}`}></span>{o}
                 </button>
               ))}
-              <span class="note note--line picker__chip">{ui.variantsChip}</span>
             </div>
           </div>
         </div>
@@ -593,8 +592,15 @@ const jsonld = [
             <div class="phone">
               <span class="phone__notch"></span>
               {sec.ar.image ? <img src={sec.ar.image} alt={ui.arAlt} loading="lazy" /> : <span class="phone__fill"></span>}
+              <span class="arui" aria-hidden="true">
+                <span class="arui__live"><i></i>AR</span>
+                <span class="arui__frame"><i></i><i></i><i></i><i></i></span>
+                <span class="arui__ring"></span>
+                <span class="arui__hint">Fläche erkannt · tippen zum Platzieren</span>
+              </span>
             </div>
-            <button type="button" class="ar__open-btn" data-ar-open><Box size={18} stroke-width={1.6} />{ui.arOpen}</button>
+            <button type="button" class="ar__open-btn" data-ar-open><span class="ar__open-tag">AR</span><Box size={20} stroke-width={1.8} /><span>{ui.arOpen}</span></button>
+            <p class="ar__open-note">Im Browser, ohne App</p>
           </div>
         </div>
       </div>
@@ -1032,9 +1038,9 @@ const jsonld = [
   .tile--slim img { object-position: 50% 50%; transform: scale(2.6); transform-origin: 52% 58%; }
   .tile__note { position: absolute; left: 14px; bottom: 14px; z-index: 2; }
   .tile--panel img, .tile--panel img.is-on { object-position: 8% 50%; filter: blur(6px) saturate(.9); scale: 1.12; }
-  .picker { position: absolute; inset: 7% 8%; border-radius: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; align-content: center; justify-items: center; padding: 22px; }
-  .picker__opt { display: flex; flex-direction: column; align-items: center; gap: 10px; background: none; border: 0; cursor: pointer; font-size: 15px; padding: 4px; }
-  .picker__dot { width: clamp(54px, 5.2vw, 84px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), 0 6px 16px rgb(0 0 0 / .12); outline: 3px solid transparent; outline-offset: 4px; transition: outline-color .3s, scale .3s var(--ease); }
+  .picker { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(80%, 290px); border-radius: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; align-content: center; justify-items: center; padding: 22px 14px; }
+  .picker__opt { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; cursor: pointer; font-size: 14px; padding: 4px; }
+  .picker__dot { width: clamp(46px, 4.2vw, 66px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), 0 6px 16px rgb(0 0 0 / .12); outline: 3px solid transparent; outline-offset: 4px; transition: outline-color .3s, scale .3s var(--ease); }
   .picker__opt[aria-pressed='true'] .picker__dot { outline-color: var(--accent); }
   .picker__opt:hover .picker__dot { scale: 1.05; }
   .picker__chip { grid-column: 1 / -1; background: color-mix(in oklab, #fff 70%, transparent); margin-top: 6px; }
@@ -1123,7 +1129,7 @@ const jsonld = [
   .tiles__note { margin-top: auto; color: var(--muted); font-size: 14px; line-height: 1.5; }
   @media (max-width: 900px) { .tiles { grid-template-columns: 1fr; } }
   .split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 20px; align-items: center; }
-  .picker--plain { position: static; padding: 0; }
+  .picker--plain { position: static; padding: 0; translate: none; width: auto; }
 
   /* 02 compare */
   .compare { position: relative; aspect-ratio: 4 / 3; }
@@ -1192,6 +1198,26 @@ const jsonld = [
   .ar__phone-card--solo .phone { width: min(200px, 72%); }
   .ar__open-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--accent-ink); color: var(--accent); font: 600 14px/1 var(--sans); cursor: pointer; transition: transform .3s var(--ease), opacity .3s; }
   .ar__open-btn:hover { transform: translateY(-2px); opacity: .92; }
+  /* AR call to action: bigger, labelled AR and gently pulsing so the tile reads as an AR app */
+  .ar__phone-card--solo .ar__open-btn { position: relative; padding: 17px 20px; font-size: 16px; gap: 10px; box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
+  .ar__phone-card--solo .ar__open-btn::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--accent-ink); opacity: 0; animation: ar-cta 2.6s ease-out infinite; pointer-events: none; }
+  @keyframes ar-cta { 0% { opacity: .55; transform: scale(.98); } 70%, 100% { opacity: 0; transform: scale(1.07); } }
+  .ar__open-tag { padding: 4px 7px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: 700 11px/1 var(--mono); letter-spacing: .08em; }
+  .ar__open-note { margin: -6px 0 0; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in oklab, var(--accent-ink) 75%, transparent); }
+  /* AR overlay inside the phone: live badge, scan corners, placement ring on the floor */
+  .arui { position: absolute; inset: 0; z-index: 1; border-radius: 27px; pointer-events: none; }
+  .arui__live { position: absolute; top: 32px; left: 12px; display: flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; font: 700 10px/1 var(--mono); letter-spacing: .1em; }
+  .arui__live i { width: 6px; height: 6px; border-radius: 50%; background: #3ddc84; animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .arui__frame i { position: absolute; width: 18px; height: 18px; border: 2px solid #fff; filter: drop-shadow(0 0 3px rgb(0 0 0 / .5)); }
+  .arui__frame i:nth-child(1) { top: 24%; left: 12%; border-right: 0; border-bottom: 0; }
+  .arui__frame i:nth-child(2) { top: 24%; right: 12%; border-left: 0; border-bottom: 0; }
+  .arui__frame i:nth-child(3) { bottom: 22%; left: 12%; border-right: 0; border-top: 0; }
+  .arui__frame i:nth-child(4) { bottom: 22%; right: 12%; border-left: 0; border-top: 0; }
+  .arui__ring { position: absolute; left: 50%; bottom: 23%; width: 58%; aspect-ratio: 3 / 1; translate: -50% 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / .2), 0 0 18px rgb(255 255 255 / .5); animation: ar-ring 2.4s ease-in-out infinite; }
+  @keyframes ar-ring { 50% { transform: scale(1.08); opacity: .7; } }
+  .arui__hint { position: absolute; left: 10%; right: 10%; bottom: 8%; padding: 6px 8px; border-radius: 10px; background: rgb(0 0 0 / .62); color: #fff; font: 500 9.5px/1.3 var(--sans); text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .arui__ring, .arui__live i, .ar__phone-card--solo .ar__open-btn::after { animation: none; } }
   .ar__body--split .viewer--soft { aspect-ratio: 4 / 3; }
   .viewer--soft[data-kind='schuh'] { background: radial-gradient(120% 90% at 50% 30%, #eef0f4 0%, #cfd4dd 62%, #b7bdc9 100%); }
   .ar__config { padding: 22px; display: flex; flex-direction: column; gap: 22px; border-radius: 28px; }
@@ -1558,7 +1584,7 @@ const jsonld = [
     .tile--main { aspect-ratio: 4 / 3; }
     .tile--slim { display: none; }
     .tile--panel { min-height: 0; padding: 14px; }
-    .tile--panel .picker { position: relative; inset: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; padding: 18px 10px 16px; border-radius: 20px; align-items: start; }
+    .tile--panel .picker { position: relative; inset: auto; left: auto; top: auto; translate: none; width: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; padding: 18px 10px 16px; border-radius: 20px; align-items: start; }
     .tile--panel .picker__opt { gap: 8px; font-size: 12.5px; padding: 2px; text-align: center; line-height: 1.2; min-width: 0; width: 100%; hyphens: auto; overflow-wrap: anywhere; }
     .tile--panel .picker__dot { width: clamp(44px, 13vw, 56px); outline-offset: 3px; }
     .tile--panel .picker__chip { justify-self: center; margin-top: 2px; }

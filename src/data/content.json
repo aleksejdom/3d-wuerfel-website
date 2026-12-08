@@ -788,7 +788,9 @@
             "/media/architektur-haus-klinker.webp",
             "/media/architektur-haus-beton.webp"
           ],
-          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-konfigurator-ui.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/architektur-konfigurator-ui.webp",
+          "detail": "20% 62%",
+          "detailZoom": 1.12
         },
         "visualisierung": {
           "headline": "Vom Plan zum Verkauf.",
