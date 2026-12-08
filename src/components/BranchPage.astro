@@ -202,7 +202,7 @@ const jsonld = [
           <figure class="tile tile--main media" data-fx>
             {konfigImages.map((src, i) => <img src={src} alt={`${ui.subject} in ${sec.konfigurator.options?.[i] ?? ''}`} data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
           </figure>
-          <figure class="tile tile--slim media" aria-label="Detailansicht der Oberfläche">
+          <figure class="tile tile--slim media" aria-label="Detailansicht der Oberfläche" data-detail={sec.konfigurator.detail ?? '52% 58%'}>
             {konfigImages.map((src, i) => <img src={src} alt="" data-i={i} class={i === 0 ? 'is-on' : ''} loading="lazy" />)}
             <span class="note tile__note">Detail · Oberfläche</span>
           </figure>
@@ -1981,7 +1981,7 @@ const jsonld = [
 
     // parallax inside every photo (the frame stays, the picture drifts)
     gsap.utils.toArray<HTMLElement>('.intro__media img, .tile--main img, .tile--slim img, .room img, .sketch img, .compare--wide img').forEach((img) => {
-      gsap.set(img, { height: '116%', top: '-8%', ...(img.closest('.tile--slim') ? { scale: 2.6, transformOrigin: '52% 58%' } : {}) });
+      gsap.set(img, { height: '116%', top: '-8%', ...(img.closest('.tile--slim') ? { scale: 2.6, transformOrigin: img.closest<HTMLElement>('.tile--slim')!.dataset.detail ?? '52% 58%' } : {}) });
       gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 

@@ -557,7 +557,8 @@
             "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-einheit-sand.webp",
             "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-einheit-weiss.webp"
           ],
-          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-konfigurator-ui.webp"
+          "cardImage": "https://cms.digital-3d.de/wp-content/uploads/2026/12/medizin-konfigurator-ui.webp",
+          "detail": "30% 33%"
         },
         "visualisierung": {
           "headline": "Aus CAD wird Vertrauen.",
@@ -673,8 +674,8 @@
       "hero": {
         "kicker": "Für Medizintechnik, Dental & Praxen",
         "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
-        "lead": "DMW Agency macht aus CAD-Daten, Grundriss oder Skizze Produktbilder, Explosionsdarstellungen, AR-Modelle und Praxis-Rundgänge für Medizintechnik, Dental und Praxen. Ihre Kunden sehen jedes Detail, bevor produziert oder umgebaut wird, und entscheiden mit Vertrauen.",
-        "highlight": "entscheiden mit Vertrauen",
+        "lead": "Wir machen sichtbar, was noch nicht existiert. Aus CAD-Daten, Grundrissen und Skizzen entwickelt DMW Agency fotorealistische Produktvisualisierungen, präzise Explosionsdarstellungen, interaktive AR-Modelle und virtuelle Praxisrundgänge für Medizintechnik, Dentalindustrie und Arztpraxen. So werden komplexe Produkte verständlich, Räume erlebbar und Kaufentscheidungen einfacher – lange bevor produziert oder umgebaut wird.",
+        "highlight": "lange bevor produziert oder umgebaut wird",
         "statement": "Wir machen Medizintechnik und Praxisräume verständlich, bevor sie gebaut werden.",
         "proof": [
           "Aus STEP, SolidWorks & Fusion",

@@ -17,6 +17,8 @@ export interface Section {
   /** picture for the stacked overview card, if different from the section image */
   cardImage?: string;
   /** photo montage: switchable elements and one picture per combination (index = bit mask) */
+  /** configurator: focus point (x% y%) of the zoomed detail tile */
+  detail?: string;
   layers?: string[];
   combos?: string[];
   imageBefore?: string;
