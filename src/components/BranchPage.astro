@@ -618,7 +618,7 @@ const jsonld = [
       </header>
       <div class="bento">
         <article class="bento__card bento__card--big">
-          <p class="kicker">Individuelles Webdesign</p>
+          <p class="kicker">Moderne Website mit 3D-Elementen</p>
           <div class="laptop">
             <div class="laptop__lid">
               <span class="laptop__cam" aria-hidden="true"></span>
@@ -917,7 +917,8 @@ const jsonld = [
   </div>
   <button type="button" class="dial__fab" data-dial-toggle aria-expanded="false" aria-controls="dial-menu">
     <span class="vh" data-dial-label>Leistungen öffnen, Abschnitt</span>
-    <span class="dial__count" data-dial-count>1/8</span>
+    <span class="dial__burger" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="dial__count" data-dial-count aria-hidden="true">1/8</span>
     <X class="dial__x" size={24} stroke-width={2} aria-hidden="true" />
   </button>
 
@@ -1658,7 +1659,11 @@ const jsonld = [
       box-shadow: 0 10px 28px rgb(0 0 0 / .28), 0 2px 6px rgb(0 0 0 / .18); transition: scale .3s var(--ease), background .3s;
     }
     .dial__fab:active { scale: .94; }
-    .dial__count { font: 600 14px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; transition: opacity .2s, scale .3s var(--ease); }
+    .dial__burger { display: grid; gap: 5px; width: 22px; transition: opacity .2s, scale .3s var(--ease); }
+    .dial__burger i { display: block; height: 2px; border-radius: 2px; background: currentColor; }
+    .dial__burger i:nth-child(2) { width: 70%; justify-self: end; }
+    .dial__count { position: absolute; top: -6px; left: -6px; min-width: 30px; padding: 4px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 10px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; box-shadow: 0 2px 6px rgb(0 0 0 / .25); transition: opacity .2s, scale .3s var(--ease); }
+    .dial__fab[aria-expanded='true'] .dial__burger { opacity: 0; scale: .5; }
     .dial__fab :global(.dial__x) { position: absolute; opacity: 0; scale: .5; rotate: -90deg; transition: opacity .2s, scale .35s var(--ease), rotate .35s var(--ease); }
     .dial__fab[aria-expanded='true'] .dial__count { opacity: 0; scale: .5; }
     .dial__fab[aria-expanded='true'] :global(.dial__x) { opacity: 1; scale: 1; rotate: 0deg; }
@@ -1677,15 +1682,15 @@ const jsonld = [
     .dial__item {
       --a: calc(var(--base, 0deg) + var(--i) * var(--step, 17deg) + var(--rot, 0deg));
       position: absolute; right: 0; top: -22px; height: 44px; display: flex; align-items: center; justify-content: flex-end;
-      padding-right: 58px; transform-origin: 100% 50%; transform: rotate(var(--a)); white-space: nowrap; text-decoration: none;
-      color: var(--ink); font: 500 17px/1 var(--head); letter-spacing: -0.01em; opacity: 0; transition: opacity .35s var(--ease);
+      padding-right: 86px; transform-origin: 100% 50%; transform: rotate(var(--a)); white-space: nowrap; text-decoration: none;
+      color: var(--ink); font: 500 16px/1 var(--head); letter-spacing: -0.01em; opacity: 0; transition: opacity .35s var(--ease);
     }
     .dial__item span { display: inline-block; padding: 8px 4px; transition: scale .3s var(--ease), color .3s, font-weight .3s; transform-origin: 100% 50%; }
     .dial:global(.is-open) .dial__item { transition-delay: calc(var(--i) * 25ms); }
     .dial__item:global(.is-focus) span { font-weight: 700; scale: 1.14; }
     .dial__item:global(.is-current) span::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
     .dial__wheel:global(.is-snapping) .dial__item { transition: transform .35s var(--ease), opacity .35s var(--ease); }
-    .dial__hint { position: absolute; left: 20px; bottom: calc(38px + env(safe-area-inset-bottom)); margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); opacity: 0; transition: opacity .3s .3s; }
+    .dial__hint { position: absolute; left: 20px; top: calc(96px + env(safe-area-inset-top)); margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); opacity: 0; transition: opacity .3s .3s; }
     .dial:global(.is-open) .dial__hint { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { .dial__bg, .dial__item, .dial__fab :global(*) { transition: none !important; } }
   }
@@ -2032,6 +2037,21 @@ const jsonld = [
     }),
   );
 
+  // phone: the carousel is driven by the page scroll. The section pins, vertical scrolling moves the slides
+  // sideways, and after the last slide the page scrolls on as normal.
+  if (car && car.children.length > 1) {
+    gsap.matchMedia().add('(max-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      const section = car.closest('section')!;
+      const max = () => car.scrollWidth - car.clientWidth;
+      car.style.scrollSnapType = 'none';
+      const st = ScrollTrigger.create({
+        trigger: car, pin: section, start: 'center 52%', end: () => `+=${max() * 1.15}`, anticipatePin: 1, invalidateOnRefresh: true,
+        onUpdate: (self) => { car.scrollLeft = self.progress * max(); },
+      });
+      return () => { st.kill(); car.style.scrollSnapType = ''; };
+    });
+  }
+
   // section reveal
   // headlines: hero words rise out of a line mask on load;
   // all other headlines start grey and fill word by word while scrolling (scroll-driven text fill)
@@ -2206,23 +2226,35 @@ const jsonld = [
     const wheel = dial.querySelector<HTMLElement>('[data-dial-wheel]')!;
     const fab = document.querySelector<HTMLButtonElement>('[data-dial-toggle]')!;
     const dItems = [...wheel.querySelectorAll<HTMLAnchorElement>('[data-dial-item]')];
-    const STEP = 17, FOCUS = 45;                       // degrees between labels; the focused label sits on the diagonal
+    // endless loop: all labels share one arc (N × STEP fits inside the visible quarter), turning wraps around
+    const N = dItems.length, STEP = 12.5, FOCUS = 50, TOTAL = N * STEP, HALF = TOTAL / 2;
     let rot = 0, open = false;
-    const focusOf = () => Math.round(-rot / STEP);
+    const mod = (v: number, m: number) => ((v % m) + m) % m;
+    const focusOf = () => mod(Math.round(-rot / STEP), N);
     const paint = () => {
-      const f = Math.min(dItems.length - 1, Math.max(0, focusOf()));
+      const f = focusOf();
       dItems.forEach((it, k) => {
-        const a = FOCUS + k * STEP + rot;
+        const off = mod(k * STEP + rot + HALF, TOTAL) - HALF;   // -HALF … HALF around the focus
+        const a = FOCUS + off;
+        const prev = Number(it.dataset.a ?? a);
+        it.style.transition = Math.abs(a - prev) > HALF ? 'none' : '';   // a label wrapping to the other end jumps, it does not sweep
+        it.dataset.a = String(a);
         it.style.setProperty('--a', `${a}deg`);
         it.style.transform = `rotate(${a}deg)`;
-        const d = Math.abs(a - FOCUS) / STEP;
-        it.style.opacity = open ? String(a < -12 || a > 102 ? 0 : Math.max(0.18, 1 - d * 0.26)) : '0';
-        it.style.pointerEvents = open && a > -12 && a < 102 ? 'auto' : 'none';
+        const d = Math.abs(off) / STEP;
+        const edge = Math.min(1, (HALF + STEP * 0.5 - Math.abs(off)) / (STEP * 0.5));   // all labels stay visible; only a label crossing the seam fades
+        it.style.opacity = open ? String(Math.max(0.45, 1 - d * 0.14) * Math.max(0, edge)) : '0';
+        it.style.pointerEvents = open && edge > 0.3 ? 'auto' : 'none';
         it.classList.toggle('is-focus', k === f);
         it.tabIndex = open ? 0 : -1;
       });
     };
-    const snapTo = (k: number) => { rot = -Math.min(dItems.length - 1, Math.max(0, k)) * STEP; wheel.classList.add('is-snapping'); paint(); setTimeout(() => wheel.classList.remove('is-snapping'), 380); };
+    /** turn the shortest way so that label k sits in focus */
+    const snapTo = (k: number) => {
+      let target = -k * STEP;
+      target += Math.round((rot - target) / TOTAL) * TOTAL;
+      rot = target; wheel.classList.add('is-snapping'); paint(); setTimeout(() => wheel.classList.remove('is-snapping'), 380);
+    };
     const setOpen = (v: boolean) => {
       open = v; dial.classList.toggle('is-open', v);
       fab.setAttribute('aria-expanded', String(v)); fab.querySelector('[data-dial-label]')!.textContent = v ? 'Leistungen schließen, Abschnitt' : 'Leistungen öffnen, Abschnitt';
@@ -2233,7 +2265,7 @@ const jsonld = [
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); fab.focus(); } });
     dial.addEventListener('keydown', (e) => {
       if (!open || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-      e.preventDefault(); const k = focusOf() + (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? 1 : -1); snapTo(k); dItems[Math.min(dItems.length - 1, Math.max(0, k))].focus({ preventScroll: true });
+      e.preventDefault(); const k = mod(focusOf() + (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? 1 : -1), N); snapTo(k); dItems[k].focus({ preventScroll: true });
     });
     // drag to turn: angle of the thumb around the button centre
     const centre = () => { const r = fab.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
@@ -2250,8 +2282,7 @@ const jsonld = [
       drag.moved = Math.max(drag.moved, Math.abs(d));
       if (drag.moved < 3) return;
       dial.setPointerCapture(e.pointerId);
-      const min = -(dItems.length - 1) * STEP - 10, max = 10;
-      rot = Math.min(max, Math.max(min, drag.rot + d));
+      rot = drag.rot + d;
       paint();
     });
     const end = (e: PointerEvent) => {
