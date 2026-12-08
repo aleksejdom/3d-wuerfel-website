@@ -618,10 +618,20 @@ const jsonld = [
               <span class="laptop__cam" aria-hidden="true"></span>
               <div class="browser">
                 <span class="browser__bar"><i></i><i></i><i></i><span>{web?.domain ?? 'ihre-website.de'}</span></span>
-                <div class="browser__page">
-                  {web?.site ? <img src={web.site} alt="" loading="lazy" /> : <span class="browser__fill"></span>}
+                <div class="browser__page" data-site>
+                  <div class="browser__scroll">
+                    <div class="browser__first">
+                      {web?.site ? <img src={web.site} alt="" loading="lazy" /> : <span class="browser__fill"></span>}
+                      <span class="browser__hero">{ui.browserHero}<small data-cta>Jetzt anfragen</small></span>
+                    </div>
+                    <div class="browser__more" aria-hidden="true">
+                      <span class="browser__h"></span>
+                      <span class="browser__cards">{feed.slice(1, 4).map((src) => <span><img src={src} alt="" loading="lazy" /><i></i><i></i></span>)}</span>
+                      <span class="browser__band"><i></i><i></i><b></b></span>
+                    </div>
+                  </div>
                   <span class="browser__nav"><b>{web?.domain?.split('.')[0].replace(/-/g, ' ') ?? branch.name}</b><span>Leistungen · Projekte · Kontakt</span></span>
-                  <span class="browser__hero">{ui.browserHero}<small>Jetzt anfragen</small></span>
+                  <svg class="browser__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round" /></svg>
                 </div>
               </div>
             </div>
@@ -638,7 +648,7 @@ const jsonld = [
               <li class="serp__row"><span class="serp__pos">·</span><span class="serp__hit serp__hit--ghost"><small></small><strong></strong></span></li>
             </ol>
           </div>
-          <p class="bento__stat"><b data-count="1" data-from="9" data-prefix="Platz ">Platz 1</b><span>bei Google für Ihre Leistung</span></p>
+          <p class="bento__stat"><b data-countup="1" data-from="9" data-prefix="Platz ">Platz 1</b><span>bei Google für Ihre Leistung</span></p>
         </article>
         <article class="bento__card">
           <p class="kicker">Social Media Content</p>
@@ -646,17 +656,21 @@ const jsonld = [
             <span class="ig__top"><b>{handle}</b><MoreHorizontal size={12} /></span>
             <span class="ig__head">
               <span class="ig__avatar">{feed[0] ? <img src={feed[0]} alt="" loading="lazy" /> : null}</span>
-              <span class="ig__stats"><span><b>{feed.length * 14}</b>Beiträge</span><span><b>2.481</b>Follower</span><span><b>312</b>Gefolgt</span></span>
+              <span class="ig__stats"><span><b>{feed.length * 14}</b>Beiträge</span><span><b data-followers>2.481</b>Follower</span><span><b>312</b>Gefolgt</span></span>
             </span>
             <span class="ig__tabs"><Grid3x3 size={11} /><Clapperboard size={11} /></span>
-            <span class="ig__grid">
-              {feed.map((src, i) => <span class={`ig__post${i === 1 ? ' ig__post--reel' : ''}`}><img src={src} alt="" loading="lazy" />{i === 1 && <Play size={9} />}</span>)}
+            <span class="ig__feed">
+              <span class="ig__grid ig__grid--scroll">
+                {[...feed, ...feed].map((src, i) => <span class={`ig__post${i % feed.length === 1 ? ' ig__post--reel' : ''}`}><img src={src} alt="" loading="lazy" />{i % feed.length === 1 && <Play size={9} />}</span>)}
+              </span>
+              <span class="ig__like" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.7 1.2 5.3 3 1.6-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg></span>
+              <span class="ig__toast" aria-hidden="true">+ 1 Anfrage über Instagram</span>
             </span>
           </div>
         </article>
         <article class="bento__card bento__card--chart" data-chart>
           <p class="kicker">Mehr Anfragen</p>
-          <p class="bento__stat"><b data-count="184" data-prefix="+" data-suffix=" %">+184 %</b><span>Anfragen in 12 Monaten</span></p>
+          <p class="bento__stat"><b data-countup="184" data-prefix="+" data-suffix=" %">+184 %</b><span>Anfragen in 12 Monaten</span></p>
           <svg class="growth" viewBox="0 0 300 138" preserveAspectRatio="none" aria-hidden="true">
             <defs><linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs>
             {[0.25, 0.5, 0.75].map((f) => <line class="growth__grid" x1="0" x2="300" y1={120 * f} y2={120 * f} />)}
@@ -1236,7 +1250,33 @@ const jsonld = [
   .browser__bar i { width: 9px; height: 9px; border-radius: 50%; background: #d4cfc7; }
   .browser__bar span { margin-left: 10px; padding: 3px 12px; border-radius: 6px; background: #fff; }
   .browser__page { position: relative; flex: 1; min-height: 0; }
-  .browser__page img, .browser__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: linear-gradient(135deg, #d9c5a8, #a8885f); }
+  .browser__page { overflow: hidden; }
+  .browser__scroll { position: absolute; inset: 0; }
+  .browser__first { position: relative; height: 100%; }
+  .browser__first > img, .browser__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: linear-gradient(135deg, #d9c5a8, #a8885f); }
+  /* the rest of the page below the hero: headline bar, three project cards, a CTA band */
+  .browser__more { background: #fff; padding: 6% 7%; display: flex; flex-direction: column; gap: 10px; }
+  .browser__h { height: 12px; width: 46%; border-radius: 4px; background: #1b1a17; opacity: .85; }
+  .browser__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .browser__cards span { display: flex; flex-direction: column; gap: 5px; }
+  .browser__cards img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; background: #e9e6e1; }
+  .browser__cards i, .browser__band i { display: block; height: 6px; border-radius: 3px; background: #e2dfda; }
+  .browser__cards i + i { width: 60%; }
+  .browser__band { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; padding: 12px; border-radius: 8px; background: color-mix(in oklab, var(--accent) 14%, #fff); }
+  .browser__band b { width: 60px; height: 18px; border-radius: 5px; background: var(--accent); }
+  .browser__cursor { position: absolute; z-index: 3; left: 0; top: 0; width: 18px; height: 18px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); opacity: 0; }
+  /* when visible: the page scrolls down and back, the cursor glides to the button and clicks */
+  .is-live .browser__scroll { animation: site-scroll 9s cubic-bezier(.6,0,.2,1) infinite; }
+  .is-live .browser__cursor { animation: site-cursor 9s cubic-bezier(.5,0,.2,1) infinite; }
+  .is-live [data-cta] { animation: site-click 9s infinite; }
+  @keyframes site-scroll { 0%, 14% { transform: none; } 34%, 52% { transform: translateY(-62%); } 70%, 100% { transform: none; } }
+  @keyframes site-cursor {
+    0%, 70% { opacity: 0; transform: translate(70%, 40%); left: 60%; top: 30%; }
+    74% { opacity: 1; left: 60%; top: 30%; transform: none; }
+    86%, 94% { opacity: 1; left: 15%; top: 80%; transform: none; }
+    100% { opacity: 0; left: 15%; top: 80%; }
+  }
+  @keyframes site-click { 0%, 87% { transform: none; box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 60%, transparent); } 89% { transform: scale(.94); } 92% { transform: none; box-shadow: 0 0 0 10px transparent; } 100% { transform: none; } }
   .browser__nav { position: absolute; left: 0; right: 0; top: 0; display: flex; white-space: nowrap; gap: 10px; justify-content: space-between; padding: 10px 16px; background: rgb(255 255 255 / .9); font-size: 12px; text-transform: capitalize; }
   .browser__nav { color: #1b1a17; }
   .browser__nav span { color: #5f5c57; text-transform: none; }
@@ -1278,6 +1318,16 @@ const jsonld = [
   .ig__tabs { display: flex; justify-content: space-around; padding: 5px 0; border-top: 1px solid #eee; color: #111; }
   .ig__tabs :global(svg:last-child) { opacity: .4; }
   .ig__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
+  .ig__feed { position: relative; flex: 1; overflow: hidden; }
+  .is-live .ig__grid--scroll { animation: feed-scroll 16s linear infinite; }
+  @keyframes feed-scroll { to { transform: translateY(-50%); } }
+  .ig__like { position: absolute; left: 50%; top: 38%; width: 46px; height: 46px; margin: -23px; opacity: 0; }
+  .ig__like svg { width: 100%; height: 100%; fill: #ff3b5c; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .3)); }
+  .is-live .ig__like { animation: like-pop 4s 1.2s ease-out infinite; }
+  @keyframes like-pop { 0% { opacity: 0; transform: scale(.3); } 8% { opacity: 1; transform: scale(1.15); } 14% { transform: scale(.95); } 20% { transform: scale(1); opacity: 1; } 32%, 100% { opacity: 0; transform: scale(1.3) translateY(-10px); } }
+  .ig__toast { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 7px 8px; border-radius: 8px; background: rgb(255 255 255 / .94); box-shadow: 0 6px 16px rgb(0 0 0 / .18); font: 600 8px/1.2 system-ui, sans-serif; color: #111; opacity: 0; transform: translateY(12px); }
+  .is-live .ig__toast { animation: toast 8s 3s ease-out infinite; }
+  @keyframes toast { 0% { opacity: 0; transform: translateY(12px); } 6%, 40% { opacity: 1; transform: none; } 48%, 100% { opacity: 0; transform: translateY(12px); } }
   .ig__post { position: relative; aspect-ratio: 4 / 5; background: #e9e6e1; overflow: hidden; }
   .ig__post img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ig__post :global(svg) { position: absolute; right: 4px; top: 4px; color: #fff; fill: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
@@ -1607,6 +1657,7 @@ const jsonld = [
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { SplitText } from 'gsap/SplitText';
   import { initViewers } from '../scripts/three/viewer';
+  import { attachLoader } from '../scripts/three/loader';
   import { initHoverShaders } from '../scripts/three/hover-shader';
   import { initAR } from '../scripts/ar';
   import { track } from '../scripts/track';
@@ -1640,6 +1691,7 @@ const jsonld = [
     img.addEventListener('error', () => (img.style.visibility = 'hidden')),
   );
 
+  document.querySelectorAll<HTMLElement>('[data-viewer], [data-grip-stage], [data-ear-stage], [data-drain-stage]').forEach((st) => attachLoader(st));
   initViewers();
   const gripRoot = document.querySelector<HTMLElement>('[data-grip]');
   if (gripRoot) {
@@ -1802,8 +1854,8 @@ const jsonld = [
   if (chartEl) new IntersectionObserver(([e]) => chartEl.classList.toggle('is-in', e.isIntersecting), { threshold: 0.35 }).observe(chartEl);
 
   // counters in the bento (+184 %, Platz 1) run once when they come into view
-  document.querySelectorAll<HTMLElement>('.bento [data-count]').forEach((el) => {
-    const to = Number(el.dataset.count), from = Number(el.dataset.from ?? 0), pre = el.dataset.prefix ?? '', suf = el.dataset.suffix ?? '';
+  document.querySelectorAll<HTMLElement>('.bento [data-countup]').forEach((el) => {
+    const to = Number(el.dataset.countup), from = Number(el.dataset.from ?? 0), pre = el.dataset.prefix ?? '', suf = el.dataset.suffix ?? '';
     el.textContent = `${pre}${from}${suf}`;
     new IntersectionObserver(([e], o) => {
       if (!e.isIntersecting) return; o.disconnect();
@@ -1811,6 +1863,12 @@ const jsonld = [
       gsap.to(v, { n: to, duration: 1.8, delay: 0.5, ease: 'power2.out', onUpdate: () => (el.textContent = `${pre}${Math.round(v.n)}${suf}`) });
     }, { threshold: 0.5 }).observe(el);
   });
+
+  // web and social cards animate only while on screen; the follower count keeps ticking up
+  document.querySelectorAll<HTMLElement>('.bento__card--big, .bento__card:has(.mini-phone)').forEach((card) =>
+    new IntersectionObserver(([e]) => card.classList.toggle('is-live', e.isIntersecting), { threshold: 0.3 }).observe(card));
+  const fol = document.querySelector<HTMLElement>('[data-followers]');
+  if (fol) { let n = 2481; setInterval(() => { if (fol.closest('.is-live')) { n += 1 + Math.round(Math.random() * 2); fol.textContent = n.toLocaleString('de-DE'); } }, 1800); }
 
   // search card: the query is typed, then the own result climbs to position 1
   const serp = document.querySelector<HTMLElement>('[data-serp]');
@@ -2017,7 +2075,6 @@ const jsonld = [
     if (document.querySelector('.bento')) {
       gsap.from('.bento__card', { y: 50, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, scrollTrigger: once('.bento') });
       gsap.fromTo('.laptop__lid', { rotateX: -38 }, { rotateX: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center center', scrub: true } });
-      gsap.fromTo('.ig__post', { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out', stagger: 0.06, delay: 0.6, scrollTrigger: once('.bento') });
       gsap.fromTo('.mini-phone', { yPercent: 35 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'center 40%', scrub: true } });
       gsap.from('.bento__card--green li', { x: -24, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1, delay: 0.4, scrollTrigger: once('.bento__card--green') });
     }

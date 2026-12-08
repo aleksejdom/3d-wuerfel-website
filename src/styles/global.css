@@ -169,3 +169,20 @@ body[data-branch='architektur'] .cta { background: radial-gradient(55% 70% at 92
 body.font-serif { --head: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif; }
 body.font-serif :is(h1, h2, h3) { font-weight: 500; letter-spacing: -0.022em; line-height: 1.02; }
 body.font-serif .nav__logo { font-family: 'General Sans', 'Schibsted Grotesk', system-ui, sans-serif; }
+
+/* 3D loading state (src/scripts/three/loader.ts) */
+.ld3d { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; transition: opacity .5s ease; }
+.ld3d.is-done { opacity: 0; }
+.ld3d__cubes { position: relative; width: 64px; height: 64px; transform: rotateX(-30deg) rotateY(45deg); transform-style: preserve-3d; }
+.ld3d__cubes i { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border-radius: 4px; background: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 60%, #fff); animation: ld3d 1.6s cubic-bezier(.6,0,.2,1) infinite; }
+.ld3d__cubes i:nth-child(2) { animation-delay: .2s; opacity: .75; }
+.ld3d__cubes i:nth-child(3) { animation-delay: .4s; opacity: .5; }
+@keyframes ld3d {
+  0%, 100% { transform: translate3d(-20px, 0, 0) rotate(0deg) scale(.8); }
+  25% { transform: translate3d(0, -20px, 0) rotate(90deg) scale(1); }
+  50% { transform: translate3d(20px, 0, 0) rotate(180deg) scale(.8); }
+  75% { transform: translate3d(0, 20px, 0) rotate(270deg) scale(1); }
+}
+.ld3d__txt { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ld3d__pct { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .ld3d__cubes i { animation: none; } }
