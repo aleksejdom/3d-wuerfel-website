@@ -15,13 +15,13 @@ const year = new Date().getFullYear();
         <a class="sf__mail" href={`mailto:${content.site.email}`}>{content.site.email} <ArrowUpRight size={22} stroke-width={1.6} /></a>
       </div>
       <nav class="sf__cols" aria-label="Fußnavigation">
-        <details class="sf__col sf__col--wide" open data-acc>
-          <summary class="sf__label">Leistungen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
-          <ul>{services.map((s) => <li><a href={`/${current.slug}#${s.slug}`}>{s.cube.replace(/­/g, '')}</a></li>)}</ul>
-        </details>
         <details class="sf__col" open data-acc>
           <summary class="sf__label">Branchen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
           <ul>{content.branches.map((b) => <li><a href={`/${b.slug}`} aria-current={b.slug === branch?.slug ? 'page' : undefined}>{b.name}</a></li>)}</ul>
+        </details>
+        <details class="sf__col sf__col--wide" open data-acc>
+          <summary class="sf__label">Leistungen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
+          <ul>{services.map((s) => <li><span>{s.cube.replace(/­/g, '')}</span></li>)}</ul>
         </details>
         <details class="sf__col" open data-acc>
           <summary class="sf__label">Kontakt<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
@@ -71,7 +71,7 @@ const year = new Date().getFullYear();
   .sf__line { margin: 0; font: 600 clamp(34px, 3.6vw, 56px)/1 var(--head); letter-spacing: -0.045em; }
   .sf__mail { display: inline-flex; align-items: center; gap: 10px; font: 400 clamp(20px, 1.8vw, 28px)/1.2 var(--head); color: rgb(244 242 238 / .62); text-decoration: none; letter-spacing: -0.01em; transition: color .3s; }
   .sf__mail:hover { color: #fff; }
-  .sf__cols { display: grid; grid-template-columns: 1.3fr 1fr .8fr; gap: 32px; }
+  .sf__cols { display: grid; grid-template-columns: 1fr 1.3fr .8fr; gap: 32px; }
   .sf__label { margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px solid rgb(255 255 255 / .16); font: 400 13px/1 var(--mono); color: rgb(244 242 238 / .55); }
   .sf__col summary { list-style: none; display: flex; align-items: center; justify-content: space-between; cursor: default; }
   .sf__col summary::-webkit-details-marker { display: none; }
@@ -79,6 +79,7 @@ const year = new Date().getFullYear();
   .sf__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .sf__col--wide ul { grid-template-columns: 1fr 1fr; column-gap: 20px; }
   .sf__col a { color: #f4f2ee; text-decoration: none; font-size: 15px; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ease); }
+  .sf__col li > span { color: rgb(244 242 238 / .78); font-size: 15px; font-weight: 500; }
   .sf__col a.sf__ico { display: inline-flex; align-items: center; gap: 10px; }
   .sf__pedal { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
   .sf__col a:hover, .sf__col a[aria-current] { background-size: 100% 1px; }
