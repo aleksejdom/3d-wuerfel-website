@@ -277,8 +277,19 @@ export function showerFittings(add: (m: THREE.Mesh) => THREE.Mesh, g: THREE.Grou
   { const hh = hm(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.022, 48), chrome)); hh.rotation.x = Math.PI / 2; hh.position.set(0, 0.06, 0.01); }
   { const hf = hm(new THREE.Mesh(new THREE.CircleGeometry(0.043, 48), new THREE.MeshStandardMaterial({ map: nozzleMap, metalness: 0.6, roughness: 0.35 }))); hf.position.set(0, 0.06, 0.022); }
   // hose: a loose loop from the hand shower down to the thermostat outlet
-  const hosePts = [new THREE.Vector3(sx, 1.25, wz + 0.04 + 0.08), new THREE.Vector3(sx + 0.04, 1.12, wz + 0.16), new THREE.Vector3(sx + 0.1, 0.86, wz + 0.17), new THREE.Vector3(sx + 0.12, 0.78, wz + 0.12), new THREE.Vector3(sx + 0.08, 0.86, wz + 0.08), new THREE.Vector3(sx + 0.02, 1.01, wz + 0.07)];
-  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hosePts), 64, 0.007, 10), satin));
+  // it starts exactly at the end of the handle (handle axis tilted with the group) and ends in the thermostat's outlet
+  const tilt = new THREE.Vector3(0, -1, 0).applyAxisAngle(new THREE.Vector3(1, 0, 0), -0.35);
+  const handEnd = new THREE.Vector3(sx, 1.42, wz + 0.1).addScaledVector(tilt, 0.18);
+  const outlet = new THREE.Vector3(sx, 1.022, wz + 0.06);
+  const hosePts = [
+    handEnd.clone().addScaledVector(tilt, -0.012), handEnd.clone().addScaledVector(tilt, 0.05),
+    new THREE.Vector3(sx + 0.05, 1.08, wz + 0.19), new THREE.Vector3(sx + 0.1, 0.86, wz + 0.17), new THREE.Vector3(sx + 0.11, 0.78, wz + 0.12),
+    new THREE.Vector3(sx + 0.06, 0.84, wz + 0.08), new THREE.Vector3(sx + 0.015, 0.96, wz + 0.065), outlet.clone().setY(outlet.y - 0.02), outlet,
+  ];
+  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hosePts), 96, 0.007, 12), satin));
+  // hose nuts at both ends
+  { const n = add(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.022, 20), chrome)); n.position.copy(handEnd).addScaledVector(tilt, 0.005); n.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tilt); }
+  { const n = add(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.024, 20), chrome)); n.position.copy(outlet).setY(outlet.y - 0.004); }
 }
 
 function dusche(): DemoModel {

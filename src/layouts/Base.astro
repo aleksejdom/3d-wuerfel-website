@@ -4,7 +4,6 @@ import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/schibsted-grotesk/400.css';
 import '@fontsource/schibsted-grotesk/500.css';
 import '@fontsource/schibsted-grotesk/600.css';
-import '@fontsource-variable/newsreader/opsz.css';
 import '../styles/global.css';
 import type { Branch } from '../lib/content';
 import ConsentBanner from '../components/ConsentBanner.astro';
@@ -60,7 +59,7 @@ const style = t ? `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--accent-ink
       } catch (e) {}
     </script>
   </head>
-  <body style={style} data-branch={branch?.slug} class={branch?.font === 'serif' ? 'font-serif' : undefined}>
+  <body style={style} data-branch={branch?.slug}>
     <slot />
     <ConsentBanner gtmId={gtmId} />
     <script>
