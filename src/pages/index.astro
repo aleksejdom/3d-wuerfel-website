@@ -60,7 +60,7 @@ const data = {
       <p class="lead">{content.site.sub}</p>
       <p class="chip hero__hint" data-hint>
         <span class="hero__hand"><Hand size={20} stroke-width={1.7} /></span>
-        <span data-hint-text>Leuchtende Würfel greifen und ins Loch werfen</span>
+        <span data-hint-text>Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.</span>
       </p>
     </section>
     <section class="hero" aria-label="Interaktive Würfelszene">
@@ -76,10 +76,6 @@ const data = {
         <span class="loader__bar" aria-hidden="true"><i></i></span>
       </div>
 
-      <div class="cube-label glass" data-label aria-hidden="true">
-        <strong data-title></strong>
-        <span data-sub></span>
-      </div>
       <button type="button" class="recall chip" data-recall hidden>
         <RotateCcw size={16} stroke-width={1.8} />
         <span>Alle Würfel zurückholen <span data-recall-count></span></span>
@@ -385,14 +381,10 @@ const data = {
   };
   applyTheme(current);
 
-  const go = (slug: string) => {
-    gsap.to(fade, { opacity: 1, duration: 0.35, onComplete: () => location.assign(`/${current.slug}/${slug}?via=wuerfel`) });
-  };
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let scene: Awaited<ReturnType<typeof import('../scripts/three/cube-scene').createCubeScene>> | null = null;
+  let scene: Awaited<ReturnType<typeof import('../scripts/three/car-scene').createCubeScene>> | null = null;
 
-  const sceneServices = servicesOf(current);
   const recallBtn = document.querySelector<HTMLButtonElement>('[data-recall]')!;
   recallBtn.addEventListener('click', () => scene?.recall());
 
@@ -401,7 +393,6 @@ const data = {
       current = b;
       localStorage.setItem('ad3d-branch', b.slug);
       applyTheme(b);
-      servicesOf(b).forEach((s, i) => Object.assign(sceneServices[i], s));
       scene?.setMaterial(b.material, b.theme.accent);
       scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim() || b.theme.bg);
   };
@@ -446,23 +437,19 @@ const data = {
     document.getElementById('leistungen')!.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
   if (!reduce) {
-    const { createCubeScene } = await import('../scripts/three/cube-scene');
+    const { createCubeScene } = await import('../scripts/three/car-scene');
     scene = await createCubeScene({
       container: stage,
-      label: document.querySelector('[data-label]')!,
-      toast: document.querySelector('[data-toast]')!,
-      services: sceneServices,
       material: current.material,
       accent: current.theme.accent,
       floor: getComputedStyle(document.body).getPropertyValue('--bg').trim() || current.theme.bg,
-      onHit: go,
       onLostChange: (n) => {
         recallBtn.hidden = n === 0;
         recallBtn.querySelector('[data-recall-count]')!.textContent = n ? `(${n})` : '';
       },
       onModeChange: (mode) => {
         document.querySelector('[data-hint-text]')!.innerHTML =
-          mode === 'mobile' ? 'Würfel antippen, zurückziehen<br>und ins Loch schießen' : 'Leuchtende Würfel greifen und ins Loch werfen';
+          mode === 'mobile' ? 'Auto antippen und mit dem Finger<br>durch die Würfel fahren' : 'Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.';
       },
     });
     // the scene is running: let the loader fold away

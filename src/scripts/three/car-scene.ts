@@ -1,0 +1,514 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
+import RAPIER from '@dimforge/rapier3d-compat';
+import { gsap } from 'gsap';
+import { makeCubeMaterial, SECOND_FINISH } from './cube-materials';
+
+/**
+ * Start page game: a small toy car follows the mouse (on touch: the finger that grabbed it)
+ * and smashes the cubes it drives into. "Alle Würfel zurückholen" drops them back in.
+ */
+export interface SceneOptions {
+  container: HTMLElement;
+  material: string;
+  accent: string;
+  floor: string;
+  onModeChange?: (mode: 'desktop' | 'mobile') => void;
+  /** number of smashed cubes */
+  onLostChange?: (count: number) => void;
+}
+
+const S = 0.8;                    // cube size
+const CUBES_DESKTOP = 18;
+const CUBES_MOBILE = 10;
+const CAR = { len: 1.15, wid: 0.62, hgt: 0.34 };
+const MAX_SPEED = 9;
+const TURN = 5.5;                 // rad/s at full speed
+const BREAK_SPEED = 2.2;          // slower bumps only push the cubes
+const K = 1.3;                    // car scale
+
+interface Cube {
+  mesh: THREE.Mesh;
+  rb: RAPIER.RigidBody;
+  blob: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  lost: boolean;
+}
+
+function blobTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const grd = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(40,28,15,0.55)');
+  grd.addColorStop(0.5, 'rgba(40,28,15,0.22)');
+  grd.addColorStop(1, 'rgba(40,28,15,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+/** A chunky toy car built from simple shapes; the body takes the branch accent colour. */
+function buildCar(accent: string) {
+  const car = new THREE.Group();
+  const paint = new THREE.MeshPhysicalMaterial({ color: accent, roughness: 0.32, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.15 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#1d1b19', roughness: 0.7 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#2c3540', roughness: 0.05, metalness: 0.2, transmission: 0, clearcoat: 1 });
+  const chrome = new THREE.MeshStandardMaterial({ color: '#d9d6d0', roughness: 0.25, metalness: 1 });
+  const light = new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff4d6').multiplyScalar(2.2), toneMapped: false });
+  const rear = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff3b2f').multiplyScalar(1.6), toneMapped: false });
+  const shadow = (m: THREE.Mesh) => { m.castShadow = true; m.receiveShadow = true; return m; };
+
+  const body = shadow(new THREE.Mesh(new RoundedBoxGeometry(CAR.len, CAR.hgt * 0.62, CAR.wid, 4, 0.09), paint));
+  body.position.y = 0.2;
+  const cabin = shadow(new THREE.Mesh(new RoundedBoxGeometry(CAR.len * 0.5, CAR.hgt * 0.55, CAR.wid * 0.86, 4, 0.1), paint));
+  cabin.position.set(-0.06, 0.39, 0);
+  const windows = new THREE.Mesh(new RoundedBoxGeometry(CAR.len * 0.52, CAR.hgt * 0.36, CAR.wid * 0.88, 3, 0.06), glass);
+  windows.position.set(-0.06, 0.4, 0);
+  const bumperF = shadow(new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.1, CAR.wid * 0.94, 2, 0.03), chrome));
+  bumperF.position.set(CAR.len / 2, 0.13, 0);
+  const bumperR = bumperF.clone(); bumperR.position.x = -CAR.len / 2;
+  car.add(body, cabin, windows, bumperF, bumperR);
+  for (const z of [-0.19, 0.19]) {
+    const hl = new THREE.Mesh(new THREE.CircleGeometry(0.055, 20), light);
+    hl.rotation.y = Math.PI / 2; hl.position.set(CAR.len / 2 + 0.002, 0.24, z);
+    const tl = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.1), rear);
+    tl.rotation.y = -Math.PI / 2; tl.position.set(-CAR.len / 2 - 0.002, 0.24, z);
+    car.add(hl, tl);
+  }
+  const wheels: THREE.Group[] = [];
+  const steer: THREE.Group[] = [];
+  const tyre = new THREE.CylinderGeometry(0.15, 0.15, 0.12, 24).rotateX(Math.PI / 2);
+  const hub = new THREE.CylinderGeometry(0.075, 0.075, 0.125, 16).rotateX(Math.PI / 2);
+  for (const [x, z] of [[0.36, 0.3], [0.36, -0.3], [-0.36, 0.3], [-0.36, -0.3]] as const) {
+    const mount = new THREE.Group(); mount.position.set(x, 0.15, z);
+    const wheel = new THREE.Group();
+    wheel.add(shadow(new THREE.Mesh(tyre, dark)), new THREE.Mesh(hub, chrome));
+    mount.add(wheel);
+    car.add(mount);
+    wheels.push(wheel);
+    if (x > 0) steer.push(mount);
+  }
+  return { car, wheels, steer, paint };
+}
+
+export async function createCubeScene(opts: SceneOptions) {
+  await RAPIER.init();
+  const { container } = opts;
+  const mobile = matchMedia('(pointer: coarse)').matches || container.clientWidth < 760;
+  opts.onModeChange?.(mobile ? 'mobile' : 'desktop');
+
+  // ---------- renderer / scene ----------
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(opts.floor);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+
+  const camera = new THREE.PerspectiveCamera(mobile ? 40 : 34, 1, 0.1, 100);
+  const placeCamera = () => {
+    if (mobile) { camera.position.set(0, 13.5, 8.5); camera.lookAt(0, 0, 0.2); }
+    else { camera.position.set(0, 9.6, 12.2); camera.lookAt(0, 0, -0.4); }
+  };
+  placeCamera();
+
+  scene.add(new THREE.HemisphereLight('#fffaf2', '#d8cfc2', 0.55));
+  const sun = new THREE.DirectionalLight('#fff1dc', 2.6);
+  sun.position.set(-6, 11, -4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.radius = 9;
+  sun.shadow.blurSamples = 16;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight('#ffffff', 0.5);
+  fill.position.set(6, 5, 8);
+  scene.add(fill);
+
+  // ---------- physics ----------
+  const world = new RAPIER.World({ x: 0, y: -14, z: 0 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: opts.floor, roughness: 0.92 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  world.createCollider(RAPIER.ColliderDesc.cuboid(40, 0.1, 40).setTranslation(0, -0.1, 0).setFriction(1));
+
+  // the playing field is what the camera sees: walls along its edges keep cubes and car in view
+  const rc = new THREE.Raycaster();
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const onFloor = (x: number, y: number) => {
+    rc.setFromCamera(new THREE.Vector2(x, y), camera);
+    const out = new THREE.Vector3();
+    rc.ray.intersectPlane(groundPlane, out);
+    return out;
+  };
+  let field = { minX: -6, maxX: 6, minZ: -4, maxZ: 4 };
+  let walls: RAPIER.RigidBody[] = [];
+  const buildField = () => {
+    walls.forEach((w) => world.removeRigidBody(w));
+    walls = [];
+    const tl = onFloor(-0.94, 0.86), tr = onFloor(0.94, 0.86), bl = onFloor(-0.94, -0.8), br = onFloor(0.94, -0.8);
+    // inner rectangle of the visible trapezoid
+    field = { minX: Math.max(tl.x, bl.x), maxX: Math.min(tr.x, br.x), minZ: tl.z, maxZ: bl.z };
+    const { minX, maxX, minZ, maxZ } = field;
+    const wall = (x: number, z: number, hx: number, hz: number) => {
+      const rb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, 2, z));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(hx, 3, hz).setFriction(0.3), rb);
+      walls.push(rb);
+    };
+    wall((minX + maxX) / 2, minZ - 0.25, (maxX - minX) / 2 + 0.5, 0.25);
+    wall((minX + maxX) / 2, maxZ + 0.25, (maxX - minX) / 2 + 0.5, 0.25);
+    wall(minX - 0.25, (minZ + maxZ) / 2, 0.25, (maxZ - minZ) / 2 + 0.5);
+    wall(maxX + 0.25, (minZ + maxZ) / 2, 0.25, (maxZ - minZ) / 2 + 0.5);
+  };
+
+  // ---------- cubes ----------
+  const cubeGeo = new RoundedBoxGeometry(S, S, S, 3, 0.035);
+  const blobGeo = new THREE.PlaneGeometry(1, 1);
+  const blobTex = blobTexture();
+  let materialKey = opts.material;
+  let material = makeCubeMaterial(opts.material);
+  const plainMaterial = (i: number) => {
+    const second = SECOND_FINISH[materialKey];
+    return second && i % second.every === 1 ? makeCubeMaterial(second.key) : material;
+  };
+  const addBlob = (size: number) => {
+    const b = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, toneMapped: false }));
+    b.rotation.x = -Math.PI / 2;
+    b.scale.setScalar(size);
+    b.renderOrder = 1;
+    scene.add(b);
+    return b;
+  };
+  const cubes: Cube[] = [];
+  const spawnPos = (i: number, carPos?: THREE.Vector3) => {
+    const p = new THREE.Vector3();
+    for (let n = 0; n < 30; n++) {
+      p.set(
+        THREE.MathUtils.lerp(field.minX + 0.8, field.maxX - 0.8, Math.random()),
+        0,
+        THREE.MathUtils.lerp(field.minZ + 0.8, field.maxZ - 0.8, Math.random()),
+      );
+      if (!carPos || p.distanceTo(carPos) > 2) break;
+    }
+    p.y = 2.2 + i * 0.35;
+    return p;
+  };
+  const addCube = (i: number) => {
+    const mesh = new THREE.Mesh(cubeGeo, plainMaterial(i));
+    mesh.castShadow = mesh.receiveShadow = true;
+    const p = spawnPos(i, new THREE.Vector3(0, 0, field.maxZ - 1.2));
+    const rb = world.createRigidBody(
+      RAPIER.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z)
+        .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3)))
+        .setLinearDamping(0.6).setAngularDamping(1.4).setCcdEnabled(true),
+    );
+    world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(1).setRestitution(0.02).setDensity(2), rb);
+    scene.add(mesh);
+    cubes.push({ mesh, rb, blob: addBlob(S * 2.1), lost: false });
+  };
+
+  // ---------- car ----------
+  const { car, wheels, steer, paint } = buildCar(opts.accent);
+  car.scale.setScalar(K);
+  scene.add(car);
+  const carBlob = addBlob(1.6);
+  carBlob.scale.set(1.9 * K, 1.2 * K, 1);
+  const carBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0, 0.25, 3));
+  world.createCollider(RAPIER.ColliderDesc.cuboid((CAR.len / 2) * K, 0.25 * K, (CAR.wid / 2) * K).setFriction(0.4), carBody);
+  const carPos = new THREE.Vector3(0, 0, 3);
+  let heading = Math.PI / 2;      // facing away from the camera (−z)
+  let speed = 0;
+  let steerAngle = 0;
+  const target = new THREE.Vector3().copy(carPos);
+  let driving = false;            // desktop: pointer over the scene, touch: finger holds the car
+
+  // target ring on the floor where the car is heading
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.2, 0.26, 40),
+    new THREE.MeshBasicMaterial({ color: opts.accent, transparent: true, opacity: 0, depthWrite: false }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.01;
+  scene.add(ring);
+
+  // ---------- shattering (Voronoi fracture along the grain) ----------
+  const withUv = (g: THREE.BufferGeometry) => {
+    const pos = g.getAttribute('position');
+    const uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) { uv[i * 2] = (pos.getX(i) + pos.getZ(i)) * 1.2 + 0.5; uv[i * 2 + 1] = pos.getY(i) * 1.2 + 0.5; }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    return g;
+  };
+  const fracture = (cells: number, grain: number) => {
+    const h = S / 2;
+    const seeds = Array.from({ length: cells }, () => new THREE.Vector3((Math.random() - 0.5) * S, (Math.random() - 0.5) * S, (Math.random() - 0.5) * S));
+    const box: [THREE.Vector3, number][] = [
+      [new THREE.Vector3(1, 0, 0), h], [new THREE.Vector3(-1, 0, 0), h], [new THREE.Vector3(0, 1, 0), h],
+      [new THREE.Vector3(0, -1, 0), h], [new THREE.Vector3(0, 0, 1), h], [new THREE.Vector3(0, 0, -1), h],
+    ];
+    const k2 = grain * grain;
+    const q = (v: THREE.Vector3) => v.x * v.x + k2 * v.y * v.y + v.z * v.z;
+    const out: { geo: THREE.BufferGeometry; center: THREE.Vector3 }[] = [];
+    const m = new THREE.Matrix3();
+    for (const a of seeds) {
+      const planes = [...box];
+      for (const b of seeds) {
+        if (b === a) continue;
+        planes.push([new THREE.Vector3(2 * (b.x - a.x), 2 * k2 * (b.y - a.y), 2 * (b.z - a.z)), q(b) - q(a)]);
+      }
+      const inside = (p: THREE.Vector3) => planes.every(([n, d]) => n.dot(p) <= d + 1e-6);
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < planes.length; i++) for (let j = i + 1; j < planes.length; j++) for (let l = j + 1; l < planes.length; l++) {
+        const [n1, d1] = planes[i], [n2, d2] = planes[j], [n3, d3] = planes[l];
+        m.set(n1.x, n1.y, n1.z, n2.x, n2.y, n2.z, n3.x, n3.y, n3.z);
+        if (Math.abs(m.determinant()) < 1e-9) continue;
+        const p = new THREE.Vector3(d1, d2, d3).applyMatrix3(m.clone().invert());
+        if (inside(p) && !pts.some((o) => o.distanceToSquared(p) < 1e-10)) pts.push(p);
+      }
+      if (pts.length < 4) continue;
+      const geo = new ConvexGeometry(pts);
+      geo.computeBoundingBox();
+      const center = geo.boundingBox!.getCenter(new THREE.Vector3());
+      geo.translate(-center.x, -center.y, -center.z);
+      geo.computeBoundingSphere();
+      out.push({ geo: withUv(geo), center });
+    }
+    return out;
+  };
+  const patterns = [fracture(14, 0.35), fracture(18, 0.3), fracture(12, 0.4)];
+  const debris: { m: THREE.Mesh; v: THREE.Vector3; r: THREE.Vector3; life: number; half: number }[] = [];
+
+  let lostCount = 0;
+  const smash = (c: Cube, dir: THREE.Vector3, force: number) => {
+    const at = c.mesh.position.clone();
+    const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+    for (const cell of pattern) {
+      const m = new THREE.Mesh(cell.geo, c.mesh.material as THREE.Material);
+      m.castShadow = true;
+      m.position.copy(at).add(cell.center.clone().applyQuaternion(c.mesh.quaternion));
+      m.quaternion.copy(c.mesh.quaternion);
+      scene.add(m);
+      const out = cell.center.clone().applyQuaternion(c.mesh.quaternion).normalize();
+      const v = out.multiplyScalar(1.2 + Math.random() * 1.8)
+        .addScaledVector(dir, force * (0.5 + Math.random() * 0.6))
+        .add(new THREE.Vector3(0, 1.6 + Math.random() * 2, 0));
+      debris.push({ m, v, r: new THREE.Vector3((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12), life: 2.4 + Math.random() * 1.2, half: cell.geo.boundingSphere!.radius * 0.45 });
+    }
+    c.lost = true;
+    c.mesh.visible = false;
+    c.blob.visible = false;
+    c.rb.setEnabled(false);
+    lostCount++;
+    opts.onLostChange?.(lostCount);
+    // a short bump of the car body sells the impact
+    gsap.fromTo(car.scale, { y: 0.9 * K }, { y: K, duration: 0.3, ease: 'back.out(4)' });
+  };
+  const updateDebris = (dt: number) => {
+    for (let i = debris.length - 1; i >= 0; i--) {
+      const d = debris[i];
+      d.life -= dt;
+      d.v.y -= 14 * dt;
+      d.m.position.addScaledVector(d.v, dt);
+      if (d.m.position.y < d.half) { d.m.position.y = d.half; d.v.y *= -0.3; d.v.x *= 0.7; d.v.z *= 0.7; d.r.multiplyScalar(0.7); }
+      d.m.rotation.x += d.r.x * dt; d.m.rotation.y += d.r.y * dt; d.m.rotation.z += d.r.z * dt;
+      if (d.life < 0.4) d.m.scale.setScalar(Math.max(0.001, d.life / 0.4));
+      if (d.life <= 0) { scene.remove(d.m); debris.splice(i, 1); }
+    }
+  };
+
+  const recall = () => {
+    let i = 0;
+    for (const c of cubes) {
+      if (!c.lost) continue;
+      const p = spawnPos(i++, carPos);
+      c.rb.setEnabled(true);
+      c.rb.setTranslation({ x: p.x, y: p.y + 2, z: p.z }, true);
+      c.rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      c.rb.setAngvel({ x: Math.random() * 3, y: Math.random() * 3, z: 0 }, true);
+      c.mesh.visible = true;
+      c.lost = false;
+    }
+    lostCount = 0;
+    opts.onLostChange?.(0);
+  };
+
+  // ---------- input ----------
+  const el = renderer.domElement;
+  const ndc = new THREE.Vector2();
+  const toFloor = (clientX: number, clientY: number) => {
+    const r = el.getBoundingClientRect();
+    ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    rc.setFromCamera(ndc, camera);
+    const p = new THREE.Vector3();
+    return rc.ray.intersectPlane(groundPlane, p) ? p : null;
+  };
+  const clampToField = (p: THREE.Vector3) => {
+    p.x = THREE.MathUtils.clamp(p.x, field.minX + 0.4, field.maxX - 0.4);
+    p.z = THREE.MathUtils.clamp(p.z, field.minZ + 0.4, field.maxZ - 0.4);
+    return p;
+  };
+  if (!mobile) {
+    el.style.cursor = 'crosshair';
+    el.addEventListener('pointermove', (e) => {
+      const p = toFloor(e.clientX, e.clientY);
+      if (p) { target.copy(clampToField(p)); driving = true; }
+    });
+    el.addEventListener('pointerleave', () => { driving = false; });
+  } else {
+    // a swipe on the floor scrolls the page; a touch that starts on (or right next to) the car steers it
+    el.style.touchAction = 'pan-y';
+    let finger: number | null = null;
+    const nearCar = (x: number, y: number) => {
+      const v = carPos.clone().setY(0.25).project(camera);
+      const r = el.getBoundingClientRect();
+      const sx = r.left + (v.x * 0.5 + 0.5) * r.width, sy = r.top + (-v.y * 0.5 + 0.5) * r.height;
+      return Math.hypot(x - sx, y - sy) < 70;
+    };
+    el.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      if (finger !== null || !t || !nearCar(t.clientX, t.clientY)) return;
+      finger = t.identifier;
+      driving = true;
+      e.preventDefault();
+    }, { passive: false });
+    el.addEventListener('touchmove', (e) => {
+      if (finger === null) return;
+      const t = [...e.changedTouches].find((x) => x.identifier === finger);
+      if (!t) return;
+      e.preventDefault();
+      const p = toFloor(t.clientX, t.clientY);
+      if (p) target.copy(clampToField(p));
+    }, { passive: false });
+    const end = (e: TouchEvent) => {
+      if ([...e.changedTouches].some((x) => x.identifier === finger)) { finger = null; driving = false; }
+    };
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+  }
+
+  // ---------- loop ----------
+  const clock = new THREE.Clock();
+  let running = true;
+  let acc = 0;
+  const fwd = new THREE.Vector3();
+  const loop = () => {
+    if (!running) return;
+    const dt = Math.min(clock.getDelta(), 1 / 20);
+
+    // drive towards the target: turn first, speed falls off close to it
+    const to = new THREE.Vector3().subVectors(target, carPos).setY(0);
+    const dist = to.length();
+    const wanted = driving && dist > 0.35 ? Math.min(MAX_SPEED, dist * 3.2) : 0;
+    const desiredHeading = Math.atan2(-to.z, to.x);
+    let diff = desiredHeading - heading;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    const turnRate = TURN * THREE.MathUtils.clamp(Math.abs(speed) / 3 + 0.35, 0.35, 1);
+    if (wanted > 0) heading += THREE.MathUtils.clamp(diff, -turnRate * dt, turnRate * dt);
+    // slow down while turning sharply, like a real car
+    const facing = Math.max(0.15, Math.cos(diff));
+    speed = THREE.MathUtils.damp(speed, wanted * facing, wanted > speed ? 3.5 : 6, dt);
+    fwd.set(Math.cos(heading), 0, -Math.sin(heading));
+    carPos.addScaledVector(fwd, speed * dt);
+    clampToField(carPos);
+    steerAngle = THREE.MathUtils.damp(steerAngle, wanted > 0 ? THREE.MathUtils.clamp(diff, -0.5, 0.5) : 0, 10, dt);
+
+    carBody.setNextKinematicTranslation({ x: carPos.x, y: 0.25 * K, z: carPos.z });
+    carBody.setNextKinematicRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading));
+
+    acc = Math.min(acc + dt, 0.1);
+    world.timestep = 1 / 60;
+    while (acc >= 1 / 60) { world.step(); acc -= 1 / 60; }
+
+    // car visuals
+    car.position.set(carPos.x, 0, carPos.z);
+    car.rotation.y = heading;
+    car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -steerAngle * speed * 0.012, 8, dt); // lean into the turn
+    wheels.forEach((w) => (w.rotation.z -= (speed * dt) / 0.15));
+    steer.forEach((s) => (s.rotation.y = steerAngle));
+    carBlob.position.set(carPos.x, 0.004, carPos.z);
+    carBlob.rotation.z = heading;
+    ring.position.set(target.x, 0.01, target.z);
+    (ring.material as THREE.MeshBasicMaterial).opacity = THREE.MathUtils.damp((ring.material as THREE.MeshBasicMaterial).opacity, driving && dist > 0.6 ? 0.7 : 0, 8, dt);
+
+    // cubes: sync + smash on a hard hit
+    const front = carPos.clone().addScaledVector(fwd, CAR.len * 0.3 * K);
+    for (const c of cubes) {
+      if (c.lost) continue;
+      const p = c.rb.translation();
+      const r = c.rb.rotation();
+      c.mesh.position.set(p.x, p.y, p.z);
+      c.mesh.quaternion.set(r.x, r.y, r.z, r.w);
+      const hgt = Math.max(0, p.y - S / 2);
+      c.blob.visible = true;
+      c.blob.position.set(p.x + 0.12, 0.003, p.z + 0.1);
+      c.blob.scale.setScalar(S * 2.1 * (1 + hgt * 0.5));
+      c.blob.material.opacity = Math.max(0, 1 - hgt * 0.6);
+      if (Math.abs(speed) > BREAK_SPEED && p.y < 1.4) {
+        const dx = p.x - front.x, dz = p.z - front.z;
+        if (Math.hypot(dx, dz) < S * 0.55 + CAR.wid * 0.5 * K) smash(c, fwd.clone(), Math.abs(speed));
+      }
+      if (p.y < -5) { c.rb.setTranslation({ x: 0, y: 3, z: 0 }, true); c.rb.setLinvel({ x: 0, y: 0, z: 0 }, true); }
+    }
+    updateDebris(dt);
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  };
+
+  const resize = () => {
+    const w = container.clientWidth, h = container.clientHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+    placeCamera();
+    camera.updateMatrixWorld();
+    buildField();
+  };
+  resize();
+  for (let i = 0; i < (mobile ? CUBES_MOBILE : CUBES_DESKTOP); i++) addCube(i);
+  carPos.set(0, 0, Math.min(3, field.maxZ - 1));
+  target.copy(carPos);
+  new ResizeObserver(resize).observe(container);
+
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !running) { running = true; clock.getDelta(); loop(); }
+    else if (!entry.isIntersecting) running = false;
+  }).observe(container);
+  loop();
+
+  return {
+    mode: mobile ? 'mobile' as const : 'desktop' as const,
+    setMaterial(key: string, accent?: string) {
+      materialKey = key;
+      material = makeCubeMaterial(key);
+      cubes.forEach((c, i) => {
+        gsap.timeline({ delay: i * 0.03 })
+          .to(c.mesh.scale, { x: 0.86, y: 0.86, z: 0.86, duration: 0.12 })
+          .add(() => { c.mesh.material = plainMaterial(i); })
+          .to(c.mesh.scale, { x: 1, y: 1, z: 1, duration: 0.35, ease: 'back.out(3)' });
+        if (!c.lost) { c.rb.wakeUp(); c.rb.applyImpulse({ x: 0, y: 1.2, z: 0 }, true); }
+      });
+      if (accent) {
+        paint.color.set(accent);
+        (ring.material as THREE.MeshBasicMaterial).color.set(accent);
+      }
+    },
+    setFloor(color: string) {
+      floorMat.color.set(color);
+      (scene.background as THREE.Color).set(color);
+    },
+    recall,
+  };
+}
