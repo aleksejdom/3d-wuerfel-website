@@ -1206,6 +1206,9 @@ const jsonld = [
   @keyframes ar-cta { 0% { opacity: .55; transform: scale(.98); } 70%, 100% { opacity: 0; transform: scale(1.07); } }
   .ar__open-icons { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: none; }
   .ar__phone-card--solo .ar__open-btn { gap: 16px; }
+  /* icons pinned to the left, label centred in the button */
+  .ar__phone-card--solo .ar__open-btn { justify-content: center; text-align: center; padding-left: 64px; padding-right: 24px; }
+  .ar__phone-card--solo .ar__open-icons { position: absolute; left: 20px; top: 50%; translate: 0 -50%; }
   .ar__open-tag { padding: 4px 7px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: 700 11px/1 var(--mono); letter-spacing: .08em; }
   .ar__open-note { margin: -6px 0 0; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in oklab, var(--accent-ink) 75%, transparent); }
   /* AR overlay inside the phone: live badge, scan corners, placement ring on the floor */
@@ -1606,7 +1609,8 @@ const jsonld = [
     /* photomontage toggles: compact row below the picture */
     .layers--below { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
     .layers--below .layers__btn { min-height: 38px; padding: 0 6px; gap: 5px; font-size: 12px; line-height: 1.15; justify-content: center; text-align: left; }
-    .layers--below .layers__box { width: 18px; height: 18px; }
+    .layers--below .layers__box { display: none; }
+    .layers--below .layers__btn { padding: 0 8px; }
     .chips:has(.note--line) { display: none; }
     .m-only { display: inline; }
     /* phone: keep the hero motif in frame (per-branch horizontal focus point) */
@@ -1807,6 +1811,12 @@ const jsonld = [
     const now = document.querySelector<HTMLElement>('[data-tile-now]');
     document.querySelectorAll<HTMLButtonElement>('[data-tile-look]').forEach((btn) => btn.addEventListener('click', () => {
       document.querySelectorAll('[data-tile-look]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      // phone: the 3D shower sits above the list, bring it into view so the change is visible
+      const stage = document.querySelector<HTMLElement>('#konfig-viewer');
+      if (stage && matchMedia('(max-width: 900px)').matches) {
+        const r = stage.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > innerHeight) window.scrollTo({ top: r.top + scrollY - 84, behavior: 'smooth' });
+      }
       konfig?.dispatchEvent(new CustomEvent('ad3d:tiles', { detail: btn.dataset.tileLook }));
       if (now) now.textContent = btn.textContent?.trim() ?? '';
     }));
