@@ -391,8 +391,10 @@ const data = {
     position: absolute; inset: 0; pointer-events: none;
     background:
       linear-gradient(90deg, rgb(12 12 12 / .86) 0%, rgb(12 12 12 / .62) 38%, rgb(12 12 12 / .12) 72%, rgb(12 12 12 / 0) 100%),
-      linear-gradient(180deg, rgb(12 12 12 / .45) 0%, rgb(12 12 12 / 0) 22%, rgb(12 12 12 / 0) 78%, var(--bg) 100%);
+      linear-gradient(180deg, rgb(12 12 12 / .45) 0%, rgb(12 12 12 / 0) 22%, rgb(12 12 12 / 0) 78%, var(--intro-end, rgb(12 12 12 / 0)) 100%);
   }
+  /* only the dark theme blends the film into the page; in light mode the picture stays solid to its edge */
+  :global(html[data-theme='dark']) .intro__scrim { --intro-end: var(--bg); }
   .intro__progress { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; width: 120px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .22); overflow: hidden; }
   .intro__progress i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
   .hero__copy {
@@ -503,7 +505,7 @@ const data = {
     .intro { height: 460vh; }
     .intro__sticky { align-items: flex-end; }
     .intro__scrim {
-      background: linear-gradient(180deg, rgb(12 12 12 / .5) 0%, rgb(12 12 12 / .1) 26%, rgb(12 12 12 / .35) 52%, rgb(12 12 12 / .85) 80%, var(--bg) 100%);
+      background: linear-gradient(180deg, rgb(12 12 12 / .5) 0%, rgb(12 12 12 / .1) 26%, rgb(12 12 12 / .35) 52%, rgb(12 12 12 / .85) 80%, var(--intro-end, rgb(12 12 12 / .85)) 100%);
     }
     .hero__copy { padding-top: 104px; padding-bottom: 24svh; }
     .intro__progress { bottom: 22px; }
