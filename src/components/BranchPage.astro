@@ -2132,6 +2132,7 @@ const jsonld = [
   // phone: the carousel is driven by the page scroll. The section pins, vertical scrolling moves the slides
   // sideways, and after the last slide the page scrolls on as normal.
   if (car && car.children.length > 1) {
+    ScrollTrigger.config({ ignoreMobileResize: true });   // the iOS address bar showing/hiding must not re-measure mid-scroll
     gsap.matchMedia().add('(max-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
       const section = car.closest('section')!;
       const max = () => car.scrollWidth - car.clientWidth;
@@ -2140,7 +2141,22 @@ const jsonld = [
         trigger: car, pin: section, start: 'center 52%', end: () => `+=${max() * 1.15}`, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: (self) => { car.scrollLeft = self.progress * max(); },
       });
-      return () => { st.kill(); car.style.scrollSnapType = ''; };
+      // The pin position is measured once. Everything above it keeps growing afterwards (lazy images, 3D stages,
+      // fonts), so a stale measurement pinned the section too early, on top of the block before it.
+      // Re-measure whenever the page height really changes, but never while the pin is active.
+      let lastH = document.documentElement.scrollHeight, timer = 0;
+      const remeasure = () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          const h = document.documentElement.scrollHeight;
+          if (Math.abs(h - lastH) < 8) return;
+          if (st.isActive) { remeasure(); return; }
+          lastH = h; ScrollTrigger.refresh(); lastH = document.documentElement.scrollHeight;
+        }, 250);
+      };
+      const ro = new ResizeObserver(remeasure); ro.observe(document.body);
+      addEventListener('load', remeasure);
+      return () => { st.kill(); ro.disconnect(); clearTimeout(timer); car.style.scrollSnapType = ''; };
     });
   }
 
