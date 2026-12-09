@@ -52,6 +52,7 @@ a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
 h1, h2, h3 { font-family: var(--head); font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin: 0; }
 .display { font-size: clamp(44px, 7vw, 104px); }
 .h2 { font-size: clamp(36px, 5vw, 72px); }
+.h2--airy { line-height: 1.08; }
 .label { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .lead { font-size: clamp(17px, 1.4vw, 20px); color: var(--muted); max-width: 46ch; }
 .wrap { width: min(1320px, 100% - 48px); margin-inline: auto; }
