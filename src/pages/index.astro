@@ -287,7 +287,7 @@ const data = {
       const vid = sec?.querySelector<HTMLVideoElement>('[data-scrub-video]');
       const bar = sec?.querySelector<HTMLElement>('[data-scrub-bar]');
       if (sec && vid) {
-        const src = matchMedia('(max-width: 760px)').matches ? '/video/header-960.mp4' : '/video/header-1280.mp4';
+        const src = matchMedia('(max-width: 760px)').matches ? '/video/header-960.mp4?v=2' : '/video/header-1280.mp4?v=2';
         let dur = 0, cur = 0, target = 0, raf = 0, visible = true;
         const progress = () => {
           const span = sec.offsetHeight - innerHeight;
@@ -299,9 +299,9 @@ const data = {
           if (bar) bar.style.transform = `scaleX(${p})`;
           if (!dur) return;
           target = p * (dur - 0.04);
-          cur += (target - cur) * 0.2;
+          cur += (target - cur) * 0.09;   // slow glide: every frame is an intra frame, so each step lands on a new picture
           if (Math.abs(target - cur) < 0.002) cur = target;
-          if (!vid.seeking && Math.abs(vid.currentTime - cur) > 0.012) vid.currentTime = cur;
+          if (!vid.seeking && Math.abs(vid.currentTime - cur) > 0.008) vid.currentTime = cur;
           if (visible && cur !== target) raf = requestAnimationFrame(tick);
         };
         const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
@@ -384,7 +384,7 @@ const data = {
   .hero__fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
   /* headline above the game; the 3D scene gets the full viewport below it */
   /* scroll-scrubbed header film: tall section, sticky viewport panel */
-  .intro { position: relative; height: 320vh; }
+  .intro { position: relative; height: 560vh; }
   .intro__sticky { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; align-items: center; background: #111; }
   .intro__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .intro__scrim {
@@ -500,7 +500,7 @@ const data = {
     .svc-anim { display: none; }
   }
   @media (max-width: 760px) {
-    .intro { height: 260vh; }
+    .intro { height: 460vh; }
     .intro__sticky { align-items: flex-end; }
     .intro__scrim {
       background: linear-gradient(180deg, rgb(12 12 12 / .5) 0%, rgb(12 12 12 / .1) 26%, rgb(12 12 12 / .35) 52%, rgb(12 12 12 / .85) 80%, var(--bg) 100%);
