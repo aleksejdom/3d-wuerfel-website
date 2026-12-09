@@ -25,7 +25,7 @@ export function initShoe(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: 
       l.shadow.camera.updateProjectionMatrix(); l.shadow.mapSize.set(1024, 1024); l.shadow.normalBias = 0.01;
     }
   });
-  const rim = new THREE.DirectionalLight('#ff5a40', 1.6);
+  const rim = new THREE.DirectionalLight('#ffffff', 0.9);   // neutral edge light: a coloured one made the foam sole look like plastic
   rim.position.set(-0.6, 0.4, -0.8);
   scene.add(rim);
 
@@ -48,11 +48,11 @@ export function initShoe(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: 
   const loadTex = (key: string, done: (t: THREE.Texture) => void) => {
     const hit = cache.get(key);
     if (hit) return done(hit);
-    new THREE.ImageLoader().load(`/models/tex/schuh-${key}.jpg`, (img) => {
+    new THREE.ImageLoader().load(`/models/tex/schuh-${key}.jpg?v=2`, (img) => {
       const t = baseTex!.clone();
       t.image = img; t.needsUpdate = true;
       cache.set(key, t); done(t);
-    });
+    }, undefined, () => console.warn(`[schuh] Textur ${key} nicht geladen`));
   };
 
   new GLTFLoader().load(SHOE_SRC, (gltf) => {
@@ -69,17 +69,23 @@ export function initShoe(el: HTMLElement, renderer: THREE.WebGLRenderer, scene: 
       const src = m.material as THREE.MeshStandardMaterial;
       baseTex = src.map; if (baseTex) cache.set('blau', baseTex);
       if (src.map) src.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      mat = new THREE.MeshStandardMaterial({ map: src.map, normalMap: src.normalMap, roughness: 0.62, metalness: 0, envMapIntensity: 0.65 });
+      mat = new THREE.MeshStandardMaterial({ map: src.map, normalMap: src.normalMap, roughness: 0.86, metalness: 0, envMapIntensity: 0.4 });   // matte knit and EVA foam
+      if (mat.normalMap) mat.normalScale.set(1.25, 1.25);
       m.material = mat;
     });
     shoe.add(root);
-    if (el.dataset.material && el.dataset.material !== 'blau') setColor(el.dataset.material);
+    setColor(wanted);                               // a colour picked while the model was still loading
     el.dataset.ready = 'true';
   });
 
+  // the last requested colour always wins: clicks before the model is ready are kept,
+  // and a texture that finishes loading late never overwrites a newer choice
+  let wanted = (SHOE_COLORS as readonly string[]).includes(el.dataset.material ?? '') ? el.dataset.material! : 'blau';
   function setColor(key: string) {
-    if (!mat || !baseTex || !(SHOE_COLORS as readonly string[]).includes(key)) return;
-    loadTex(key, (t) => { if (!mat) return; mat.map = t; mat.needsUpdate = true; });
+    if (!(SHOE_COLORS as readonly string[]).includes(key)) return;
+    wanted = key;
+    if (!mat || !baseTex) return;
+    loadTex(key, (t) => { if (!mat || wanted !== key) return; mat.map = t; mat.needsUpdate = true; });
   }
 
   el.addEventListener('ad3d:material', ((e: CustomEvent<string>) => setColor(e.detail)) as EventListener);

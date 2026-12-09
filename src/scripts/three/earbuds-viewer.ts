@@ -104,6 +104,16 @@ export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
   add(hinge, new RoundedBoxGeometry(2.2, 0.02, 1.12, 3, 0.01), inner, 0, -0.06, 0.7);
   hinge.rotation.x = -1.92;
 
+  // ear tip profile (lathe, opening at +Y): flange, dome, rolled rim, then back down the open bore
+  const tipGeo = new THREE.LatheGeometry([
+    [0.105, 0.0], [0.17, 0.005], [0.205, 0.04], [0.215, 0.09], [0.2, 0.15], [0.165, 0.2], [0.125, 0.235],
+    [0.092, 0.25], [0.07, 0.246], [0.06, 0.225], [0.058, 0.12], [0.07, 0.02],
+  ].map(([x, y]) => new THREE.Vector2(x, y)), 56);
+  tipGeo.computeVertexNormals();
+  silicone.side = THREE.DoubleSide;
+  const hole = new THREE.MeshBasicMaterial({ color: '#050506' });
+  const guardTex = grille.clone(); guardTex.repeat.set(1.4, 1.4); guardTex.needsUpdate = true;
+  const guard = new THREE.MeshStandardMaterial({ color: '#b9bcc2', metalness: 1, roughness: 0.3, alphaMap: guardTex, alphaTest: 0.5, side: THREE.DoubleSide });
   // earbud: head + ear tip + stem with red tip
   const caps: THREE.Group[] = [];
   const bud = (side: 1 | -1) => {
@@ -112,11 +122,24 @@ export function initEarbuds(el: HTMLElement, renderer: THREE.WebGLRenderer, scen
     const back = add(g, new THREE.SphereGeometry(0.34, 40, 28, Math.PI, Math.PI), shell, 0, 0, 0); back.scale.set(1, 0.92, 0.86);
     const cap = new THREE.Group(); g.add(cap); caps.push(cap);
     const front = add(cap, new THREE.SphereGeometry(0.34, 40, 28, 0, Math.PI), shell, 0, 0, 0); front.scale.set(1, 0.92, 0.86);
-    const tip = add(cap, new THREE.SphereGeometry(0.2, 32, 20), silicone, -0.18 * side, 0.04, 0.22); tip.scale.set(0.9, 0.9, 1.1);
+    // ear tip: hollow silicone dome with an open sound bore, on a nozzle with a steel wax-guard mesh
+    const tip = new THREE.Group(); cap.add(tip);
+    const dir = new THREE.Vector3(-0.5 * side, 0.1, 0.86).normalize();
+    tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    tip.position.copy(dir).multiplyScalar(0.25);
+    add(tip, new THREE.CylinderGeometry(0.075, 0.1, 0.16, 32), shell, 0, 0.0, 0);                        // nozzle
+    add(tip, new THREE.TorusGeometry(0.078, 0.012, 10, 40), red, 0, 0.075, 0).rotation.x = Math.PI / 2;  // retaining lip
+    add(tip, tipGeo, silicone, 0, 0.02, 0);
+    add(tip, new THREE.CircleGeometry(0.056, 32), hole, 0, 0.2, 0).rotation.x = -Math.PI / 2;            // dark bore behind the mesh
+    add(tip, new THREE.CircleGeometry(0.056, 32), guard, 0, 0.215, 0).rotation.x = -Math.PI / 2;         // wax guard
     add(cap, new THREE.CircleGeometry(0.06, 20), mesh, 0.21 * side, 0.12, 0.25).rotation.y = 0.5 * side;  // mic grille
     add(g, new THREE.TorusGeometry(0.34, 0.008, 8, 64), red, 0, 0, 0).scale.set(1, 0.92, 1);         // parting line
     const stem = add(g, new THREE.CapsuleGeometry(0.11, 0.78, 8, 20), shell, 0.06 * side, -0.55, 0); stem.rotation.z = -0.08 * side;
     add(g, new THREE.CylinderGeometry(0.112, 0.112, 0.05, 24), red, 0.1 * side, -0.97, 0).rotation.z = -0.08 * side;
+    // stem details: voice mic slot, pressure vent on the back, charging contacts at the foot
+    const slot = add(g, new THREE.CapsuleGeometry(0.014, 0.09, 4, 10), hole, 0.085 * side, -0.78, 0.105); slot.rotation.z = -0.08 * side;
+    add(g, new THREE.CircleGeometry(0.05, 24), guard, 0, 0.1, -0.283).rotation.y = Math.PI;
+    [-0.035, 0.035].forEach((dx) => add(g, new THREE.CylinderGeometry(0.02, 0.02, 0.012, 16), gold, 0.103 * side + dx, -1.0, 0));
     return g;
   };
   const budL = bud(-1), budR = bud(1);

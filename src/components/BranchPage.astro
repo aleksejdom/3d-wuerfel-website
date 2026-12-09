@@ -302,7 +302,7 @@ const jsonld = [
         )}
         {scenes.length > 0 && (
           <div class="scenes" role="group" aria-label="Szene wählen">
-            {scenes.map((s, i) => <button type="button" class="chip chip--line scenes__btn" data-scene-btn={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
+            {scenes.map((s, i) => <button type="button" class="scenes__btn" data-scene-btn={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
           </div>
         )}
       </header>
@@ -1177,9 +1177,11 @@ const jsonld = [
   .room__after { opacity: 0; transition: opacity .9s var(--ease); }
   .room.is-after .room__after { opacity: 1; }
   .room.is-after .room__after[data-scene]:not(.is-scene) { opacity: 0; }
-  .scenes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .scenes__btn { cursor: pointer; background: none; color: inherit; font: inherit; transition: background .3s, color .3s, border-color .3s; }
-  .scenes__btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  /* scene tabs: one segmented control that reads as the selector of the picture below, not as page buttons */
+  .scenes { display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 30px 0 22px; padding: 4px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .scenes__btn { cursor: pointer; background: none; color: inherit; border: 0; border-radius: 10px; padding: 9px 16px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .7; transition: background .3s, color .3s, opacity .3s; }
+  .scenes__btn:hover { opacity: 1; }
+  .scenes__btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); opacity: 1; }
   .room__pill { position: absolute; z-index: 2; }
   .room__pill--a { left: 16px; top: 16px; }
   .room__pill--b { left: 16px; bottom: 16px; }
@@ -1941,6 +1943,7 @@ const jsonld = [
   document.querySelectorAll<HTMLButtonElement>('[data-ar-mat]').forEach((btn) =>
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-ar-mat]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      if (arView && btn.dataset.arMat) arView.dataset.material = btn.dataset.arMat;   // kept for a viewer that has not started yet
       arView?.dispatchEvent(new CustomEvent('ad3d:material', { detail: btn.dataset.arMat }));
     }),
   );
