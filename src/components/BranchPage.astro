@@ -732,7 +732,7 @@ const jsonld = [
           {cards.map((c) => (
             <figure class="slide">
               <div class="slide__img media" data-fx>
-                <img src={c.image} alt={c.title} loading="lazy" />
+                <img src={c.image} alt={c.title.replace('\n', ' ')} loading="lazy" />
                 {c.path && (
                   <svg class="slide__path" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M60 240 C 20 200, 40 150, 120 140 S 260 110, 300 70 S 360 40, 380 60" />
@@ -740,7 +740,7 @@ const jsonld = [
                 )}
                 {c.path && <span class="slide__cam" aria-hidden="true"><Camera size={26} stroke-width={1.8} /></span>}
               </div>
-              <figcaption>{c.title}</figcaption>
+              <figcaption>{c.title.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</figcaption>
             </figure>
           ))}
         </div>
