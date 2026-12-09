@@ -100,7 +100,7 @@ const data = {
     <!-- header: the film scrubs frame by frame with the scroll position, forwards and backwards -->
     <section class="intro" data-scrub aria-label="Einleitung">
       <div class="intro__sticky">
-        <video class="intro__video" data-scrub-video muted playsinline preload="auto" poster="/video/header-poster.webp" aria-hidden="true" tabindex="-1"></video>
+        <video class="intro__video" data-scrub-video muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
         <div class="intro__scrim" aria-hidden="true"></div>
         <div class="hero__copy wrap">
           <h1 class="display"><span class="hero__eyebrow">3D Agentur für 3D Visualisierungen im Web</span>{content.site.claim.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h1>
@@ -287,7 +287,7 @@ const data = {
       const vid = sec?.querySelector<HTMLVideoElement>('[data-scrub-video]');
       const bar = sec?.querySelector<HTMLElement>('[data-scrub-bar]');
       if (sec && vid) {
-        const src = matchMedia('(max-width: 760px)').matches ? '/video/header-960.mp4?v=2' : '/video/header-1280.mp4?v=2';
+        const src = matchMedia('(max-width: 760px)').matches ? '/video/header-portrait.mp4' : '/video/header-1280.mp4?v=2'   // phones get the portrait cut;
         let dur = 0, cur = 0, target = 0, raf = 0, visible = true;
         const progress = () => {
           const span = sec.offsetHeight - innerHeight;
@@ -385,7 +385,7 @@ const data = {
   /* headline above the game; the 3D scene gets the full viewport below it */
   /* scroll-scrubbed header film: tall section, sticky viewport panel */
   .intro { position: relative; height: 560vh; }
-  .intro__sticky { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; align-items: center; background: #111; }
+  .intro__sticky { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; align-items: center; background: #111 url('/video/header-poster.webp') center / cover no-repeat; }
   .intro__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .intro__scrim {
     position: absolute; inset: 0; pointer-events: none;
@@ -503,7 +503,7 @@ const data = {
   }
   @media (max-width: 760px) {
     .intro { height: 460vh; }
-    .intro__sticky { align-items: flex-end; }
+    .intro__sticky { align-items: flex-end; background-image: url('/video/header-poster-portrait.webp'); }
     .intro__scrim {
       background: linear-gradient(180deg, rgb(12 12 12 / .5) 0%, rgb(12 12 12 / .1) 26%, rgb(12 12 12 / .35) 52%, rgb(12 12 12 / .85) 80%, var(--intro-end, rgb(12 12 12 / .85)) 100%);
     }
