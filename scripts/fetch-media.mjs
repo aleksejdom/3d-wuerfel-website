@@ -30,7 +30,7 @@ console.log(`[media] ${ok} geladen, ${skipped} vorhanden, ${failed} fehlgeschlag
 
 // 3D models generated elsewhere (src/data/models.json: name → GLB url) into public/models/<name>.glb
 // heavy high-detail scans are slimmed for web and AR after download
-const OPTIMIZE = { laufschuh: { triangles: 140000, texSize: 1024, baseSize: 2048, normalSize: 2048, normalFormat: 'jpeg' } };
+const OPTIMIZE = {};
 try {
   const models = JSON.parse(await readFile(new URL('../src/data/models.json', import.meta.url), 'utf8'));
   const { writeFile } = await import('node:fs/promises');

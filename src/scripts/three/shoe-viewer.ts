@@ -10,7 +10,7 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
  *    in a canvas, whites, greys and black rubber stay as they are
  *  - ad3d:export → GLB of the current colourway in real size (about 29 cm long)
  */
-export const SHOE_SRC = '/models/laufschuh.glb';
+export const SHOE_SRC = '/models/schuh.glb';
 const SHOE_FALLBACK = '/models/schuh.glb';
 export const SHOE_COLORS = ['blau', 'rot', 'gruen', 'lila'] as const;
 const HUES: Record<string, [number, number]> = { rot: [2, 1], gruen: [128, 0.85], lila: [268, 0.95] };   // target hue, saturation factor
