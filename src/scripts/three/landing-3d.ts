@@ -67,7 +67,7 @@ const RING_FRAG = /* glsl */ `
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_FS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
+export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; textures?: { material: string; src: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
 interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number }
 interface Tag { el: HTMLButtonElement; mesh: THREE.Object3D; at: THREE.Vector3; line: SVGLineElement; dot: SVGCircleElement; ax: number; ay: number; y: number }
 
@@ -187,6 +187,11 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
             for (const vi of mp.variants) rec[vnames[vi]] = mat;
           }
           table.set(mesh, rec);
+        }));
+        // sharper replacement textures (e.g. window backdrops) are streamed in after the model
+        m.textures?.forEach((t) => new THREE.TextureLoader().load(t.src, (tex) => {
+          tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+          shown.forEach((mesh) => { const mat = mesh.material as THREE.MeshStandardMaterial; if (mat.name === t.material) { mat.map = tex; mat.emissiveMap = tex; mat.needsUpdate = true; } });
         }));
         const first = m.variants?.[0];
         const setVariant = (k: string) => {
