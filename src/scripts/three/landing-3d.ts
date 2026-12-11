@@ -67,8 +67,8 @@ const RING_FRAG = /* glsl */ `
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_FS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export interface LandingModel { key: string; src: string; hide?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
-interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group }
+export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match: string; text: string }[]; variants?: { key: string; variant?: string; tint?: string }[] }
+interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: { el: HTMLElement; mesh: THREE.Object3D; at: THREE.Vector3 }[] }
 
 export function initLanding(root: HTMLElement, models: LandingModel[]) {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
@@ -121,12 +121,17 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   scan.rotation.x = -Math.PI / 2; scene.add(scan);
   const holder = new THREE.Group(); scene.add(holder);
   const loader = new GLTFLoader();
+  const pct = root.querySelector<HTMLElement>('[data-load-pct]');
   const cache = new Map<string, Promise<Loaded>>();
   const prep = (m: THREE.Material) => { m.clippingPlanes = [cutReal]; return m; };
   const load = (m: LandingModel) => {
     let hit = cache.get(m.key);
     if (!hit) {
-      hit = loader.loadAsync(m.src).then(async (gltf) => {
+      hit = loader.loadAsync(m.src, (e) => {
+        if (m !== models[0] || !pct) return;
+        const total = e.total || Number(pct.dataset.bytes) || 0;
+        if (total) pct.textContent = String(Math.min(99, Math.round((e.loaded / total) * 100))).padStart(3, '0');
+      }).then(async (gltf) => {
         const model = gltf.scene;
         const meshes: THREE.Mesh[] = [];
         model.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
@@ -175,7 +180,14 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         shown.forEach((mesh) => { const w = new THREE.Mesh(mesh.geometry, wireMat); mesh.add(w); wire.add(new THREE.Object3D()); w.userData.wire = true; w.visible = false; });
         const wires: THREE.Object3D[] = []; model.traverse((o) => { if (o.userData.wire) wires.push(o); });
         (wire as THREE.Group & { list: THREE.Object3D[] }).list = wires;
-        return { wrap, h: size.y * s, parts, setVariant, wire };
+        // part labels that follow the pieces in the exploded view
+        const tags = (m.labels ?? []).flatMap((l) => {
+          const mesh = shown.find((o) => o.name.toLowerCase().includes(l.match)); if (!mesh) return [];
+          const el = document.createElement('p'); el.className = 's3d__tag'; el.textContent = l.text; el.setAttribute('aria-hidden', 'true'); stage.append(el);
+          mesh.geometry.computeBoundingBox();
+          return [{ el, mesh, at: mesh.geometry.boundingBox!.getCenter(new THREE.Vector3()) }];
+        });
+        return { wrap, h: size.y * s, parts, setVariant, wire, tags };
       });
       cache.set(m.key, hit);
     }
@@ -195,7 +207,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       if (wantKey !== m.key || current === next) return;
       const prev = current;
       const swap = () => {
-        if (prev) holder.remove(prev.wrap);
+        if (prev) { holder.remove(prev.wrap); prev.tags.forEach((t) => { t.el.style.opacity = '0'; }); }
         holder.add(next.wrap); current = next; root.dataset.model = m.key; stage.dataset.ready = 'true';
         gsap.fromTo(holder.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.8, ease: 'back.out(1.5)' });
         gsap.fromTo(ringU.uPulse, { value: 1.6 }, { value: 0, duration: 1.1, ease: 'power2.out' });
@@ -209,13 +221,13 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   interface P extends Pose { wire: number; boost: number }
   const POSES: Record<string, P> = {
     hero:    { rot: 0.6, el: 0.14, dist: 0.7, explode: 0, look: 0.7, glow: 0, wire: 0, boost: 0 },
-    header:  { rot: 0.6 + TAU * 0.45, el: 0.12, dist: 1.12, explode: 0, look: 0.5, glow: 0.5, wire: 0, boost: 0.2 },
-    viewer:  { rot: TAU * 1.08, el: 0.1, dist: 0.46, explode: 0, look: 0.78, glow: 0.2, wire: 0, boost: 0 },
-    story:   { rot: TAU * 1.42, el: 0.3, dist: 0.95, explode: 0, look: 0.52, glow: 0.3, wire: 0.5, boost: 0 },
+    header:  { rot: TAU + 0.5, el: 0.18, dist: 1.0, explode: 0, look: 0.5, glow: 0.4, wire: 0, boost: 0.15 },
+    viewer:  { rot: TAU + 1.0, el: 0.16, dist: 0.44, explode: 0, look: 0.74, glow: 0.2, wire: 0, boost: 0 },
     explode: { rot: TAU * 2 + 0.7, el: 0.3, dist: 1.22, explode: 1, look: 0.52, glow: 0.3, wire: 0, boost: 0 },
-    config:  { rot: TAU * 2 + 0.45, el: 0.2, dist: 0.95, explode: 0, look: 0.5, glow: 0.2, wire: 0, boost: 0 },
-    ar:      { rot: TAU * 2 - 0.5, el: 0.36, dist: 1.5, explode: 0, look: 0.5, glow: 0, wire: 0, boost: 0 },
-    mood:    { rot: TAU * 2.5, el: 0.05, dist: 0.9, explode: 0, look: 0.5, glow: 1, wire: 0, boost: 1 },
+    story:   { rot: TAU * 2 + 1.25, el: 0.24, dist: 0.95, explode: 0, look: 0.5, glow: 0.3, wire: 0.52, boost: 0 },
+    config:  { rot: TAU * 3 + 0.45, el: 0.2, dist: 0.95, explode: 0, look: 0.5, glow: 0.2, wire: 0, boost: 0 },
+    ar:      { rot: TAU * 3 - 0.3, el: 0.34, dist: 1.5, explode: 0, look: 0.5, glow: 0, wire: 0, boost: 0 },
+    mood:    { rot: TAU * 3 + 0.65, el: 0.06, dist: 0.92, explode: 0, look: 0.5, glow: 1, wire: 0, boost: 1 },
   };
   const poses = panels.map((p) => POSES[p.dataset.pose ?? 'hero'] ?? POSES.hero);
   const S: P = { ...poses[0] };
@@ -287,7 +299,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   // ---- loop -------------------------------------------------------------------
   let visible = true, last = performance.now(), idle = 0, spin = 0;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { last = performance.now(); requestAnimationFrame(loop); } }).observe(root);
-  const target = new THREE.Vector3();
+  const target = new THREE.Vector3(), tagV = new THREE.Vector3();
   function loop(now: number) {
     if (!visible) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -309,6 +321,16 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     rim.intensity = 2.0 + S.glow * 3.2;
     bgU.uBoost.value = S.boost;
     dust.rotation.y = -spin; blob.scale.setScalar(1 + S.explode * 0.4);
+    if (current?.tags.length) {
+      camera.updateMatrixWorld();
+      const o = Math.max(0, Math.min(1, (S.explode - 0.45) / 0.4));
+      current.tags.forEach((t) => {
+        if (o <= 0) { t.el.style.opacity = '0'; return; }
+        tagV.copy(t.at); t.mesh.localToWorld(tagV).project(camera);
+        t.el.style.opacity = String(o);
+        t.el.style.transform = `translate(${Math.min(((tagV.x + 1) / 2) * w, w - t.el.offsetWidth - (phone ? 44 : 120))}px, ${((1 - tagV.y) / 2) * h}px)`;
+      });
+    }
     renderer.clear();
     renderer.render(bgScene, bgCam);
     renderer.clearDepth();
