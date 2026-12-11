@@ -24,14 +24,14 @@ const variants = [
 ];
 const models = [
   { key: 'kamera', src: '/models/kamera.glb' },
-  { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
+  { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
 ];
 
 // the stage tells one product's story in chapters; each chapter is also a place where 3D can sit on a website
 const chapters = [
   { pose: 'header', accent: AMBER, name: 'Der erste Blick', head: ['Es beginnt', 'mit einer ', 'Form.'], text: 'Noch bevor ein Wort gelesen ist, steht das Produkt im Raum. Es bewegt sich mit Ihrem Scrollen und macht neugierig auf mehr.', place: '3D im Header' },
   { pose: 'viewer', accent: AMBER, name: 'Das Material', head: ['Samt, den man', 'fast ', 'spürt.'], text: 'Die Kamera fährt so nah heran, dass Stoff, Nähte und Knöpfe sichtbar werden. Qualität muss man nicht behaupten. Man zeigt sie.', place: '3D in der Produktansicht' },
-  { pose: 'explode', accent: AMBER, name: 'Der Aufbau', head: ['Was unter dem', 'Polster ', 'steckt.'], text: 'Das Produkt öffnet sich. Polster, Gestell und Beschläge lösen sich voneinander und zeigen, wie es gebaut ist.', place: 'Explosionsansicht' },
+  { pose: 'explode', accent: AMBER, name: 'Der Aufbau', head: ['Was unter dem', 'Polster ', 'steckt.'], text: 'Das Polster wird durchsichtig und gibt den Blick frei. Gestell und Beschläge zeigen, wie der Sessel gebaut ist. Tippen Sie auf einen Begriff, um näher heranzugehen.', place: 'Explosionsansicht' },
   { pose: 'story', accent: MINT, name: 'Die Konstruktion', head: ['Jede Linie', 'hat einen ', 'Grund.'], text: 'Unter der Oberfläche liegt das Drahtgitter der Konstruktion. So wird aus technischen Daten ein Bild, das jeder versteht.', place: 'Scroll-Story' },
   { pose: 'config', accent: AMBER, name: 'Das Atelier', head: ['Ihre Farbe.', 'Ihre ', 'Variante.'], text: 'Jetzt wird es persönlich. Der Bezug wechselt live am Modell, und aus einem Produkt wird das eigene.', place: 'Konfigurator', config: true },
   { pose: 'ar', accent: AMBER, name: 'Bei Ihnen', head: ['Und plötzlich', 'steht er ', 'bei Ihnen.'], text: 'Ein Tipp auf dem Smartphone, und das Produkt steht in Originalgröße im eigenen Raum. Direkt aus der Website, ohne App.', place: 'Augmented Reality' },
@@ -150,7 +150,6 @@ const two = (i: number) => String(i).padStart(2, '0');
                   {variants.map((v, k) => <button type="button" class="s3d__mat" data-mat={v.key} data-accent={v.accent} aria-pressed={k === 0 ? 'true' : 'false'} style={`--sw:${v.sw}`}><i aria-hidden="true"></i>{v.label}</button>)}
                 </div>
               )}
-              <p class="s3d__place"><span>Auf Ihrer Website</span>{c.place}</p>
             </div>
           </div>
         ))}
@@ -307,12 +306,14 @@ const two = (i: number) => String(i).padStart(2, '0');
   .s3d__load { position: absolute; left: 70%; top: 50%; translate: -50% -50%; margin: 0; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgb(239 236 230 / .7); pointer-events: none; transition: opacity .5s; }
   .s3d__load b { font-weight: 500; color: var(--s3d-accent); }
   .s3d__stage[data-ready] .s3d__load { opacity: 0; }
-  .s3d__stage :global(.s3d__tag) { position: absolute; left: 0; top: 0; margin: 0; padding: 0 0 0 16px; opacity: 0; pointer-events: none; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #EFECE6; text-shadow: 0 1px 8px rgb(0 0 0 / .8); will-change: transform; }
-  .s3d__stage :global(.s3d__tag)::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--s3d-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--s3d-accent) 30%, transparent); }
+  .s3d__stage :global(.s3d__leaders) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; overflow: visible; }
+  .s3d__stage :global(.s3d__leaders line) { stroke: rgb(239 236 230 / .55); stroke-width: 1; }
+  .s3d__stage :global(.s3d__leaders circle) { fill: var(--s3d-accent); stroke: color-mix(in oklab, var(--s3d-accent) 35%, transparent); stroke-width: 6; }
+  .s3d__stage :global(.s3d__tag) { position: absolute; left: 0; top: 0; margin: 0; min-height: 34px; padding: 0 14px; opacity: 0; white-space: nowrap; cursor: pointer; border-radius: 999px; border: 1px solid rgb(239 236 230 / .35); background: rgb(10 11 13 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #EFECE6; font: 500 13px/1 var(--sans); letter-spacing: 0; will-change: transform; transition: border-color .3s, background .3s, color .3s; }
+  .s3d__stage :global(.s3d__tag:hover) { border-color: rgb(239 236 230 / .8); }
+  .s3d__stage :global(.s3d__tag[aria-pressed='true']) { border-color: var(--s3d-accent); background: var(--s3d-accent); color: #0A0B0D; }
   .s3d :is(h1, h2) em { font-style: normal; color: var(--s3d-accent); transition: color .6s; }
-  .s3d__place { margin: 6px 0 0; display: flex; align-items: center; gap: 12px; font: 500 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #EFECE6; }
-  .s3d__place span { color: rgb(239 236 230 / .5); }
-  .s3d__place span::after { content: ''; display: inline-block; width: 28px; height: 1px; margin-left: 12px; vertical-align: middle; background: rgb(239 236 230 / .35); }
+  .s3d__place { margin: 4px 0 0; display: block; text-align: left; font: 500 14px/1.35 var(--sans); letter-spacing: 0; color: rgb(239 236 230 / .6); }
   .bridge { padding: clamp(90px, 12vw, 170px) 0 0; display: grid; gap: 18px; justify-items: start; }
   .bridge .h2 { line-height: 1.06; max-width: 22ch; }
   .bridge__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: clamp(20px, 3vw, 40px); padding-top: clamp(24px, 3vw, 40px); border-top: 1px solid var(--line); }
@@ -415,22 +416,32 @@ const two = (i: number) => String(i).padStart(2, '0');
   .end .display { line-height: 1; }
 
   @media (max-width: 820px) {
-    .s3d__scrim { background: linear-gradient(180deg, rgb(7 8 10 / .25) 0%, rgb(7 8 10 / 0) 22%, rgb(7 8 10 / 0) 44%, rgb(7 8 10 / .82) 66%, #07080a 100%); }
-    .s3d__panel { align-items: flex-end; padding-bottom: clamp(56px, 9svh, 84px); }
-    .s3d__copy { gap: 12px; }
+    /* text block first, 3D scene in the free area below it */
+    .s3d__scrim { background: linear-gradient(180deg, rgb(7 8 10 / .82) 0%, rgb(7 8 10 / .6) 34%, rgb(7 8 10 / 0) 58%); }
+    .s3d__panel { align-items: flex-start; padding-top: 88px; }
+    .s3d__copy { gap: 10px; }
     .s3d__copy > *, .s3d__panel--hero .s3d__copy > * { max-width: 100%; }
-    .s3d .display { font-size: clamp(40px, 11.5vw, 58px); }
+    .s3d__kicker { font-size: 9.5px; letter-spacing: .08em; text-align: left; }
+    .s3d .display { font-size: clamp(36px, 10.6vw, 52px); }
     .s3d__word { font-size: clamp(48px, 14vw, 72px); }
-    .s3d__word--sm { font-size: clamp(32px, 9.4vw, 44px); }
-    .s3d__lead { font-size: 16px; }
-    .s3d__hint { left: 50%; right: auto; translate: -50% 0; bottom: 16px; white-space: nowrap; font-size: 10px; }
-    .s3d__rail { right: 4px; top: 30%; }
+    .s3d__word--sm { font-size: clamp(30px, 8.8vw, 42px); }
+    .s3d__lead { font-size: 15px; line-height: 1.45; text-align: left; }
+    .s3d__cta { margin-top: 4px; }
+    .s3d__cta .btn--down { display: none; }
+    .s3d__mat { min-height: 38px; padding: 0 13px 0 6px; font-size: 13px; }
+    .s3d__mat i { width: 22px; height: 22px; }
+    .s3d__place { margin-top: 0; font-size: 13px; }
+    .s3d__hint { left: 50%; right: auto; translate: -50% 0; bottom: 14px; white-space: nowrap; font-size: 9.5px; }
+    .s3d__rail { right: 2px; top: var(--scene-y, 70%); gap: 0; }
+    .s3d__rail button { min-height: 24px; font-size: 9.5px; }
     .s3d__rail span { display: none; }
-    .s3d__load { left: 50%; top: 30%; }
+    .s3d__load { left: 50%; top: var(--scene-y, 70%); }
     .bridge__cols { grid-template-columns: 1fr; }
     .cards, .cards--2, .split, .hand, .blk--faq { grid-template-columns: 1fr; }
-    .s3d__phone { left: 50%; top: 31%; width: 46vw; }
-    .s3d__legend { left: 50%; bottom: auto; top: 86px; }
+    .s3d__phone { left: 50%; top: var(--scene-y, 70%); width: min(36vw, 17svh); }
+    .s3d__phone i { border-radius: 26px; }
+    .s3d__phone span { display: none; }
+    .s3d__legend { left: 50%; bottom: 38px; font-size: 9.5px; }
     .tech__item { padding-right: 0; }
     .flow__step { grid-template-columns: 52px minmax(0, 1fr); }
     .flow__no { display: none; }
