@@ -170,11 +170,44 @@ export async function createCubeScene(opts: SceneOptions) {
     const dx2 = x - MESA2.x, dz2 = z - MESA2.z, d2 = Math.hypot(dx2, dz2);
     const gentle = Math.max(0, dz2 / (d2 || 1));                      // towards +z (the start side) the slope is drivable
     h += (MESA2.h - h) * sm(MESA2.r + 0.7 + gentle * gentle * 8, MESA2.r, d2);
-    return h + sm(HALF - 1.5, HALF + 2.5, Math.max(Math.abs(x), Math.abs(z))) * 7;
+    const edge = Math.max(Math.abs(x), Math.abs(z));
+    // beyond the rim the wall grows into a mountain range with ridges and peaks
+    const ridge = Math.abs(Math.sin(x * 0.21 + z * 0.13 + 0.7)) * 5.5 + Math.abs(Math.sin(x * 0.47 - z * 0.39 + 2.1)) * 2.6 + Math.sin(x * 1.3 + 0.4) * Math.sin(z * 1.1 + 1.9) * 0.9;
+    return h + sm(HALF - 1.5, HALF + 2.5, edge) * 7 + sm(HALF + 0.5, HALF + 7, edge) * (2.5 + ridge);
   };
   const SEG = 128, SIZE = 80;
   const terrainGeo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG).rotateX(-Math.PI / 2);
-  { const pos = terrainGeo.getAttribute('position'); for (let i = 0; i < pos.count; i++) pos.setY(i, terrainH(pos.getX(i), pos.getZ(i))); terrainGeo.computeVertexNormals(); }
+  { const pos = terrainGeo.getAttribute('position'); const rnd = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), edge = Math.max(Math.abs(x), Math.abs(z));
+      // out of reach behind the rim the rock is broken up into crags
+      const crag = sm(HALF + 0.4, HALF + 3.2, edge) * ((rnd(Math.round(x / 2.5), Math.round(z / 2.5)) - 0.5) * 3.2 + (rnd(x, z) - 0.5) * 1.5);
+      pos.setY(i, terrainH(x, z) + crag);
+    }
+    terrainGeo.computeVertexNormals(); }
+  // only level ground carries the branch floor: the rim mountains and the cliffs are rock (strata, lighter towards the peaks)
+  {
+    const pos = terrainGeo.getAttribute('position'), nor = terrainGeo.getAttribute('normal');
+    const rock = new Float32Array(pos.count), rcol = new Float32Array(pos.count * 3), c = new THREE.Color();
+    const dark = new THREE.Color('#5d5955'), mid = new THREE.Color('#8b847c'), light = new THREE.Color('#b3aba0'), snow = new THREE.Color('#f5f6f7');
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const edge = Math.max(Math.abs(x), Math.abs(z));
+      rock[i] = Math.max(sm(HALF - 1.2, HALF + 0.6, edge), sm(0.8, 0.6, nor.getY(i)));
+      const strata = 0.5 + 0.5 * Math.sin(y * 2.4 + Math.sin(x * 0.35) * 1.2 + Math.sin(z * 0.31) * 1.2);
+      c.copy(dark).lerp(mid, strata).lerp(light, sm(4, 11, y) * 0.5).lerp(snow, sm(8.5, 10.5, y + Math.sin(x * 0.9 + z * 0.7) * 1.2) * sm(0.3, 0.55, nor.getY(i)));
+      rcol[i * 3] = c.r; rcol[i * 3 + 1] = c.g; rcol[i * 3 + 2] = c.b;
+    }
+    terrainGeo.setAttribute('aRock', new THREE.BufferAttribute(rock, 1)); terrainGeo.setAttribute('aRockCol', new THREE.BufferAttribute(rcol, 3));
+    floorMat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRock; attribute vec3 aRockCol; varying float vRock; varying vec3 vRockCol;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRock = aRock; vRockCol = aRockCol;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRock; varying vec3 vRockCol;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\nfloat rockK = smoothstep(0.35, 0.65, vRock); diffuseColor.rgb = mix(diffuseColor.rgb, vRockCol, rockK);')
+        // faceted light on the rock, like the low-poly trees
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif (rockK > 0.5) normal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));');
+    };
+  }
   const floor = new THREE.Mesh(terrainGeo, floorMat);
   floor.receiveShadow = true;
   scene.add(floor);

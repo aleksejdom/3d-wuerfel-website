@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * Oversized landmarks for the game world, three per branch (a wrench, scaffolding and a bolt for metalworking …).
@@ -126,14 +127,58 @@ function syringe(accent: THREE.Material) {
   b.line(-4.3, 2.0, R, 1.5);
   return b.done();
 }
+/**
+ * Molar as one closed surface: crown with four cusps and fissures, neck and two roots are blended in a distance field,
+ * then a sphere is shrink-wrapped onto it from the centre of the tooth. Built once, shared by every instance.
+ */
+let toothGeo: THREE.BufferGeometry | null = null;
+function toothGeometry() {
+  if (toothGeo) return toothGeo;
+  const smin = (a: number, b: number, k: number) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+  const smax = (a: number, b: number, k: number) => -smin(-a, -b, k);
+  const ell = (x: number, y: number, z: number, cx: number, cy: number, cz: number, rx: number, ry: number, rz: number) => {
+    const k = Math.hypot((x - cx) / rx, (y - cy) / ry, (z - cz) / rz); return (k - 1) * Math.min(rx, ry, rz);
+  };
+  // tapered capsule from a (radius ra) to b (radius rb)
+  const cone = (x: number, y: number, z: number, ax: number, ay: number, az: number, bx: number, by: number, bz: number, ra: number, rb: number) => {
+    const dx = bx - ax, dy = by - ay, dz = bz - az;
+    const t = THREE.MathUtils.clamp(((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1);
+    return Math.hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - (ra + (rb - ra) * t);
+  };
+  const sdf = (x: number, y: number, z: number) => {
+    let d = ell(x, y, z, 0, 3.35, 0, 1.55, 1.05, 1.3);                                   // crown body, widest above the neck
+    for (const [cx, cz, r] of [[-0.78, -0.62, 0.62], [0.74, -0.6, 0.58], [-0.76, 0.62, 0.6], [0.78, 0.6, 0.56]]) d = smin(d, Math.hypot(x - cx, y - 4.0, z - cz) - r, 0.5);
+    d = smax(d, -(Math.hypot(y - 4.72, z * 0.9) - 0.3), 0.3);                             // long fissure
+    d = smax(d, -(Math.hypot(y - 4.72, x * 0.9) - 0.26), 0.3);                            // cross fissure
+    d = smax(d, -(Math.hypot(x, y - 4.75, z) - 0.42), 0.35);                              // central pit
+    d = smin(d, ell(x, y, z, 0, 2.35, 0, 1.2, 0.75, 1.0), 0.5);                           // neck and root trunk
+    d = smin(d, cone(x, y, z, -0.62, 2.1, 0, -1.0, 0.12, 0.08, 0.6, 0.13), 0.32);         // roots, slightly splayed and bent
+    d = smin(d, cone(x, y, z, 0.6, 2.1, 0, 1.12, 0.3, -0.1, 0.56, 0.12), 0.32);
+    return d;
+  };
+  const g0 = new THREE.IcosahedronGeometry(1, 28); g0.deleteAttribute('normal'); g0.deleteAttribute('uv');
+  const geo = mergeVertices(g0, 1e-4);
+  const pos = geo.getAttribute('position'), col = new Float32Array(pos.count * 3);
+  const C = [0, 2.45, 0], enamel = new THREE.Color('#f7f4ec'), shade = new THREE.Color('#e6ddcb'), root = new THREE.Color('#e3cfa4'), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const dx = pos.getX(i), dy = pos.getY(i), dz = pos.getZ(i);
+    let t = 4.2; while (t > 0.05 && sdf(C[0] + dx * t, C[1] + dy * t, C[2] + dz * t) > 0) t -= 0.03;   // outermost surface along the ray
+    let lo = t, hi = t + 0.03; for (let n = 0; n < 12; n++) { const m = (lo + hi) / 2; if (sdf(C[0] + dx * m, C[1] + dy * m, C[2] + dz * m) > 0) hi = m; else lo = m; }
+    const x = C[0] + dx * lo, y = C[1] + dy * lo, z = C[2] + dz * lo; pos.setXYZ(i, x, y, z);
+    // enamel ends in a wavy line at the neck, the roots are warmer; fissures a touch darker
+    const neck = 2.45 + 0.12 * Math.sin(Math.atan2(z, x) * 2);
+    const e = THREE.MathUtils.smoothstep(y, neck - 0.08, neck + 0.08);
+    const pit = THREE.MathUtils.smoothstep(y, 4.1, 4.5) * (1 - THREE.MathUtils.smoothstep(Math.min(Math.abs(x), Math.abs(z)), 0.05, 0.4));
+    c.copy(root).lerp(enamel, e).lerp(shade, pit * 0.8); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  return (toothGeo = geo);
+}
 function tooth() {
-  const b = new B(), enamel = new THREE.MeshPhysicalMaterial({ color: '#f6f3ea', roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-  // molar as one turned profile: two-lobed crown on top, waist, then two roots
-  const pts = [[0, 4.55], [0.5, 4.75], [1.05, 4.7], [1.4, 4.3], [1.5, 3.7], [1.38, 3.0], [1.15, 2.5], [1.05, 2.2]].reverse().map(([x, y]) => new THREE.Vector2(x, y));
-  b.add(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(24), 28), enamel, [0, 0, 0], [0, 0, 0], [1.15, 1, 0.9]);
-  b.add(new THREE.SphereGeometry(1.06, 24, 12), enamel, [0, 2.25, 0], [0, 0, 0], [1.15, 0.45, 0.9]);
-  for (const x of [-0.62, 0.62]) b.add(new THREE.ConeGeometry(0.6, 2.5, 18).rotateX(Math.PI), enamel, [x * 1.25, 1.25, 0], [0, 0, x * -0.22]);
-  b.circles.push([0, 0, 1.4, 4.7]);
+  const b = new B();
+  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.18, sheen: 0.4, sheenColor: new THREE.Color('#fff6e0') });
+  b.add(toothGeometry(), mat, [0, -0.05, 0], [0, 0, 0.06]);
+  b.circles.push([0, 0, 1.45, 4.7]);
   return b.done();
 }
 
