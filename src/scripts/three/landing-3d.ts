@@ -260,7 +260,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   // ---- poses: one per panel (data-pose), joined by a scrubbed GSAP timeline ----
   interface P extends Pose { wire: number; boost: number; xray: number; tags: number }
   const POSES: Record<string, P> = {
-    hero:    { rot: 1.05, el: 0.1, dist: 0.86, explode: 0, look: 0.42, glow: 0, wire: 0, tags: 1, xray: 0, boost: 0 },
+    hero:    { rot: 0.78, el: 0.22, dist: 0.6, explode: 0, look: 0.42, glow: 0, wire: 0, tags: 1, xray: 0, boost: 0 },
     header:  { rot: 0.5, el: 0.18, dist: 1.0, explode: 0, look: 0.5, glow: 0.4, wire: 0, tags: 0, xray: 0, boost: 0.15 },
     viewer:  { rot: 1.0, el: 0.16, dist: 0.44, explode: 0, look: 0.74, glow: 0.2, wire: 0, tags: 0, xray: 0, boost: 0 },
     explode: { rot: TAU + 0.7, el: 0.26, dist: 1.12, explode: 0.42, look: 0.52, glow: 0.3, wire: 0, tags: 1, xray: 1, boost: 0 },
