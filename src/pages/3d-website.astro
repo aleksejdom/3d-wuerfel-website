@@ -23,7 +23,7 @@ const variants = [
   { key: 'sand', variant: 'Mango Velvet', tint: '#CDB892', label: 'Sand', sw: '#CDB892', accent: '#F0DDB8' },
 ];
 const models = [
-  { key: 'cafe', src: '/models/cafe.glb', focusZoom: 0.66, textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
+  { key: 'cafe', src: '/models/cafe.glb', focusZoom: 0.66, yaw: [-0.55, 1.5], textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
     { at: [-1.25, -1.0, 0.0], text: 'Eingang' }, { at: [-0.058, -2.022, 1.19], text: 'Sitzecke' }, { at: [-1.25, -0.6, 3.2], text: 'Fenster' },
   ] },
   { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
@@ -131,7 +131,7 @@ const two = (i: number) => String(i).padStart(2, '0');
       <div class="s3d__panels">
         <div class="s3d__panel s3d__panel--hero" data-panel data-pose="hero" data-model="cafe" data-accent={MINT}>
           <div class="s3d__copy wrap">
-            <p class="s3d__kicker">3D-Website erstellen lassen · WebGL im Browser</p>
+            <p class="s3d__kicker">3D-Website erstellen lassen</p>
             <h1 class="display">3D-Website:<br /> Ihr Produkt<br /> als <em>Erlebnis.</em></h1>
             <p class="s3d__lead">Ein Foto zeigt eine Seite. Eine 3D-Website lässt Besucher mitten hinein. Tippen Sie auf einen Begriff und gehen Sie ins Detail.</p>
             <div class="s3d__cta">
@@ -424,7 +424,7 @@ const two = (i: number) => String(i).padStart(2, '0');
   @media (max-width: 820px) {
     /* text block first, 3D scene in the free area below it */
     .s3d__scrim { background: linear-gradient(180deg, rgb(7 8 10 / .82) 0%, rgb(7 8 10 / .6) 34%, rgb(7 8 10 / 0) 58%); }
-    .s3d__panel { align-items: flex-start; padding-top: 88px; }
+    .s3d__panel { align-items: flex-start; padding-top: 108px; }
     .s3d__copy { gap: 10px; }
     .s3d__copy > *, .s3d__panel--hero .s3d__copy > * { max-width: 100%; }
     .s3d__kicker { font-size: 9.5px; letter-spacing: .08em; text-align: left; }
