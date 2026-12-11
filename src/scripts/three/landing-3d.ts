@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { buildDemoModel, type DemoModel } from './demo-model';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,7 +20,7 @@ const TAU = Math.PI * 2;
 
 const BG_FRAG = /* glsl */ `
   precision highp float;
-  uniform vec2 uRes; uniform float uTime; uniform float uScroll; uniform vec3 uA; uniform vec3 uB; uniform vec2 uFocus;
+  uniform vec2 uRes; uniform float uTime; uniform float uScroll; uniform vec3 uA; uniform vec3 uB; uniform vec2 uFocus; uniform float uBoost;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) {
@@ -36,7 +36,8 @@ const BG_FRAG = /* glsl */ `
     // soft light pool behind the object, flowing colour veils around it
     float pool = smoothstep(0.95, 0.0, length(p - uFocus));
     vec3 col = uB;
-    col += uA * pow(n, 2.6) * 0.55;
+    col += uA * pow(n, 2.6 - uBoost * 1.1) * (0.55 + uBoost * 0.9);
+    col += uA.gbr * pow(fbm(p * 2.4 - q + t), 3.0) * uBoost * 0.7;
     col += uA * pool * 0.16;
     col += vec3(1.0) * pow(pool, 3.0) * 0.035;
     // fine perspective grid that drifts with the scroll
@@ -66,7 +67,8 @@ const RING_FRAG = /* glsl */ `
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_FS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export interface LandingModel { key: string; kind: string; material: string; accent: string; options?: string[] }
+export interface LandingModel { key: string; src: string; hide?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
+interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group }
 
 export function initLanding(root: HTMLElement, models: LandingModel[]) {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
@@ -77,34 +79,33 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   catch { root.classList.add('no-webgl'); panels.forEach((p) => p.classList.add('is-active')); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
   renderer.autoClear = false;
+  renderer.localClippingEnabled = true;
   stage.prepend(renderer.domElement);
 
   // ---- background shader -------------------------------------------------
-  const accent = new THREE.Color(models[0].accent);
-  const bgU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uScroll: { value: 0 }, uA: { value: accent.clone() }, uB: { value: new THREE.Color('#07080a') }, uFocus: { value: new THREE.Vector2(0.35, 0) } };
+  const accent = new THREE.Color(panels[0].dataset.accent || '#8FF0CE');
+  const bgU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uScroll: { value: 0 }, uA: { value: accent.clone() }, uB: { value: new THREE.Color('#07080a') }, uFocus: { value: new THREE.Vector2(0.35, 0) }, uBoost: { value: 0 } };
   const bgScene = new THREE.Scene(), bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: bgU, vertexShader: VERT_FS, fragmentShader: BG_FRAG, depthTest: false, depthWrite: false })));
 
   // ---- product scene -----------------------------------------------------
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.75;
-  scene.add(new THREE.HemisphereLight('#ffffff', '#1a1c20', 0.5));
-  const key = new THREE.DirectionalLight('#fff4e5', 2.2); key.position.set(3, 6, 4); scene.add(key);
-  const rim = new THREE.DirectionalLight(accent, 2.4); rim.position.set(-4, 2.5, -4); scene.add(rim);
+  scene.environmentIntensity = 0.9;
+  scene.add(new THREE.HemisphereLight('#ffffff', '#1a1c20', 0.35));
+  const key = new THREE.DirectionalLight('#fff4e5', 2.4); key.position.set(3, 6, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(accent, 2.2); rim.position.set(-4, 2.5, -4); scene.add(rim);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
 
   const ringU = { uTime: bgU.uTime, uA: { value: accent.clone() }, uPulse: { value: 0 } };
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.ShaderMaterial({ uniforms: ringU, vertexShader: VERT, fragmentShader: RING_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = -0.01; scene.add(ring);
-  // soft contact shadow so the object sits on the floor
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.ShaderMaterial({ vertexShader: VERT, transparent: true, depthWrite: false,
     fragmentShader: 'varying vec2 vUv; void main(){ float r = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.0, 0.0, 0.0, 0.62 * pow(smoothstep(1.0, 0.0, r), 1.8)); }' }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = -0.005; scene.add(blob);
 
-  // drifting light dust
   const dustGeo = new THREE.BufferGeometry();
   const dustPos = new Float32Array(260 * 3);
   for (let i = 0; i < 260; i++) { const a = Math.random() * TAU, r = 1.2 + Math.random() * 3.2; dustPos.set([Math.cos(a) * r, Math.random() * 3 - 0.3, Math.sin(a) * r], i * 3); }
@@ -112,66 +113,131 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   const dustMat = new THREE.PointsMaterial({ color: accent, size: 0.018, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
   const dust = new THREE.Points(dustGeo, dustMat); scene.add(dust);
 
-  // ---- models: built on first use, normalised to one size ------------------
+  // ---- models: real GLBs, normalised to one size; a cut plane separates render and wireframe ----
+  // real surface is kept below the plane, the wireframe twin above it
+  const cutReal = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99), cutWire = new THREE.Plane(new THREE.Vector3(0, 1, 0), -99);
+  const wireMat = new THREE.MeshBasicMaterial({ color: accent, wireframe: true, transparent: true, opacity: 0.55, clippingPlanes: [cutWire] });
+  const scan = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.78, 64), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  scan.rotation.x = -Math.PI / 2; scene.add(scan);
   const holder = new THREE.Group(); scene.add(holder);
-  const cache = new Map<string, { wrap: THREE.Group; model: DemoModel; h: number }>();
-  const get = (m: LandingModel) => {
+  const loader = new GLTFLoader();
+  const cache = new Map<string, Promise<Loaded>>();
+  const prep = (m: THREE.Material) => { m.clippingPlanes = [cutReal]; return m; };
+  const load = (m: LandingModel) => {
     let hit = cache.get(m.key);
     if (!hit) {
-      const model = buildDemoModel(m.kind, m.material);
-      const box = new THREE.Box3().setFromObject(model.group), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-      const s = 1.55 / Math.max(size.x, size.y * 1.15, size.z);
-      const wrap = new THREE.Group(); wrap.add(model.group);
-      model.group.position.set(-c.x, -box.min.y, -c.z); wrap.scale.setScalar(s);
-      hit = { wrap, model, h: size.y * s }; cache.set(m.key, hit);
+      hit = loader.loadAsync(m.src).then(async (gltf) => {
+        const model = gltf.scene;
+        const meshes: THREE.Mesh[] = [];
+        model.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+        meshes.filter((o) => m.hide?.some((h) => o.name.includes(h))).forEach((o) => { o.visible = false; });
+        const shown = meshes.filter((o) => o.visible);
+        model.updateMatrixWorld(true);
+        const box = new THREE.Box3(); shown.forEach((o) => box.expandByObject(o));
+        const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+        const s = 1.55 / Math.max(size.x, size.y * 1.1, size.z);
+        const wrap = new THREE.Group(); wrap.add(model);
+        model.position.set(-c.x, -box.min.y, -c.z); wrap.scale.setScalar(s);
+        // parts drift away from the model centre when exploded (never below the floor)
+        const parts = shown.map((mesh, i) => {
+          const pc = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()).sub(c);
+          const dir = new THREE.Vector3(pc.x, Math.max(pc.y, 0), pc.z);
+          if (dir.lengthSq() < 1e-8) dir.set(0, 0, 0); else dir.normalize();
+          const world = dir.multiplyScalar((0.42 + (i % 3) * 0.08) / s);
+          const parentInv = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().copy(mesh.parent!.matrixWorld).invert());
+          return { mesh, base: mesh.position.clone(), offset: world.applyMatrix3(parentInv) };
+        });
+        // material variants (KHR_materials_variants) plus optional tinted clones
+        const vnames: string[] = (gltf.userData?.gltfExtensions?.KHR_materials_variants?.variants ?? []).map((v: { name: string }) => v.name);
+        const table = new Map<THREE.Mesh, Record<string, THREE.Material>>();
+        await Promise.all(shown.map(async (mesh) => {
+          const rec: Record<string, THREE.Material> = { __base: prep(mesh.material as THREE.Material) };
+          const maps = mesh.userData?.gltfExtensions?.KHR_materials_variants?.mappings ?? [];
+          for (const mp of maps) {
+            const mat = prep(await gltf.parser.getDependency('material', mp.material) as THREE.Material);
+            for (const vi of mp.variants) rec[vnames[vi]] = mat;
+          }
+          table.set(mesh, rec);
+        }));
+        const first = m.variants?.[0];
+        const setVariant = (k: string) => {
+          const v = m.variants?.find((x) => x.key === k); if (!v) return;
+          table.forEach((rec, mesh) => {
+            const src = rec[v.variant ?? first?.variant ?? '__base'] ?? rec.__base;
+            if (v.tint && /fabric/i.test(mesh.name + (src.name ?? ''))) {
+              const id = `__tint_${v.key}`;
+              if (!rec[id]) { const t = (src as THREE.MeshPhysicalMaterial).clone(); t.map = null; t.color.set(v.tint); t.sheenColor?.set(v.tint).multiplyScalar(1.6); rec[id] = prep(t); }
+              mesh.material = rec[id];
+            } else mesh.material = src;
+          });
+        };
+        const wire = new THREE.Group();
+        shown.forEach((mesh) => { const w = new THREE.Mesh(mesh.geometry, wireMat); mesh.add(w); wire.add(new THREE.Object3D()); w.userData.wire = true; w.visible = false; });
+        const wires: THREE.Object3D[] = []; model.traverse((o) => { if (o.userData.wire) wires.push(o); });
+        (wire as THREE.Group & { list: THREE.Object3D[] }).list = wires;
+        return { wrap, h: size.y * s, parts, setVariant, wire };
+      });
+      cache.set(m.key, hit);
     }
     return hit;
   };
-  let current = get(models[0]), currentKey = models[0].key;
-  holder.add(current.wrap);
 
+  let current: Loaded | null = null, wantKey = '';
   const setAccent = (hex: string) => {
     const c = new THREE.Color(hex);
-    [bgU.uA.value, ringU.uA.value, rim.color, dustMat.color].forEach((t) => gsap.to(t, { r: c.r, g: c.g, b: c.b, duration: 0.9, ease: 'power2.out' }));
+    [bgU.uA.value, ringU.uA.value, rim.color, dustMat.color, wireMat.color, (scan.material as THREE.MeshBasicMaterial).color].forEach((t) => gsap.to(t, { r: c.r, g: c.g, b: c.b, duration: 0.9, ease: 'power2.out' }));
     root.style.setProperty('--s3d-accent', hex);
   };
   const show = (m: LandingModel) => {
-    if (m.key === currentKey) return;
-    currentKey = m.key;
-    const next = get(m), prev = current;
-    gsap.killTweensOf(holder.scale);
-    gsap.to(holder.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.28, ease: 'power2.in', onComplete: () => {
-      holder.remove(prev.wrap); holder.add(next.wrap); current = next;
-      gsap.to(holder.scale, { x: 1, y: 1, z: 1, duration: 0.7, ease: 'back.out(1.6)' });
-    } });
-    gsap.fromTo(ringU.uPulse, { value: 1.6 }, { value: 0, duration: 1.1, ease: 'power2.out' });
-    setAccent(m.accent);
+    if (m.key === wantKey) return;
+    wantKey = m.key;
+    load(m).then((next) => {
+      if (wantKey !== m.key || current === next) return;
+      const prev = current;
+      const swap = () => {
+        if (prev) holder.remove(prev.wrap);
+        holder.add(next.wrap); current = next; root.dataset.model = m.key; stage.dataset.ready = 'true';
+        gsap.fromTo(holder.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.8, ease: 'back.out(1.5)' });
+        gsap.fromTo(ringU.uPulse, { value: 1.6 }, { value: 0, duration: 1.1, ease: 'power2.out' });
+      };
+      gsap.killTweensOf(holder.scale);
+      if (prev) gsap.to(holder.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.26, ease: 'power2.in', onComplete: swap }); else swap();
+    });
   };
 
-  // ---- poses: one per panel, joined by a scrubbed GSAP timeline -------------
-  const S: Pose = { rot: 0.55, el: 0.26, dist: 1, explode: 0, look: 0.5, glow: 0 };
-  const story: Pose[] = [
-    { rot: 0.55, el: 0.26, dist: 1.0, explode: 0, look: 0.5, glow: 0 },             // hero
-    { rot: 0.55 + TAU * 0.8, el: 0.2, dist: 1.0, explode: 0, look: 0.5, glow: 0 },   // drehen
-    { rot: TAU * 1.2, el: 0.1, dist: 0.5, explode: 0, look: 0.62, glow: 0.2 },       // zoomen
-    { rot: TAU * 1.42, el: 0.36, dist: 1.28, explode: 1, look: 0.55, glow: 0.4 },    // verstehen
-    { rot: TAU * 1.78, el: 0.04, dist: 0.86, explode: 0, look: 0.48, glow: 1 },      // verlieben
-    { rot: TAU * 2 + 0.55, el: 0.24, dist: 1.0, explode: 0, look: 0.5, glow: 0.2 },  // konfigurieren
-  ];
-  const poses: Pose[] = panels.map((_, i) => story[i] ?? { rot: TAU * 2 + 0.6 + (i % 2 ? -0.5 : 0.45), el: 0.2 + (i % 2) * 0.1, dist: i % 2 ? 1.0 : 1.1, explode: 0, look: 0.5, glow: 0.3 });
-  Object.assign(S, poses[0]);
+  // ---- poses: one per panel (data-pose), joined by a scrubbed GSAP timeline ----
+  interface P extends Pose { wire: number; boost: number }
+  const POSES: Record<string, P> = {
+    hero:    { rot: 0.6, el: 0.14, dist: 0.7, explode: 0, look: 0.7, glow: 0, wire: 0, boost: 0 },
+    header:  { rot: 0.6 + TAU * 0.45, el: 0.12, dist: 1.12, explode: 0, look: 0.5, glow: 0.5, wire: 0, boost: 0.2 },
+    viewer:  { rot: TAU * 1.08, el: 0.1, dist: 0.46, explode: 0, look: 0.78, glow: 0.2, wire: 0, boost: 0 },
+    story:   { rot: TAU * 1.42, el: 0.3, dist: 0.95, explode: 0, look: 0.52, glow: 0.3, wire: 0.5, boost: 0 },
+    explode: { rot: TAU * 2 + 0.7, el: 0.3, dist: 1.22, explode: 1, look: 0.52, glow: 0.3, wire: 0, boost: 0 },
+    config:  { rot: TAU * 2 + 0.45, el: 0.2, dist: 0.95, explode: 0, look: 0.5, glow: 0.2, wire: 0, boost: 0 },
+    ar:      { rot: TAU * 2 - 0.5, el: 0.36, dist: 1.5, explode: 0, look: 0.5, glow: 0, wire: 0, boost: 0 },
+    mood:    { rot: TAU * 2.5, el: 0.05, dist: 0.9, explode: 0, look: 0.5, glow: 1, wire: 0, boost: 1 },
+  };
+  const poses = panels.map((p) => POSES[p.dataset.pose ?? 'hero'] ?? POSES.hero);
+  const S: P = { ...poses[0] };
 
-  let active = -1, manualMat = false;
-  const firstBranch = panels.findIndex((p) => p.dataset.model && p.dataset.model !== models[0].key);
+  let active = -1, manual = false, variantKey = '';
+  const cfgModel = models.find((m) => m.variants?.length);
+  function pickVariant(k: string, byHand: boolean) {
+    if (byHand) manual = true;
+    if (!cfgModel || !k || k === variantKey) return;
+    variantKey = k;
+    load(cfgModel).then((l) => { l.setVariant(k); if (current === l) gsap.fromTo(l.wrap.rotation, { y: -0.3 }, { y: 0, duration: 0.7, ease: 'back.out(2)' }); });
+    root.querySelectorAll<HTMLElement>('[data-mat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mat === k)));
+    const acc = root.querySelector<HTMLElement>(`[data-mat="${k}"]`)?.dataset.accent;
+    if (acc && panels[active]?.dataset.config !== undefined) setAccent(acc);
+  }
   const setActive = (i: number) => {
     if (i === active) return;
-    active = i; manualMat = false;
+    active = i; manual = false;
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
-    root.dataset.step = String(i);
-    root.style.setProperty('--s3d-progress', String(i / (n - 1)));
-    const m = models.find((x) => x.key === panels[i].dataset.model) ?? models[0];
-    show(m);
-    if (m.key === models[0].key) setAccent(models[0].accent);
+    root.dataset.step = panels[i].dataset.pose ?? '';
+    show(models.find((x) => x.key === panels[i].dataset.model) ?? models[0]);
+    setAccent(panels[i].dataset.accent || '#8FF0CE');
     root.querySelectorAll<HTMLElement>('[data-goto]').forEach((b) => b.setAttribute('aria-current', String(Number(b.dataset.goto) === i)));
   };
 
@@ -181,29 +247,19 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.9,
       onUpdate: (self) => {
         bgU.uScroll.value = self.progress;
-        const f = self.progress * (n - 1);
-        setActive(Math.round(f));
-        // konfigurieren: the scroll position inside the panel walks through the finishes
-        const cfg = panels.findIndex((p) => p.dataset.config !== undefined);
-        if (cfg >= 0 && Math.round(f) === cfg && !manualMat) {
-          const opts = models[0].options ?? [];
-          const k = Math.min(opts.length - 1, Math.max(0, Math.floor((f - cfg + 0.5) * opts.length)));
-          pickMaterial(opts[k], false);
+        const f = self.progress * (n - 1), i = Math.round(f);
+        setActive(i);
+        // konfigurieren: the scroll position inside the panel walks through the variants
+        if (panels[i].dataset.config !== undefined && !manual && cfgModel?.variants) {
+          const opts = cfgModel.variants;
+          pickVariant(opts[Math.min(opts.length - 1, Math.max(0, Math.floor((f - i + 0.5) * opts.length)))].key, false);
         }
       },
     },
   });
   poses.slice(1).forEach((p) => tl.to(S, { ...p }));
 
-  let matKey = models[0].material;
-  function pickMaterial(k: string, manual: boolean) {
-    if (!k || k === matKey) { if (manual) manualMat = true; return; }
-    matKey = k; if (manual) manualMat = true;
-    get(models[0]).model.setMaterial(k);
-    gsap.fromTo(get(models[0]).wrap.rotation, { y: -0.25 }, { y: 0, duration: 0.7, ease: 'back.out(2)' });
-    root.querySelectorAll<HTMLElement>('[data-mat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mat === k)));
-  }
-  root.querySelectorAll<HTMLButtonElement>('[data-mat]').forEach((b) => b.addEventListener('click', () => pickMaterial(b.dataset.mat!, true)));
+  root.querySelectorAll<HTMLButtonElement>('[data-mat]').forEach((b) => b.addEventListener('click', () => pickVariant(b.dataset.mat!, true)));
   root.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => {
     const top = root.getBoundingClientRect().top + scrollY + (root.offsetHeight - innerHeight) * (Number(b.dataset.goto) / (n - 1));
     scrollTo({ top, behavior: 'smooth' });
@@ -235,19 +291,24 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   function loop(now: number) {
     if (!visible) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    bgU.uTime.value += dt;
-    idle += dt; spin += dt * 0.05;
+    bgU.uTime.value += dt; idle += dt; spin += dt * 0.05;
     if (!dragging) { drag += dragVel; dragVel *= 0.93; }
-    const m = current.model;
-    m.parts.forEach((p) => p.mesh.position.copy(p.base).addScaledVector(p.offset, S.explode));
-    const hgt = current.h * (1 + S.explode * 0.35);
+    const hgt = current ? current.h * (1 + S.explode * 0.3) : 1;
+    if (current) {
+      current.parts.forEach((p) => p.mesh.position.copy(p.base).addScaledVector(p.offset, S.explode));
+      const wires = (current.wire as THREE.Group & { list: THREE.Object3D[] }).list, on = S.wire > 0.004;
+      wires.forEach((o) => { o.visible = on; });
+      const y = on ? current.h * (1.02 - S.wire * 1.04) : 99;      // cut height: everything above it is wireframe
+      cutReal.constant = y; cutWire.constant = -y;
+      scan.position.y = Math.min(y, 98); (scan.material as THREE.MeshBasicMaterial).opacity = on ? 0.22 + 0.08 * Math.sin(idle * 3) : 0;
+    }
     target.set(0, hgt * S.look, 0);
-    const R = (phone ? 8.8 : 5.0) * S.dist, a = S.rot + Math.sin(idle * 0.32) * 0.22 + drag;
+    const R = (phone ? 8.8 : 5.0) * S.dist, a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
     camera.position.set(Math.sin(a) * Math.cos(S.el) * R, target.y + Math.sin(S.el) * R, Math.cos(a) * Math.cos(S.el) * R);
     camera.lookAt(target);
-    rim.intensity = 2.2 + S.glow * 3.2;
-    scene.environmentIntensity = 0.75 + S.glow * 0.35;
-    dust.rotation.y = -spin; blob.material.opacity = 1; blob.scale.setScalar(1 + S.explode * 0.5);
+    rim.intensity = 2.0 + S.glow * 3.2;
+    bgU.uBoost.value = S.boost;
+    dust.rotation.y = -spin; blob.scale.setScalar(1 + S.explode * 0.4);
     renderer.clear();
     renderer.render(bgScene, bgCam);
     renderer.clearDepth();
@@ -255,8 +316,13 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     requestAnimationFrame(loop);
   }
   setActive(0);
-  stage.dataset.ready = 'true';
-  if (firstBranch > 0) setTimeout(() => models.slice(1, 3).forEach(get), 1500);   // warm up the first branch models
+  models.forEach((m, i) => setTimeout(() => load(m), i * 1200));   // fetch the later models in the background
   requestAnimationFrame(loop);
-  return { refresh: () => ScrollTrigger.refresh() };
+}
+
+/** Process timeline: the line fills with the scroll, each step lights up when it is reached. */
+export function initFlow(el: HTMLElement) {
+  const line = el.querySelector<HTMLElement>('[data-flow-line]');
+  if (line) gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 62%', end: 'bottom 62%', scrub: 0.6 } });
+  el.querySelectorAll<HTMLElement>('[data-flow-step]').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 62%', onEnter: () => s.classList.add('is-on'), onLeaveBack: () => s.classList.remove('is-on') }));
 }

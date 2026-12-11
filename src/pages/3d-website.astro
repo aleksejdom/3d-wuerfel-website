@@ -1,5 +1,6 @@
 ---
-import { ArrowUpRight, Boxes, Camera, ChevronDown, Clapperboard, Compass, Gauge, Globe, Layers, MousePointerClick, ScanSearch, Search, Smartphone, Sparkles, View } from '@lucide/astro';
+import { Boxes, Camera, ChevronDown, Clapperboard, Compass, Gauge, Globe, Layers, MousePointerClick, ScanSearch, Search, Smartphone, Sparkles, View, Lightbulb, FileBox, PenTool, Film, LayoutTemplate, Code } from '@lucide/astro';
+import { siBlender, siThreedotjs, siGsap, siUnity, siAstro, siReact, siWordpress } from 'simple-icons';
 import Base from '../layouts/Base.astro';
 import LogoMark from '../components/LogoMark.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -13,27 +14,28 @@ const BUILD_DATE = new Date().toISOString().slice(0, 10);
 // the page keeps its own dark stage look in both colour modes
 const theme = { slug: '3d-website', pageTheme: { bg: '#0A0B0D', ink: '#EFECE6', accent: '#8FF0CE', accentInk: '#07130F' } } as unknown as Branch;
 
-// one product per branch for the "Vielfalt" part of the scroll stage
-const VIVID: Record<string, string> = { schreiner: '#E0A868', metall: '#FF6A1A', medizin: '#8FF0CE', architektur: '#EAE4D8', sanitaer: '#6FA8FF', agenturen: '#FF4B33' };
-const LINE: Record<string, [string, string]> = {
-  schreiner: ['Möbel, die man dreht, bevor sie gebaut sind.', 'Jede Holzart, jede Front, jedes Maß live am Modell statt im Musterkoffer.'],
-  metall: ['Technik, die sich selbst erklärt.', 'Bauteile zerlegen, Funktion zeigen, Varianten vergleichen, direkt aus den CAD-Daten.'],
-  medizin: ['Geräte verstehen, ohne sie zu öffnen.', 'Aufbau, Anwendung und Wirkprinzip für Ärzte, Patienten und Einkäufer sichtbar.'],
-  architektur: ['Gebäude begehen, bevor der Bagger kommt.', 'Stockwerke, Grundrisse und Fassaden im Browser, für Käufer und Bauherren.'],
-  sanitaer: ['Das neue Bad, bevor die erste Fliese liegt.', 'Armaturen, Oberflächen und Fliesen wechseln, bis alles passt.'],
-  agenturen: ['Kampagnen, die man anfassen will.', 'Interaktive Produktbühnen und WebGL-Erlebnisse im White Label.'],
-};
-const hero = { key: 'hero', kind: 'ventil', material: 'stahl', accent: '#8FF0CE', options: ['stahl', 'pulver', 'eloxal', 'zink'] };
-const models = [hero, ...content.branches.map((b) => ({ key: b.slug, kind: b.demo, material: b.slug === 'metall' ? 'pulver' : b.material, accent: VIVID[b.slug] ?? '#8FF0CE' }))];
-const MAT: Record<string, string> = { stahl: 'Edelstahl', pulver: 'Pulverbeschichtet', eloxal: 'Eloxiert', zink: 'Verzinkt' };
-const SWATCH: Record<string, string> = { stahl: 'linear-gradient(135deg,#eef0f1,#9aa1a6 55%,#d4d8db)', pulver: '#2f4b5e', eloxal: 'linear-gradient(135deg,#a9b8c9,#6f8298)', zink: 'linear-gradient(135deg,#d9dee0,#9aa2a6)' };
+// two photoreal demo products for the scroll stage
+const MINT = '#8FF0CE', AMBER = '#FFB25C';
+const variants = [
+  { key: 'mango', variant: 'Mango Velvet', label: 'Mango', sw: '#E8872B', accent: AMBER },
+  { key: 'peacock', variant: 'Peacock Velvet', label: 'Petrol', sw: '#1F6F78', accent: '#5FD6DE' },
+  { key: 'graphit', variant: 'Peacock Velvet', tint: '#3B3E45', label: 'Graphit', sw: '#3B3E45', accent: '#C9CED6' },
+  { key: 'sand', variant: 'Mango Velvet', tint: '#CDB892', label: 'Sand', sw: '#CDB892', accent: '#F0DDB8' },
+];
+const models = [
+  { key: 'kamera', src: '/models/kamera.glb' },
+  { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
+];
 
-const steps = [
-  { id: 'drehen', word: 'Drehen.', text: 'Ihr Produkt von allen Seiten. Der Besucher bestimmt den Blickwinkel, nicht der Fotograf. Scrollen oder ziehen genügt.' },
-  { id: 'zoomen', word: 'Zoomen.', text: 'Ganz nah ran an Material, Kanten und Details. Qualität wird sichtbar, die auf einem Foto untergeht.' },
-  { id: 'verstehen', word: 'Verstehen.', text: 'Das Produkt zerlegt sich beim Scrollen in seine Bauteile. So wird klar, was drinsteckt und warum es sein Geld wert ist.' },
-  { id: 'verlieben', word: 'Verlieben.', text: 'Licht, Spiegelung und Bewegung wie im Werbefilm, nur interaktiv. Aus einem Datenblatt wird ein Erlebnis.' },
-  { id: 'konfigurieren', word: 'Konfigurieren.', text: 'Oberfläche, Farbe und Ausstattung wechseln live am 3D-Modell. Ihr Kunde sieht seine Variante und fragt genau diese an.', config: true },
+// where 3D can sit on a website: one stage panel per place
+const places = [
+  { pose: 'header', model: 'kamera', accent: MINT, where: 'Im Header', word: 'Auffallen.', text: 'Ein 3D-Objekt im Kopfbereich ersetzt das Stockfoto. Es bewegt sich, reagiert auf Maus und Scrollen und zeigt in der ersten Sekunde: Hier ist etwas anders.' },
+  { pose: 'viewer', model: 'kamera', accent: MINT, where: 'In der Produktansicht', word: 'Drehen. Zoomen.', text: 'Ein Modell statt zehn Fotos. Der Besucher bestimmt den Blickwinkel und geht ganz nah an Material, Kanten und Details.' },
+  { pose: 'story', model: 'kamera', accent: MINT, where: 'In der Scroll-Story', word: 'Verstehen.', text: 'Beim Scrollen wechselt die Perspektive und Schichten werden sichtbar. Hier zeigt sich das Drahtgitter unter der fotorealistischen Oberfläche.' },
+  { pose: 'explode', model: 'sessel', accent: AMBER, where: 'In der Explosionsansicht', word: 'Zerlegen.', text: 'Das Produkt öffnet sich in seine Bauteile. So wird klar, was drinsteckt und wie es aufgebaut ist.' },
+  { pose: 'config', model: 'sessel', accent: AMBER, where: 'Im Konfigurator', word: 'Konfigurieren.', text: 'Farbe und Material wechseln live am 3D-Modell. Ihr Kunde sieht seine Variante und fragt genau diese an.', config: true },
+  { pose: 'ar', model: 'sessel', accent: AMBER, where: 'Als Augmented Reality', word: 'Hinstellen.', text: 'Ein Tipp auf dem Smartphone, und das Produkt steht in Originalgröße im eigenen Raum. Direkt aus der Website, ohne App.' },
+  { pose: 'mood', model: 'sessel', accent: '#B79CFF', where: 'Im Hintergrund', word: 'Verlieben.', text: 'Licht, Shader und Partikel geben dem Produkt eine Bühne. Der Nebel hinter dem Modell wird in diesem Moment in Ihrem Browser berechnet.' },
 ];
 
 const benefits = [
@@ -45,16 +47,37 @@ const benefits = [
   { icon: Gauge, title: 'Highlight-Content für jeden Kanal', text: 'Dasselbe 3D-Modell liefert Bilder, Animationen und AR für Messe, Vertrieb und Social Media. Ein Highlight ist heute wichtiger denn je.' },
 ];
 
+const tech = [
+  { icon: siBlender, name: 'Blender', role: '3D-Modell', text: 'Modellierung, Materialien und Licht. Hier entsteht das 3D-Modell, aus Ihren CAD-Daten oder von Grund auf.' },
+  { icon: siThreedotjs, name: 'three.js', role: 'Echtzeit im Browser', text: 'Bringt das Modell per WebGL in den Browser. Drehen, Zoomen und Konfigurieren laufen ohne Plugin.' },
+  { icon: siGsap, name: 'GSAP', role: 'Animation', text: 'Steuert Bewegung und Scroll-Effekte. Die Kamerafahrt oben auf dieser Seite folgt damit Ihrem Scrollen.' },
+  { icon: siUnity, name: 'Unity', role: 'Große Anwendungen', text: 'Für begehbare Räume, virtuelle Rundgänge und sehr komplexe Konfiguratoren als WebGL-Anwendung.' },
+  { icon: siAstro, name: 'Astro', role: 'Schnelle Website', text: 'Inhalte stehen sofort als HTML bereit. 3D wird nur dort geladen, wo es gebraucht wird.' },
+  { icon: siReact, name: 'React', role: 'Interaktive Oberfläche', text: 'Für UI mit viel Logik, etwa Konfiguratoren mit Regeln, Abhängigkeiten und Anfrageformular.' },
+  { icon: siWordpress, name: 'WordPress', role: 'Inhalte selbst pflegen', text: '3D-Elemente lassen sich als Block in eine neue oder bestehende WordPress-Seite einbauen.' },
+];
+
+const flow = [
+  { icon: Lightbulb, title: 'Konzeption', text: 'Zuerst klären wir, was Ihr Produkt zeigen soll und wo 3D auf der Seite am meisten bewirkt: im Header, in der Produktansicht oder im Konfigurator. Daraus entsteht ein Storyboard.' },
+  { icon: FileBox, title: 'CAD-Daten übernehmen', text: 'Vorhandene Konstruktionsdaten wie STEP, SolidWorks, Inventor, SketchUp oder DWG werden übernommen, bereinigt und für das Web vereinfacht. Jedes Maß bleibt korrekt.' },
+  { icon: PenTool, title: 'Modellierung', text: 'Was es noch nicht als Datei gibt, wird in Blender modelliert. Materialien, Oberflächen und Licht machen aus dem Drahtgitter ein fotorealistisches Produkt.' },
+  { icon: Film, title: 'Animation', text: 'Kamerafahrten, Explosionsansichten und Funktionsabläufe. Die Bewegung wird an das Scrollen oder an Klicks gekoppelt.' },
+  { icon: LayoutTemplate, title: 'Webdesign und UI', text: 'Rund um das Modell entsteht ein modernes Layout: Typografie, Farbwelt und UI-Elemente wie Farbwähler, Hotspots und Fortschrittsanzeigen.' },
+  { icon: Code, title: 'Programmierung', text: 'Umsetzung mit three.js und GSAP, eingebaut in Astro, React oder WordPress. Optimiert für Ladezeit, Smartphone, SEO und GEO.' },
+];
+
 const modules = [
-  { icon: View, title: 'Virtuelle Rundgänge', text: 'Räume, Gebäude und Showrooms begehen, bevor sie gebaut sind. Frei von Raum zu Raum, direkt im Browser.', href: '/architektur#virtuelle-rundgaenge', link: 'Rundgang für Architektur' },
-  { icon: Boxes, title: 'Komplexe 3D-Konfiguratoren', text: 'Maße, Module, Materialien und Ausstattung mit Regeln und Abhängigkeiten. Das Ergebnis landet als konkrete Anfrage bei Ihnen.', href: '/schreiner#3d-konfigurator', link: 'Konfigurator für Schreiner' },
-  { icon: Compass, title: 'Augmented Reality', text: 'Das Produkt per Smartphone in Originalgröße in den eigenen Raum stellen. Ohne App, mit einem Tipp aus der Website heraus.', href: '/medizin#augmented-reality', link: 'AR für Medizintechnik' },
-  { icon: Layers, title: 'Explosions- und Funktionsanimation', text: 'Bauteile zerlegen sich beim Scrollen, Abläufe laufen als Animation. Ideal für erklärungsbedürftige Technik.', href: '/metall#explosionsdarstellungen', link: 'Explosion für Maschinenbau' },
+  { icon: View, title: 'Virtuelle Rundgänge', text: 'Räume, Gebäude und Showrooms begehen, bevor sie gebaut sind. Frei von Raum zu Raum, direkt im Browser.' },
+  { icon: Boxes, title: 'Komplexe 3D-Konfiguratoren', text: 'Maße, Module, Materialien und Ausstattung mit Regeln und Abhängigkeiten. Das Ergebnis landet als konkrete Anfrage bei Ihnen.' },
+  { icon: Compass, title: 'Augmented Reality', text: 'Das Produkt per Smartphone in Originalgröße in den eigenen Raum stellen. Ohne App, mit einem Tipp aus der Website heraus.' },
+  { icon: Layers, title: 'Explosions- und Funktionsanimation', text: 'Bauteile zerlegen sich beim Scrollen, Abläufe laufen als Animation. Ideal für erklärungsbedürftige Produkte.' },
 ];
 
 const faq = [
   { q: 'Was ist eine 3D-Website?', a: 'Eine 3D-Website bindet echte 3D-Modelle per WebGL direkt in die Seite ein. Besucher drehen, zoomen, zerlegen und konfigurieren Ihr Produkt selbst, im Browser und ohne App. Texte, Navigation und Formulare bleiben ganz normales HTML.' },
-  { q: 'Für wen lohnt sich eine 3D-Website?', a: 'Für alle, deren Produkt erklärt oder in Varianten gezeigt werden muss: Schreinereien und Möbelbauer, Metall- und Maschinenbau, Medizintechnik, Architekten und Bauträger, Sanitärbetriebe und Agenturen, die ihren Kunden ein Highlight bieten wollen.' },
+  { q: 'Wo lassen sich 3D-Elemente auf einer Website einbauen?', a: 'Im Header als Blickfang, in der Produktansicht zum Drehen und Zoomen, als Scroll-Story, als Explosionsansicht, im Konfigurator, als Augmented Reality auf dem Smartphone und als animierter Hintergrund. Die Elemente lassen sich einzeln oder kombiniert einsetzen.' },
+  { q: 'Mit welcher Technik wird eine 3D-Website gebaut?', a: 'Die Modelle entstehen in Blender, oft aus vorhandenen CAD-Daten. Im Browser laufen sie mit three.js auf WebGL, die Animationen steuert GSAP. Die Website selbst wird je nach Projekt mit Astro, React oder WordPress umgesetzt, sehr große Echtzeit-Anwendungen mit Unity.' },
+  { q: 'Wie läuft die Entwicklung einer 3D-Website ab?', a: 'In sechs Schritten: Konzeption, Übernahme vorhandener CAD-Daten, Modellierung, Animation, Webdesign mit UI-Elementen und Programmierung der Website.' },
   { q: 'Kann meine bestehende Website um 3D erweitert werden?', a: 'Ja. Ein 3D-Viewer, ein Konfigurator, ein virtueller Rundgang oder eine AR-Ansicht lassen sich als Modul in eine bestehende Website einbauen. Ein kompletter Neubau ist dafür nicht nötig.' },
   { q: 'Welche Daten brauchen Sie für das 3D-Modell?', a: 'Ideal sind CAD-Daten wie STEP, SolidWorks, Inventor, SketchUp oder DWG. Eine Skizze mit Maßen und Fotos reicht aber auch. Daraus bauen wir das 3D-Modell und optimieren es für das Web.' },
   { q: 'Lädt eine 3D-Website langsam?', a: 'Nein, wenn sie richtig gebaut ist. Die Modelle werden für das Web komprimiert und erst geladen, wenn sie gebraucht werden. Der Text der Seite ist sofort da, das 3D-Modell folgt im Hintergrund.' },
@@ -64,17 +87,20 @@ const faq = [
 ];
 
 const title = '3D-Website erstellen lassen: WebGL & Konfigurator | DMW';
-const description = '3D-Website von DMW Agency: Ihr Produkt zum Drehen, Zoomen, Zerlegen und Konfigurieren, per WebGL im Browser. Mit SEO, GEO, AR, Rundgang, Foto und Video.';
+const description = '3D-Website von DMW Agency: Ihr Produkt zum Drehen, Zoomen, Zerlegen und Konfigurieren, per WebGL im Browser. Technik, Ablauf, SEO, GEO, AR, Foto und Video.';
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${site}/3d-website#webpage`, url: `${site}/3d-website`, inLanguage: 'de-DE', name: title, description, dateModified: BUILD_DATE, author: { '@id': `${site}/#person` }, publisher: { '@id': `${site}/#org` }, about: { '@id': `${site}/3d-website#service` } },
   { '@context': 'https://schema.org', '@type': 'Service', '@id': `${site}/3d-website#service`, name: '3D-Website', serviceType: 'Entwicklung interaktiver 3D-Websites mit WebGL', description, url: `${site}/3d-website`, provider: { '@id': `${site}/#org` }, areaServed: ['DE', 'AT', 'CH'],
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Module einer 3D-Website', itemListElement: ['3D-Produktviewer', '3D-Konfigurator', 'Explosionsdarstellung', 'Augmented Reality', 'Virtueller Rundgang', 'Foto- und Videoservice', 'SEO und GEO'].map((n) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n } })) } },
+  { '@context': 'https://schema.org', '@type': 'HowTo', '@id': `${site}/3d-website#ablauf`, name: 'Ablauf: So entsteht eine 3D-Website', step: flow.map((f, i) => ({ '@type': 'HowToStep', position: i + 1, name: f.title, text: f.text })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${site}/3d-website#faq`, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Start', item: `${site}/` }, { '@type': 'ListItem', position: 2, name: '3D-Website', item: `${site}/3d-website` }] },
 ];
-const panelCount = 1 + steps.length + content.branches.length;
+const panelCount = 1 + places.length;
+const two = (i: number) => String(i).padStart(2, '0');
 ---
 <Base title={title} description={description} canonical="/3d-website" branch={theme} jsonld={jsonld}>
+  <link rel="preload" href="/models/kamera.glb" as="fetch" crossorigin slot="head" />
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <nav class="nav__links" aria-label="Hauptnavigation">
@@ -85,9 +111,11 @@ const panelCount = 1 + steps.length + content.branches.length;
 
   <main>
     <!-- scroll stage: the canvas sticks, the panels scroll past it and drive the camera -->
-    <section class="s3d" data-s3d style={`--s3d-accent:${hero.accent}`} aria-label="3D-Website erleben">
+    <section class="s3d" data-s3d style={`--s3d-accent:${MINT}`} aria-label="Wo 3D auf einer Website sitzt">
       <div class="s3d__stage" data-stage>
         <div class="s3d__scrim" aria-hidden="true"></div>
+        <div class="s3d__phone" aria-hidden="true"><i></i><span>AR-Ansicht auf dem Smartphone</span></div>
+        <p class="s3d__legend" aria-hidden="true"><i></i>Drahtgitter<i></i>Fotorealistisch</p>
         <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen · Scrollen für mehr</p>
         <nav class="s3d__rail" aria-label="Abschnitte der 3D-Bühne">
           {Array.from({ length: panelCount }).map((_, i) => <button type="button" data-goto={i} aria-label={`Abschnitt ${i + 1} von ${panelCount}`}></button>)}
@@ -95,43 +123,32 @@ const panelCount = 1 + steps.length + content.branches.length;
       </div>
 
       <div class="s3d__panels">
-      <div class="s3d__panel s3d__panel--hero" data-panel data-model="hero">
-        <div class="s3d__copy wrap">
-          <p class="s3d__kicker">3D-Website erstellen lassen · WebGL im Browser</p>
-          <h1 class="display">3D-Website:<br /> Ihr Produkt<br /> zum Erleben.</h1>
-          <p class="s3d__lead">Eine 3D-Website macht aus Ihrem Produkt ein Erlebnis. Besucher drehen, zoomen und konfigurieren es selbst, direkt im Browser und ohne App.</p>
-          <div class="s3d__cta">
-            <a class="btn btn--solid" href="/kontakt">Projekt anfragen</a>
-            <a class="btn btn--down" href="#vorteile">Vorteile ansehen</a>
-          </div>
-        </div>
-      </div>
-
-      {steps.map((s, i) => (
-        <div class="s3d__panel" data-panel data-model="hero" data-config={s.config ? '' : undefined} id={s.id}>
+        <div class="s3d__panel s3d__panel--hero" data-panel data-pose="hero" data-model="kamera" data-accent={MINT}>
           <div class="s3d__copy wrap">
-            <p class="s3d__kicker">{String(i + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</p>
-            <h2 class="s3d__word">{s.word}</h2>
-            <p class="s3d__lead">{s.text}</p>
-            {s.config && (
-              <div class="s3d__mats" role="group" aria-label="Oberfläche wählen">
-                {hero.options.map((k) => <button type="button" class="s3d__mat" data-mat={k} aria-pressed={k === hero.material ? 'true' : 'false'} style={`--sw:${SWATCH[k] ?? '#999'}`}><i aria-hidden="true"></i>{MAT[k]}</button>)}
-              </div>
-            )}
+            <p class="s3d__kicker">3D-Website erstellen lassen · WebGL im Browser</p>
+            <h1 class="display">3D-Website:<br /> Ihr Produkt<br /> zum Erleben.</h1>
+            <p class="s3d__lead">Eine 3D-Website macht aus Ihrem Produkt ein Erlebnis. Scrollen Sie weiter und sehen Sie, wo 3D auf einer Website sitzen kann und wie es wirkt.</p>
+            <div class="s3d__cta">
+              <a class="btn btn--solid" href="/kontakt">Projekt anfragen</a>
+              <a class="btn btn--down" href="#technik">Technik und Ablauf</a>
+            </div>
           </div>
         </div>
-      ))}
 
-      {content.branches.map((b, i) => (
-        <div class="s3d__panel" data-panel data-model={b.slug}>
-          <div class="s3d__copy wrap">
-            <p class="s3d__kicker">{i === 0 ? 'Eine Technologie, jede Branche · ' : ''}{b.name}</p>
-            <h2 class="s3d__word s3d__word--sm">{LINE[b.slug]?.[0] ?? b.name}</h2>
-            <p class="s3d__lead">{LINE[b.slug]?.[1]}</p>
-            <a class="btn" href={`/${b.slug}`}>3D für {b.short ?? b.name}</a>
+        {places.map((s, i) => (
+          <div class="s3d__panel" data-panel data-pose={s.pose} data-model={s.model} data-accent={s.accent} data-config={s.config ? '' : undefined}>
+            <div class="s3d__copy wrap">
+              <p class="s3d__kicker">{two(i + 1)} / {two(places.length)} · {s.where}</p>
+              <h2 class="s3d__word">{s.word}</h2>
+              <p class="s3d__lead">{s.text}</p>
+              {s.config && (
+                <div class="s3d__mats" role="group" aria-label="Bezug wählen">
+                  {variants.map((v, k) => <button type="button" class="s3d__mat" data-mat={v.key} data-accent={v.accent} aria-pressed={k === 0 ? 'true' : 'false'} style={`--sw:${v.sw}`}><i aria-hidden="true"></i>{v.label}</button>)}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
       </div>
     </section>
 
@@ -144,6 +161,39 @@ const panelCount = 1 + steps.length + content.branches.length;
       <ul class="cards">
         {benefits.map((b) => <li class="card"><b.icon size={26} stroke-width={1.6} aria-hidden="true" /><h3>{b.title}</h3><p>{b.text}</p></li>)}
       </ul>
+    </section>
+
+    <section class="blk wrap" id="technik" aria-labelledby="technik-title">
+      <header class="blk__head">
+        <p class="label">Technologie</p>
+        <h2 class="h2" id="technik-title">Die Technik<br /> hinter einer 3D-Website.</h2>
+        <p class="lead">Vom 3D-Programm bis in den Browser. Diese Werkzeuge greifen ineinander, je nach Projekt in unterschiedlicher Kombination.</p>
+      </header>
+      <ul class="tech">
+        {tech.map((t) => (
+          <li class="tech__item">
+            <svg class="tech__logo" viewBox="0 0 24 24" width="34" height="34" role="img" aria-label={`${t.name} Logo`}><path d={t.icon.path} fill="currentColor" /></svg>
+            <div><p class="tech__role">{t.role}</p><h3>{t.name}</h3><p>{t.text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="blk wrap" id="ablauf" aria-labelledby="ablauf-title">
+      <header class="blk__head">
+        <p class="label">Ablauf</p>
+        <h2 class="h2" id="ablauf-title">Von der Idee<br /> zur fertigen 3D-Website.</h2>
+      </header>
+      <ol class="flow" data-flow>
+        <li class="flow__track" aria-hidden="true"><i data-flow-line></i></li>
+        {flow.map((f, i) => (
+          <li class="flow__step" data-flow-step>
+            <span class="flow__dot" aria-hidden="true"><f.icon size={20} stroke-width={1.7} /></span>
+            <p class="flow__no">{two(i + 1)}</p>
+            <div><h3>{f.title}</h3><p>{f.text}</p></div>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <section class="blk blk--split wrap" id="seo-geo" aria-labelledby="seo-title">
@@ -170,9 +220,7 @@ const panelCount = 1 + steps.length + content.branches.length;
         <p class="lead">Jedes Modul lässt sich in eine neue 3D-Website einbauen oder ergänzt Ihre bestehende Seite.</p>
       </header>
       <ul class="cards cards--2">
-        {modules.map((m) => (
-          <li class="card card--mod"><m.icon size={26} stroke-width={1.6} aria-hidden="true" /><h3>{m.title}</h3><p>{m.text}</p><a class="card__link" href={m.href}>{m.link}<ArrowUpRight size={16} stroke-width={1.8} aria-hidden="true" /></a></li>
-        ))}
+        {modules.map((m) => <li class="card"><m.icon size={26} stroke-width={1.6} aria-hidden="true" /><h3>{m.title}</h3><p>{m.text}</p></li>)}
       </ul>
     </section>
 
@@ -218,7 +266,10 @@ const panelCount = 1 + steps.length + content.branches.length;
 <script>
   const root = document.querySelector<HTMLElement>('[data-s3d]');
   if (root) {
-    const start = () => import('../scripts/three/landing-3d').then((m) => m.initLanding(root, (window as unknown as { __l3dModels: import('../scripts/three/landing-3d').LandingModel[] }).__l3dModels));
+    const start = () => import('../scripts/three/landing-3d').then((m) => {
+      m.initLanding(root, (window as unknown as { __l3dModels: import('../scripts/three/landing-3d').LandingModel[] }).__l3dModels);
+      const flow = document.querySelector<HTMLElement>('[data-flow]'); if (flow) m.initFlow(flow);
+    });
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
   }
 </script>
@@ -257,6 +308,42 @@ const panelCount = 1 + steps.length + content.branches.length;
   .s3d__mat:hover { border-color: rgb(239 236 230 / .7); }
   .s3d__mat[aria-pressed='true'] { border-color: var(--s3d-accent); background: color-mix(in oklab, var(--s3d-accent) 18%, transparent); }
   .s3d:global(.no-webgl) .s3d__copy { opacity: 1; transform: none; }
+
+
+  /* stage overlays that only belong to one step */
+  .s3d__phone, .s3d__legend { position: absolute; pointer-events: none; opacity: 0; transition: opacity .5s var(--ease), transform .7s var(--ease); }
+  .s3d__phone { left: 70%; top: 50%; width: min(300px, 24vw); aspect-ratio: 9 / 18.5; transform: translate(-50%, -50%) scale(.92); }
+  .s3d__phone i { position: absolute; inset: 0; border-radius: 38px; border: 2px solid rgb(239 236 230 / .75); box-shadow: 0 0 0 7px rgb(239 236 230 / .08), inset 0 0 60px rgb(239 236 230 / .07); background: linear-gradient(180deg, rgb(239 236 230 / .07), rgb(239 236 230 / 0) 55%, rgb(0 0 0 / .25)); }
+  .s3d__phone i::before { content: ''; position: absolute; left: 50%; top: 12px; width: 30%; height: 16px; translate: -50% 0; border-radius: 10px; background: rgb(7 8 10 / .9); }
+  .s3d__phone span { position: absolute; left: 0; right: 0; top: calc(100% + 16px); text-align: center; font: 500 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(239 236 230 / .7); }
+  .s3d[data-step='ar'] .s3d__phone { opacity: 1; transform: translate(-50%, -50%); }
+  .s3d__legend { left: 70%; bottom: 64px; translate: -50% 0; margin: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(239 236 230 / .75); }
+  .s3d__legend i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--s3d-accent); }
+  .s3d__legend i + i, .s3d__legend i:nth-of-type(2) { margin-left: 14px; background: #EFECE6; border-color: #EFECE6; }
+  .s3d[data-step='story'] .s3d__legend { opacity: 1; }
+
+  /* technology */
+  .tech { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); border-top: 1px solid var(--line); }
+  .tech__item { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; padding: 28px 28px 28px 0; border-bottom: 1px solid var(--line); }
+  .tech__logo { color: var(--ink); opacity: .92; margin-top: 4px; transition: color .3s, transform .5s var(--ease); }
+  .tech__item:hover .tech__logo { color: var(--accent); transform: rotate(-8deg) scale(1.08); }
+  .tech__role { margin: 0 0 6px; font: 500 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .tech__item h3 { font-size: clamp(20px, 1.7vw, 25px); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .tech__item p:last-child { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+
+  /* process */
+  .flow { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(28px, 4vw, 52px); }
+  .flow__track { position: absolute; left: 25px; top: 26px; bottom: 26px; width: 2px; background: var(--line); }
+  .flow__track i { position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(0); }
+  .flow__step { position: relative; display: grid; grid-template-columns: 52px 64px minmax(0, 1fr); gap: clamp(14px, 2.4vw, 36px); align-items: start; }
+  .flow__dot { position: relative; z-index: 1; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 2px solid var(--line); color: var(--muted); transition: border-color .4s, color .4s, background .4s, box-shadow .4s; }
+  .flow__no { margin: 0; padding-top: 10px; font: 500 clamp(22px, 2.4vw, 34px)/1 var(--head); letter-spacing: -0.03em; color: var(--muted); opacity: .45; transition: opacity .4s, color .4s; }
+  .flow__step h3 { font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 10px; padding-top: 8px; opacity: .5; transition: opacity .4s; }
+  .flow__step div p { margin: 0; max-width: 62ch; color: var(--muted); font-size: 17px; line-height: 1.6; opacity: .5; transition: opacity .4s; }
+  .flow__step:global(.is-on) .flow__dot { border-color: var(--accent); color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 8px color-mix(in oklab, var(--accent) 16%, transparent); }
+  .flow__step:global(.is-on) .flow__no { opacity: 1; color: var(--accent); }
+  .flow__step:global(.is-on) :is(h3, div p) { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .flow__step :is(h3, div p, .flow__no) { opacity: 1; } }
 
   /* ---- content blocks ---- */
   .blk { padding: clamp(90px, 12vw, 170px) 0 0; }
@@ -309,6 +396,12 @@ const panelCount = 1 + steps.length + content.branches.length;
     .s3d__hint { left: 50%; right: auto; translate: -50% 0; bottom: 16px; white-space: nowrap; font-size: 10px; }
     .s3d__rail { right: 8px; top: 30%; }
     .cards, .cards--2, .split, .hand, .blk--faq { grid-template-columns: 1fr; }
+    .s3d__phone { left: 50%; top: 31%; width: 46vw; }
+    .s3d__legend { left: 50%; bottom: auto; top: 86px; }
+    .tech__item { padding-right: 0; }
+    .flow__step { grid-template-columns: 52px minmax(0, 1fr); }
+    .flow__no { display: none; }
+
     .blk--faq .h2 { position: static; }
     .hand { border-radius: 24px; }
   }
