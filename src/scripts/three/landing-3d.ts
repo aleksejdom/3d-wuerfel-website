@@ -325,7 +325,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   const T = { tilt: 0 };       // vertical drag tilts the view, e.g. to look at the scene from above
   stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; gsap.killTweensOf(T); stage.classList.add('is-drag'); });
   addEventListener('pointermove', (e) => { if (!dragging) return; dragVel = (e.clientX - lastX) * 0.006; drag += dragVel; lastX = e.clientX;
-    T.tilt = Math.max(-0.14, Math.min(0.95, T.tilt + (e.clientY - lastY) * 0.005)); lastY = e.clientY; });
+    T.tilt = Math.max(-0.3, Math.min(1.3, T.tilt + (e.clientY - lastY) * 0.005)); lastY = e.clientY; });
   const endDrag = () => { dragging = false; stage.classList.remove('is-drag'); };
   addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
 
@@ -387,7 +387,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       bgU.uFocus.value.set(0, 0.5 - sceneYNow);
       stage.style.setProperty('--scene-y', `${(sceneYNow * 100).toFixed(2)}%`);
     }
-    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(-0.04, Math.min(1.25, S.el + T.tilt)), a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
+    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(1.5, S.el + T.tilt)), a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
     camera.position.set(target.x + Math.sin(a) * Math.cos(el) * R, target.y + Math.sin(el) * R, target.z + Math.cos(a) * Math.cos(el) * R);
     camera.lookAt(target);
     rim.intensity = 2.0 + S.glow * 3.2;
