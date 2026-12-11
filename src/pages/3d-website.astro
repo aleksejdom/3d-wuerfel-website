@@ -23,7 +23,7 @@ const variants = [
   { key: 'sand', variant: 'Mango Velvet', tint: '#CDB892', label: 'Sand', sw: '#CDB892', accent: '#F0DDB8' },
 ];
 const models = [
-  { key: 'cafe', src: '/models/cafe.glb', still: true, focusZoom: 0.66, textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
+  { key: 'cafe', src: '/models/cafe.glb', still: true, scene: true, frameSkip: ['umgebung'], focusZoom: 0.66, textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
     { at: [-1.25, -1.0, 0.0], text: 'Eingang' }, { at: [-0.058, -2.022, 1.19], text: 'Sitzecke' }, { at: [-1.25, -0.6, 3.2], text: 'Fenster' },
   ] },
   { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
@@ -121,7 +121,7 @@ const two = (i: number) => String(i).padStart(2, '0');
         <div class="s3d__phone" aria-hidden="true"><i></i><span>AR-Ansicht auf dem Smartphone</span></div>
         <p class="s3d__legend" aria-hidden="true"><i></i>Drahtgitter<i></i>Fotorealistisch</p>
         <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen und Kippen · Zoom mit + / −</p>
-        <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="6756588">000</b> %</p>
+        <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="7500080">000</b> %</p>
         <div class="s3d__zoom" role="group" aria-label="Zoom">
           <button type="button" data-zoom="out" aria-label="Herauszoomen"><Minus size={18} stroke-width={1.8} /></button>
           <button type="button" data-zoom="in" aria-label="Hineinzoomen"><Plus size={18} stroke-width={1.8} /></button>

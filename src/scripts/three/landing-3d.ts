@@ -20,7 +20,7 @@ const TAU = Math.PI * 2;
 
 const BG_FRAG = /* glsl */ `
   precision highp float;
-  uniform vec2 uRes; uniform float uTime; uniform float uScroll; uniform vec3 uA; uniform vec3 uB; uniform vec2 uFocus; uniform float uBoost;
+  uniform vec2 uRes; uniform float uTime; uniform float uScroll; uniform vec3 uA; uniform vec3 uB; uniform vec2 uFocus; uniform float uBoost; uniform float uSky; uniform vec3 uSkyC;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) {
@@ -45,6 +45,11 @@ const BG_FRAG = /* glsl */ `
     float grid = (1.0 - smoothstep(0.0, 0.035, abs(fract(g.x * 3.0) - 0.5))) + (1.0 - smoothstep(0.0, 0.05, abs(fract(g.y * 1.5) - 0.5)));
     col += uA * grid * 0.045 * smoothstep(0.55, 0.0, uv.y);
     col *= 1.0 - 0.55 * dot(p, p);                                   // vignette
+    // evening sky for full street scenes: haze at the horizon, deep blue above, a few soft clouds
+    vec3 sky = mix(uSkyC, vec3(0.035, 0.06, 0.11), smoothstep(0.42, 1.0, uv.y));
+    sky += vec3(0.20, 0.12, 0.07) * smoothstep(0.75, 0.40, uv.y) * smoothstep(0.30, 0.46, uv.y) * 0.5;
+    sky += vec3(0.05, 0.06, 0.08) * smoothstep(0.45, 0.8, fbm(p * vec2(1.4, 3.2) + vec2(uTime * 0.006, 0.0))) * smoothstep(0.45, 0.9, uv.y);
+    col = mix(col, sky, uSky);
     col += (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.022;             // grain against banding
     gl_FragColor = vec4(max(col, 0.0), 1.0);
   }`;
@@ -67,8 +72,8 @@ const RING_FRAG = /* glsl */ `
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_FS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; yaw?: [number, number]; still?: boolean; textures?: { material: string; src: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
-interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number; yaw?: [number, number]; still?: boolean }
+export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; yaw?: [number, number]; still?: boolean; frameSkip?: string[]; scene?: boolean; textures?: { material: string; src: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
+interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number; yaw?: [number, number]; still?: boolean; scene?: boolean }
 interface Tag { el: HTMLButtonElement; mesh: THREE.Object3D; at: THREE.Vector3; line: SVGLineElement; dot: SVGCircleElement; ax: number; ay: number; y: number }
 
 export function initLanding(root: HTMLElement, models: LandingModel[]) {
@@ -83,11 +88,12 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   renderer.toneMappingExposure = 1.0;
   renderer.autoClear = false;
   renderer.localClippingEnabled = true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // static scenes: rendered once
   stage.prepend(renderer.domElement);
 
   // ---- background shader -------------------------------------------------
   const accent = new THREE.Color(panels[0].dataset.accent || '#8FF0CE');
-  const bgU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uScroll: { value: 0 }, uA: { value: accent.clone() }, uB: { value: new THREE.Color('#07080a') }, uFocus: { value: new THREE.Vector2(0.35, 0) }, uBoost: { value: 0 } };
+  const bgU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uScroll: { value: 0 }, uA: { value: accent.clone() }, uB: { value: new THREE.Color('#07080a') }, uFocus: { value: new THREE.Vector2(0.35, 0) }, uBoost: { value: 0 }, uSky: { value: 0 }, uSkyC: { value: new THREE.Color('#2b3442') } };
   const bgScene = new THREE.Scene(), bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: bgU, vertexShader: VERT_FS, fragmentShader: BG_FRAG, depthTest: false, depthWrite: false })));
 
@@ -97,6 +103,9 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   scene.environmentIntensity = 0.9;
   scene.add(new THREE.HemisphereLight('#ffffff', '#1a1c20', 0.35));
   const key = new THREE.DirectionalLight('#fff4e5', 2.4); key.position.set(3, 6, 4); scene.add(key);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012;
+  Object.assign(key.shadow.camera, { left: -3.2, right: 3.2, top: 3.4, bottom: -1.2, near: 0.5, far: 22 }); key.shadow.camera.updateProjectionMatrix();
+  const SKY = new THREE.Color('#2b3442'), fog = new THREE.Fog(SKY, 7, 24);        // street scenes fade into an evening sky
   const rim = new THREE.DirectionalLight(accent, 2.2); rim.position.set(-4, 2.5, -4); scene.add(rim);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
 
@@ -145,6 +154,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   const prep = (m: THREE.Material) => {
     m.clippingPlanes = [cutReal];
     const sm = m as THREE.MeshStandardMaterial;      // leaf cards: cut-out instead of blending, so they sort correctly
+    if (m.name.startsWith('U_')) sm.side = THREE.FrontSide;      // surroundings are one-sided: seen from behind or inside, walls drop away
     if (sm.transparent && sm.map && sm.opacity === 1) { sm.transparent = false; sm.alphaTest = 0.5; sm.depthWrite = true; sm.side = THREE.DoubleSide; }
     return m;
   };
@@ -162,7 +172,8 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         meshes.filter((o) => m.hide?.some((h) => o.name.includes(h))).forEach((o) => { o.visible = false; });
         const shown = meshes.filter((o) => o.visible);
         model.updateMatrixWorld(true);
-        const box = new THREE.Box3(); shown.forEach((o) => box.expandByObject(o));
+        const box = new THREE.Box3(); shown.filter((o) => !m.frameSkip?.some((k) => o.name.includes(k))).forEach((o) => box.expandByObject(o));
+        if (m.scene) shown.forEach((o) => { const mt = o.material as THREE.MeshStandardMaterial; o.receiveShadow = true; o.castShadow = !(mt.transparent && mt.opacity < 1); });
         const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
         const s = 1.55 / Math.max(size.x, size.y * 1.1, size.z);
         const wrap = new THREE.Group(); wrap.add(model);
@@ -226,7 +237,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         });
         shown.forEach((o) => { o.userData.real = o.material; });
         const xray = shown.filter((o) => m.xray?.some((x) => o.name.toLowerCase().includes(x)));
-        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray, zoom: m.focusZoom ?? 0.45, span: Math.max(size.x, size.z) * s, yaw: m.yaw, still: m.still };
+        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray, zoom: m.focusZoom ?? 0.45, span: Math.max(size.x, size.z) * s, yaw: m.yaw, still: m.still, scene: m.scene };
       });
       cache.set(m.key, hit);
     }
@@ -248,7 +259,12 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       const swap = () => {
         if (prev) { holder.remove(prev.wrap); prev.tags.forEach((t) => { t.el.style.opacity = '0'; t.el.style.visibility = 'hidden'; t.line.style.display = 'none'; t.dot.style.display = 'none'; }); }
         next.tags.forEach((t) => { t.line.style.display = ''; t.dot.style.display = ''; });
-        holder.add(next.wrap); current = next; measure(); root.dataset.model = m.key; stage.dataset.ready = 'true';
+        holder.add(next.wrap); current = next; measure();
+        const st = !!next.scene;                 // a full scene brings its own ground and sky: no stage ring, dust or blob shadow
+        ring.visible = blob.visible = dust.visible = !st; scene.fog = st ? fog : null;
+        gsap.to(bgU.uSky, { value: st ? 1 : 0, duration: 0.9, ease: 'power2.out' });
+        scene.environmentIntensity = st ? 0.5 : 0.9; key.intensity = st ? 1.7 : 2.4;
+        renderer.shadowMap.needsUpdate = true; setTimeout(() => { renderer.shadowMap.needsUpdate = true; }, 400); root.dataset.model = m.key; stage.dataset.ready = 'true';
         gsap.fromTo(holder.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.8, ease: 'back.out(1.5)' });
         gsap.fromTo(ringU.uPulse, { value: 1.6 }, { value: 0, duration: 1.1, ease: 'power2.out' });
       };
@@ -258,7 +274,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   };
 
   // ---- poses: one per panel (data-pose), joined by a scrubbed GSAP timeline ----
-  interface P extends Pose { wire: number; boost: number; xray: number; tags: number }
+  interface P extends Pose { wire: number; boost: number; xray: number; tags: number; pd?: number }
   const POSES: Record<string, P> = {
     hero:    { rot: 0.78, el: 0.22, dist: 0.6, explode: 0, look: 0.42, glow: 0, wire: 0, tags: 1, xray: 0, boost: 0 },
     header:  { rot: 0.5, el: 0.18, dist: 1.0, explode: 0, look: 0.5, glow: 0.4, wire: 0, tags: 0, xray: 0, boost: 0.15 },
@@ -269,7 +285,8 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     ar:      { rot: TAU * 2 - 0.3, el: 0.34, dist: 1.5, explode: 0, look: 0.5, glow: 0, wire: 0, tags: 0, xray: 0, boost: 0 },
     mood:    { rot: TAU * 2 + 0.65, el: 0.06, dist: 0.92, explode: 0, look: 0.5, glow: 1, wire: 0, tags: 0, xray: 0, boost: 1 },
   };
-  const poses = panels.map((p) => POSES[p.dataset.pose ?? 'hero'] ?? POSES.hero);
+  POSES.hero.pd = 0.82;                    // phones: a little smaller so the scene keeps clear of the text
+  const poses = panels.map((p) => POSES[p.dataset.pose ?? 'hero'] ?? POSES.hero).map((p) => ({ ...p, pd: p.pd ?? p.dist }));
   const S: P = { ...poses[0] };
 
   let active = -1, manual = false, variantKey = '';
@@ -289,6 +306,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
     root.dataset.step = panels[i].dataset.pose ?? '';
     setFocus(null);
+    dragHome = true;                          // each chapter starts from its own camera angle again
     gsap.to(T, { tilt: 0, duration: 0.8, ease: 'power2.out' }); gsap.to(Z, { k: 1, duration: 0.8, ease: 'power2.out', overwrite: true });
     measure();
     show(models.find((x) => x.key === panels[i].dataset.model) ?? models[0]);
@@ -322,7 +340,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   }));
 
   // ---- drag to turn ---------------------------------------------------------
-  let drag = 0, dragVel = 0, dragging = false, lastX = 0, lastY = 0;
+  let drag = 0, dragVel = 0, dragging = false, lastX = 0, lastY = 0, dragHome = false;
   const T = { tilt: 0 };       // vertical drag tilts the view, e.g. to look at the scene from above
   // zoom like an orbit camera: +/- buttons, pinch with two fingers, ctrl + wheel (trackpad pinch)
   const Z = { k: 1 }, clampZ = (v: number) => Math.max(0.28, Math.min(1.5, v));
@@ -346,7 +364,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   });
   const lift = (e: PointerEvent) => { fingers.delete(e.pointerId); };
   addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
-  stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; gsap.killTweensOf(T); stage.classList.add('is-drag'); });
+  stage.addEventListener('pointerdown', (e) => { dragging = true; dragHome = false; lastX = e.clientX; lastY = e.clientY; gsap.killTweensOf(T); stage.classList.add('is-drag'); });
   addEventListener('pointermove', (e) => { if (!dragging) return; dragVel = (lastX - e.clientX) * 0.006;      // the model follows the finger: swipe left turns it left drag += dragVel; lastX = e.clientX;
     T.tilt = Math.max(-0.3, Math.min(1.3, T.tilt + (e.clientY - lastY) * 0.005)); lastY = e.clientY; });
   const endDrag = () => { dragging = false; stage.classList.remove('is-drag'); };
@@ -386,6 +404,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     bgU.uTime.value += dt; idle += dt; spin += dt * 0.05;
     if (!dragging) { drag += dragVel; dragVel *= 0.93; }
+    if (dragHome && !dragging) { const home = Math.round(drag / TAU) * TAU; drag += (home - drag) * 0.07; dragVel = 0; if (Math.abs(home - drag) < 0.002) { drag = home; dragHome = false; } }
     if (current?.yaw) {                      // some scenes only have a front: keep the camera on that side
       const c = Math.max(current.yaw[0], Math.min(current.yaw[1], drag)); if (c !== drag) { drag += (c - drag) * (dragging ? 1 : 0.2); dragVel = 0; }
     }
@@ -410,7 +429,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       bgU.uFocus.value.set(0, 0.5 - sceneYNow);
       stage.style.setProperty('--scene-y', `${(sceneYNow * 100).toFixed(2)}%`);
     }
-    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * Z.k * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(1.5, S.el + T.tilt)), a = S.rot + (current?.still ? 0 : Math.sin(idle * 0.32) * 0.2) + drag;
+    const R = (phone ? 8.8 * fitNow * (S.pd ?? S.dist) : 5.0 * S.dist) * Z.k * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(1.5, S.el + T.tilt)), a = S.rot + (current?.still ? 0 : Math.sin(idle * 0.32) * 0.2) + drag;
     camera.position.set(target.x + Math.sin(a) * Math.cos(el) * R, target.y + Math.sin(el) * R, target.z + Math.cos(a) * Math.cos(el) * R);
     camera.lookAt(target);
     rim.intensity = 2.0 + S.glow * 3.2;
