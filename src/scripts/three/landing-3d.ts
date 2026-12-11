@@ -191,7 +191,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         // sharper replacement textures (e.g. window backdrops) are streamed in after the model
         m.textures?.forEach((t) => new THREE.TextureLoader().load(t.src, (tex) => {
           tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-          shown.forEach((mesh) => { const mat = mesh.material as THREE.MeshStandardMaterial; if (mat.name === t.material) { mat.map = tex; mat.emissiveMap = tex; mat.needsUpdate = true; } });
+          shown.forEach((mesh) => { const mat = mesh.material as THREE.MeshStandardMaterial; if (mat.name === t.material) { mat.map = tex; mat.emissiveMap = tex; mat.emissiveIntensity = 1.15; mat.needsUpdate = true; } });
         }));
         const first = m.variants?.[0];
         const setVariant = (k: string) => {
