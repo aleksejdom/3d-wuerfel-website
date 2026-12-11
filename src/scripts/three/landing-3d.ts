@@ -347,7 +347,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   const lift = (e: PointerEvent) => { fingers.delete(e.pointerId); };
   addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; gsap.killTweensOf(T); stage.classList.add('is-drag'); });
-  addEventListener('pointermove', (e) => { if (!dragging) return; dragVel = (e.clientX - lastX) * 0.006; drag += dragVel; lastX = e.clientX;
+  addEventListener('pointermove', (e) => { if (!dragging) return; dragVel = (lastX - e.clientX) * 0.006;      // the model follows the finger: swipe left turns it left drag += dragVel; lastX = e.clientX;
     T.tilt = Math.max(-0.3, Math.min(1.3, T.tilt + (e.clientY - lastY) * 0.005)); lastY = e.clientY; });
   const endDrag = () => { dragging = false; stage.classList.remove('is-drag'); };
   addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
