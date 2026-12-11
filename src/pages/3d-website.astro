@@ -23,9 +23,7 @@ const variants = [
   { key: 'sand', variant: 'Mango Velvet', tint: '#CDB892', label: 'Sand', sw: '#CDB892', accent: '#F0DDB8' },
 ];
 const models = [
-  { key: 'cafe', src: '/models/cafe.glb', still: true, scene: true, frameSkip: ['umgebung'], focusZoom: 0.66, textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
-    { at: [-1.25, -1.0, 0.0], text: 'Eingang' }, { at: [-0.058, -2.022, 1.19], text: 'Sitzecke' }, { at: [-1.25, -0.6, 3.2], text: 'Fenster' },
-  ] },
+  { key: 'atlas', src: '/models/atlas.glb', room: true },
   { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
 ];
 
@@ -104,7 +102,7 @@ const panelCount = 1 + chapters.length;
 const two = (i: number) => String(i).padStart(2, '0');
 ---
 <Base title={title} description={description} canonical="/3d-website" branch={theme} jsonld={jsonld}>
-  <link rel="preload" href="/models/cafe.glb" as="fetch" crossorigin slot="head" />
+  <link rel="preload" href="/models/atlas.glb" as="fetch" crossorigin slot="head" />
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <nav class="nav__links" aria-label="Hauptnavigation">
@@ -120,8 +118,9 @@ const two = (i: number) => String(i).padStart(2, '0');
         <div class="s3d__scrim" aria-hidden="true"></div>
         <div class="s3d__phone" aria-hidden="true"><i></i><span>AR-Ansicht auf dem Smartphone</span></div>
         <p class="s3d__legend" aria-hidden="true"><i></i>Drahtgitter<i></i>Fotorealistisch</p>
-        <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen und Kippen · Zoom mit + / −</p>
-        <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="7500080">000</b> %</p>
+        <p class="s3d__touch" aria-hidden="true">Finger bewegen: Das Licht folgt</p>
+        <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Bewegen: Licht · Ziehen: Drehen und Kippen · Zoom mit + / −</p>
+        <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="3970508">000</b> %</p>
         <div class="s3d__zoom" role="group" aria-label="Zoom">
           <button type="button" data-zoom="out" aria-label="Herauszoomen"><Minus size={18} stroke-width={1.8} /></button>
           <button type="button" data-zoom="in" aria-label="Hineinzoomen"><Plus size={18} stroke-width={1.8} /></button>
@@ -133,11 +132,11 @@ const two = (i: number) => String(i).padStart(2, '0');
       </div>
 
       <div class="s3d__panels">
-        <div class="s3d__panel s3d__panel--hero" data-panel data-pose="hero" data-model="cafe" data-accent={MINT}>
+        <div class="s3d__panel s3d__panel--hero" data-panel data-pose="hero" data-model="atlas" data-accent={MINT}>
           <div class="s3d__copy wrap">
             <p class="s3d__kicker">3D-Website erstellen lassen</p>
             <h1 class="display">3D-Website:<br /> Ihr Produkt<br /> als <em>Erlebnis.</em></h1>
-            <p class="s3d__lead">Ein Foto zeigt eine Seite. Eine 3D-Website lässt Besucher mitten hinein. Tippen Sie auf einen Begriff und gehen Sie ins Detail.</p>
+            <p class="s3d__lead">Ein Foto zeigt eine Seite. Eine 3D-Website lässt Besucher mitten hinein. Bewegen Sie Maus oder Finger: Das Licht folgt Ihnen.</p>
             <div class="s3d__cta">
               <a class="btn btn--solid" href="/kontakt">Projekt anfragen</a>
               <a class="btn btn--down" href="#technik">Technik und Ablauf</a>
@@ -300,6 +299,7 @@ const two = (i: number) => String(i).padStart(2, '0');
   .s3d__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; cursor: grab; touch-action: pan-y; background: radial-gradient(90% 70% at 70% 45%, color-mix(in oklab, var(--s3d-accent) 16%, #07080a), #07080a 70%); }
   .s3d__stage:global(.is-drag) { cursor: grabbing; }
   .s3d__stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+  .s3d__stage :global(.s3d__veil) { position: absolute; inset: 0; background: #07080a; opacity: 0; pointer-events: none; }
   .s3d__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(7 8 10 / .78) 0%, rgb(7 8 10 / .4) 34%, rgb(7 8 10 / 0) 58%); }
   .s3d__hint { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 26px; margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(239 236 230 / .6); pointer-events: none; }
   .s3d__rail { position: absolute; right: clamp(12px, 2vw, 28px); top: 50%; translate: 0 -50%; display: grid; gap: 2px; justify-items: end; }
@@ -312,6 +312,7 @@ const two = (i: number) => String(i).padStart(2, '0');
   .s3d__zoom { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 58px; display: flex; gap: 6px; }
   .s3d__zoom button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid rgb(239 236 230 / .35); background: rgb(10 11 13 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #EFECE6; transition: border-color .3s, background .3s, color .3s; }
   .s3d__zoom button:hover { border-color: var(--s3d-accent); color: var(--s3d-accent); }
+  .s3d__touch { display: none; }
   .s3d__load { position: absolute; left: 70%; top: 50%; translate: -50% -50%; margin: 0; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgb(239 236 230 / .7); pointer-events: none; transition: opacity .5s; }
   .s3d__load b { font-weight: 500; color: var(--s3d-accent); }
   .s3d__stage[data-ready] .s3d__load { opacity: 0; }
@@ -443,6 +444,7 @@ const two = (i: number) => String(i).padStart(2, '0');
     .s3d__lead { font-size: 15px; line-height: 1.45; text-align: left; }
     .s3d__cta { margin-top: 4px; }
     .s3d__cta .btn--down { display: none; }
+    .s3d__panel--hero :is(.s3d__cta, .s3d__lead) { display: none; }      /* the nav already carries the request button; the model gets the room */
     .s3d__mat { min-height: 38px; padding: 0 13px 0 6px; font-size: 13px; }
     .s3d__mat i { width: 22px; height: 22px; }
     .s3d__place { margin-top: 0; font-size: 13px; }
@@ -452,6 +454,7 @@ const two = (i: number) => String(i).padStart(2, '0');
     .s3d__rail span { display: none; }
     .s3d__load { left: 50%; top: var(--scene-y, 70%); }
     .s3d__hint { display: none; }
+    .s3d[data-step='hero'] .s3d__touch { display: block; position: absolute; left: 16px; bottom: 32px; margin: 0; font: 500 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgb(239 236 230 / .6); pointer-events: none; }
     .s3d__zoom { right: 12px; bottom: 22px; }
     .s3d__zoom button { width: 36px; height: 36px; }
     .bridge__cols { grid-template-columns: 1fr; }

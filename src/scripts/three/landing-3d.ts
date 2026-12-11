@@ -20,7 +20,7 @@ const TAU = Math.PI * 2;
 
 const BG_FRAG = /* glsl */ `
   precision highp float;
-  uniform vec2 uRes; uniform float uTime; uniform float uScroll; uniform vec3 uA; uniform vec3 uB; uniform vec2 uFocus; uniform float uBoost; uniform float uSky; uniform vec3 uSkyC;
+  uniform vec2 uRes; uniform float uTime; uniform float uScroll; uniform vec3 uA; uniform vec3 uB; uniform vec2 uFocus; uniform float uBoost; uniform float uSky; uniform vec3 uSkyC; uniform float uRoom;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) {
@@ -50,6 +50,7 @@ const BG_FRAG = /* glsl */ `
     sky += vec3(0.20, 0.12, 0.07) * smoothstep(0.75, 0.40, uv.y) * smoothstep(0.30, 0.46, uv.y) * 0.5;
     sky += vec3(0.05, 0.06, 0.08) * smoothstep(0.45, 0.8, fbm(p * vec2(1.4, 3.2) + vec2(uTime * 0.006, 0.0))) * smoothstep(0.45, 0.9, uv.y);
     col = mix(col, sky, uSky);
+    col = mix(col, vec3(0.016, 0.016, 0.02) * (1.0 - 0.5 * dot(p, p)), uRoom);     // darkened room
     col += (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.022;             // grain against banding
     gl_FragColor = vec4(max(col, 0.0), 1.0);
   }`;
@@ -72,8 +73,8 @@ const RING_FRAG = /* glsl */ `
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_FS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; yaw?: [number, number]; still?: boolean; frameSkip?: string[]; scene?: boolean; textures?: { material: string; src: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
-interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number; yaw?: [number, number]; still?: boolean; scene?: boolean }
+export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; yaw?: [number, number]; still?: boolean; frameSkip?: string[]; scene?: boolean; room?: boolean; textures?: { material: string; src: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
+interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number; yaw?: [number, number]; still?: boolean; scene?: boolean; room?: boolean }
 interface Tag { el: HTMLButtonElement; mesh: THREE.Object3D; at: THREE.Vector3; line: SVGLineElement; dot: SVGCircleElement; ax: number; ay: number; y: number }
 
 export function initLanding(root: HTMLElement, models: LandingModel[]) {
@@ -93,7 +94,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
 
   // ---- background shader -------------------------------------------------
   const accent = new THREE.Color(panels[0].dataset.accent || '#8FF0CE');
-  const bgU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uScroll: { value: 0 }, uA: { value: accent.clone() }, uB: { value: new THREE.Color('#07080a') }, uFocus: { value: new THREE.Vector2(0.35, 0) }, uBoost: { value: 0 }, uSky: { value: 0 }, uSkyC: { value: new THREE.Color('#2b3442') } };
+  const bgU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uScroll: { value: 0 }, uA: { value: accent.clone() }, uB: { value: new THREE.Color('#07080a') }, uFocus: { value: new THREE.Vector2(0.35, 0) }, uBoost: { value: 0 }, uSky: { value: 0 }, uRoom: { value: 0 }, uSkyC: { value: new THREE.Color('#2b3442') } };
   const bgScene = new THREE.Scene(), bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: bgU, vertexShader: VERT_FS, fragmentShader: BG_FRAG, depthTest: false, depthWrite: false })));
 
@@ -105,6 +106,33 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   const key = new THREE.DirectionalLight('#fff4e5', 2.4); key.position.set(3, 6, 4); scene.add(key);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012;
   Object.assign(key.shadow.camera, { left: -3.2, right: 3.2, top: 3.4, bottom: -1.2, near: 0.5, far: 22 }); key.shadow.camera.updateProjectionMatrix();
+  // darkened room: one soft spot that follows the pointer, a faint rim and a dark floor to catch light and shadow
+  const spot = new THREE.SpotLight('#ffe6c8', 0, 14, 0.5, 0.9, 1.5); spot.visible = false; spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0006; spot.shadow.normalBias = 0.02; spot.shadow.camera.near = 0.3; spot.shadow.camera.far = 12;
+  scene.add(spot, spot.target);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64), new THREE.MeshStandardMaterial({ color: '#232326', roughness: 0.92, metalness: 0 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.receiveShadow = true; floor.visible = false; scene.add(floor);
+  const hemi = scene.children.find((c) => (c as THREE.HemisphereLight).isHemisphereLight) as THREE.HemisphereLight;
+  const texL = new THREE.TextureLoader();
+  const marble = () => {
+    const base = texL.load('/models/tex/atlas-base.jpg'), rough = texL.load('/models/tex/atlas-rough.jpg');
+    [base, rough].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }); base.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshPhysicalMaterial({ color: '#f1e9da', vertexColors: true, roughness: 0.62, clearcoat: 0.18, clearcoatRoughness: 0.45 });
+    mat.onBeforeCompile = (sh) => {            // the baked maps have no UVs on this mesh, so stone colour and gloss are projected from three sides
+      sh.uniforms.uBase = { value: base }; sh.uniforms.uRough = { value: rough };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+          uniform sampler2D uBase; uniform sampler2D uRough; varying vec3 vOP; varying vec3 vON;
+          vec3 tri(sampler2D t) { vec3 w = pow(abs(normalize(vON)), vec3(4.0)); w /= (w.x + w.y + w.z); vec3 q = vOP * 0.55;
+            return texture2D(t, q.zy).rgb * w.x + texture2D(t, q.xz).rgb * w.y + texture2D(t, q.xy).rgb * w.z; }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec3 stone = tri(uBase); diffuseColor.rgb *= mix(vec3(1.0), stone * 1.22, 0.85);`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+          roughnessFactor = clamp(roughnessFactor * (0.55 + 0.75 * tri(uRough).g), 0.18, 1.0);`);
+    };
+    return mat;
+  };
   const SKY = new THREE.Color('#2b3442'), fog = new THREE.Fog(SKY, 7, 24);        // street scenes fade into an evening sky
   const rim = new THREE.DirectionalLight(accent, 2.2); rim.position.set(-4, 2.5, -4); scene.add(rim);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
@@ -136,6 +164,8 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     fragmentShader: 'uniform vec3 uA; uniform float uO; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.7); gl_FragColor = vec4(mix(uA, vec3(1.0), f * 0.45), (0.05 + f * 0.8) * uO); }',
   });
   const holder = new THREE.Group(); scene.add(holder);
+  // models change behind a short fade, never by scaling
+  const veil = document.createElement('div'); veil.className = 's3d__veil'; veil.setAttribute('aria-hidden', 'true'); renderer.domElement.after(veil);
   // exploded view: labels sit in a tidy column with leader lines; a click zooms softly onto the part
   const SVGNS = 'http://www.w3.org/2000/svg';
   const leaders = document.createElementNS(SVGNS, 'svg'); leaders.setAttribute('class', 's3d__leaders'); leaders.setAttribute('aria-hidden', 'true'); stage.append(leaders);
@@ -173,6 +203,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         const shown = meshes.filter((o) => o.visible);
         model.updateMatrixWorld(true);
         const box = new THREE.Box3(); shown.filter((o) => !m.frameSkip?.some((k) => o.name.includes(k))).forEach((o) => box.expandByObject(o));
+        if (m.room) { const mm = prep(marble()); shown.forEach((o) => { o.material = mm; o.castShadow = o.receiveShadow = true; }); }
         if (m.scene) shown.forEach((o) => { const mt = o.material as THREE.MeshStandardMaterial; o.receiveShadow = true; o.castShadow = !(mt.transparent && mt.opacity < 1); });
         const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
         const s = 1.55 / Math.max(size.x, size.y * 1.1, size.z);
@@ -237,7 +268,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         });
         shown.forEach((o) => { o.userData.real = o.material; });
         const xray = shown.filter((o) => m.xray?.some((x) => o.name.toLowerCase().includes(x)));
-        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray, zoom: m.focusZoom ?? 0.45, span: Math.max(size.x, size.z) * s, yaw: m.yaw, still: m.still, scene: m.scene };
+        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray, zoom: m.focusZoom ?? 0.45, span: Math.max(size.x, size.z) * s, yaw: m.yaw, still: m.still, scene: m.scene, room: m.room };
       });
       cache.set(m.key, hit);
     }
@@ -260,23 +291,24 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         if (prev) { holder.remove(prev.wrap); prev.tags.forEach((t) => { t.el.style.opacity = '0'; t.el.style.visibility = 'hidden'; t.line.style.display = 'none'; t.dot.style.display = 'none'; }); }
         next.tags.forEach((t) => { t.line.style.display = ''; t.dot.style.display = ''; });
         holder.add(next.wrap); current = next; measure();
-        const st = !!next.scene;                 // a full scene brings its own ground and sky: no stage ring, dust or blob shadow
-        ring.visible = blob.visible = dust.visible = !st; scene.fog = st ? fog : null;
-        gsap.to(bgU.uSky, { value: st ? 1 : 0, duration: 0.9, ease: 'power2.out' });
-        scene.environmentIntensity = st ? 0.5 : 0.9; key.intensity = st ? 1.7 : 2.4;
+        const st = !!next.scene, rm = !!next.room;                 // a full scene brings its own ground and sky: no stage ring, dust or blob shadow
+        ring.visible = blob.visible = dust.visible = !st && !rm; scene.fog = st ? fog : null;
+        floor.visible = spot.visible = rm; bgU.uRoom.value = rm ? 1 : 0; hemi.intensity = rm ? 0.03 : 0.35; renderer.shadowMap.autoUpdate = rm;
+        bgU.uSky.value = st ? 1 : 0;
+        scene.environmentIntensity = rm ? 0.035 : st ? 0.5 : 0.9; key.intensity = rm ? 0 : st ? 1.7 : 2.4; key.castShadow = !rm;
         renderer.shadowMap.needsUpdate = true; setTimeout(() => { renderer.shadowMap.needsUpdate = true; }, 400); root.dataset.model = m.key; stage.dataset.ready = 'true';
-        gsap.fromTo(holder.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.8, ease: 'back.out(1.5)' });
         gsap.fromTo(ringU.uPulse, { value: 1.6 }, { value: 0, duration: 1.1, ease: 'power2.out' });
+        gsap.to(veil, { opacity: 0, duration: 0.55, ease: 'power1.out', delay: 0.05 });
       };
-      gsap.killTweensOf(holder.scale);
-      if (prev) gsap.to(holder.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.26, ease: 'power2.in', onComplete: swap }); else swap();
+      gsap.killTweensOf(veil);
+      if (prev) gsap.to(veil, { opacity: 1, duration: 0.28, ease: 'power1.in', onComplete: swap }); else swap();
     });
   };
 
   // ---- poses: one per panel (data-pose), joined by a scrubbed GSAP timeline ----
   interface P extends Pose { wire: number; boost: number; xray: number; tags: number; pd?: number }
   const POSES: Record<string, P> = {
-    hero:    { rot: 0.78, el: 0.22, dist: 0.6, explode: 0, look: 0.42, glow: 0, wire: 0, tags: 1, xray: 0, boost: 0 },
+    hero:    { rot: 0.5, el: 0.08, dist: 0.92, explode: 0, look: 0.5, glow: 0, wire: 0, tags: 1, xray: 0, boost: 0 },
     header:  { rot: 0.5, el: 0.18, dist: 1.0, explode: 0, look: 0.5, glow: 0.4, wire: 0, tags: 0, xray: 0, boost: 0.15 },
     viewer:  { rot: 1.0, el: 0.16, dist: 0.44, explode: 0, look: 0.74, glow: 0.2, wire: 0, tags: 0, xray: 0, boost: 0 },
     explode: { rot: TAU + 0.7, el: 0.26, dist: 1.12, explode: 0.42, look: 0.52, glow: 0.3, wire: 0, tags: 1, xray: 1, boost: 0 },
@@ -285,7 +317,6 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     ar:      { rot: TAU * 2 - 0.3, el: 0.34, dist: 1.5, explode: 0, look: 0.5, glow: 0, wire: 0, tags: 0, xray: 0, boost: 0 },
     mood:    { rot: TAU * 2 + 0.65, el: 0.06, dist: 0.92, explode: 0, look: 0.5, glow: 1, wire: 0, tags: 0, xray: 0, boost: 1 },
   };
-  POSES.hero.pd = 0.82;                    // phones: a little smaller so the scene keeps clear of the text
   const poses = panels.map((p) => POSES[p.dataset.pose ?? 'hero'] ?? POSES.hero).map((p) => ({ ...p, pd: p.pd ?? p.dist }));
   const S: P = { ...poses[0] };
 
@@ -331,7 +362,8 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       },
     },
   });
-  poses.slice(1).forEach((p) => tl.to(S, { ...p }));
+  // the prolog scene holds its camera until the fade to chapter I, so it never shrinks or spins away while scrolling
+  poses.slice(1).forEach((p, i) => (i === 0 ? tl.to(S, { ...p, duration: 0.5 }, 0.5) : tl.to(S, { ...p }, i)));
 
   root.querySelectorAll<HTMLButtonElement>('[data-mat]').forEach((b) => b.addEventListener('click', () => pickVariant(b.dataset.mat!, true)));
   root.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => {
@@ -342,8 +374,15 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   // ---- drag to turn ---------------------------------------------------------
   let drag = 0, dragVel = 0, dragging = false, lastX = 0, lastY = 0, dragHome = false;
   const T = { tilt: 0 };       // vertical drag tilts the view, e.g. to look at the scene from above
+  // the light follows the pointer (mouse without pressing, or the finger); left alone it drifts on its own
+  const ptr = { x: 0.35, y: 0.45, tx: 0.35, ty: 0.45, last: -1e9 };
+  const aim = (e: PointerEvent) => {
+    const r = stage.getBoundingClientRect(), cx = r.left + r.width * (phone ? 0.5 : 0.7), cy = r.top + r.height * (phone ? sceneYNow : 0.5);
+    ptr.tx = Math.max(-1.4, Math.min(1.4, (e.clientX - cx) / (r.width * (phone ? 0.5 : 0.3)))); ptr.ty = Math.max(-1.1, Math.min(1.3, -(e.clientY - cy) / (r.height * 0.4))); ptr.last = performance.now();
+  };
+  addEventListener('pointermove', aim, { passive: true }); stage.addEventListener('pointerdown', aim);
   // zoom like an orbit camera: +/- buttons, pinch with two fingers, ctrl + wheel (trackpad pinch)
-  const Z = { k: 1 }, clampZ = (v: number) => Math.max(0.28, Math.min(1.5, v));
+  const Z = { k: 1 }, clampZ = (v: number) => Math.max(0.28, Math.min(current?.scene ? 1.12 : 1.5, v));      // a street scene must not shrink to a toy
   const zoomTo = (v: number) => gsap.to(Z, { k: clampZ(v), duration: 0.5, ease: 'power2.out', overwrite: true });
   root.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => {
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -377,12 +416,13 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   function measure() {
     if (!phone) return;
     const copy = panels[Math.max(active, 0)]?.querySelector<HTMLElement>('.s3d__copy');
-    const top = Math.min(h * 0.72, (copy ? copy.offsetTop + copy.offsetHeight : h * 0.5) + 44), bottom = h - 22;
+    const top = Math.min(h * 0.72, (copy ? copy.offsetTop + copy.offsetHeight : h * 0.5) + (current?.room ? 8 : 44)), bottom = h - 22;
     sceneY = (top + bottom) / 2 / h;
     const rows = poses[Math.max(active, 0)].tags > 0.5 ? tagRows * 40 + 6 : 0;      // room for the label chips under the model
     const needH = 215 * (current?.h ?? 1.4), availH = Math.max(90, bottom - rows - top);
     sceneY = (top + bottom - rows) / 2 / h;
     fit = Math.max(0.6, needH / availH, (190 * 1.62 * (current?.span ?? 1.55) / 1.55) / (w - 36));
+    if (current?.room) fit *= 0.79;            // a single object in a dark room may fill its area
   }
   const resize = () => {
     w = stage.clientWidth; h = stage.clientHeight; phone = w < 820;
@@ -396,7 +436,8 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   new ResizeObserver(resize).observe(stage); resize();
 
   // ---- loop -------------------------------------------------------------------
-  let visible = true, last = performance.now(), idle = 0, spin = 0;
+  let visible = true, last = performance.now(), idle = 0, spin = 0, turn = 0;
+  const camRight = new THREE.Vector3(), camUp = new THREE.Vector3(), toCam = new THREE.Vector3();
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { last = performance.now(); requestAnimationFrame(loop); } }).observe(root);
   const target = new THREE.Vector3(), tagV = new THREE.Vector3();
   function loop(now: number) {
@@ -429,10 +470,19 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       bgU.uFocus.value.set(0, 0.5 - sceneYNow);
       stage.style.setProperty('--scene-y', `${(sceneYNow * 100).toFixed(2)}%`);
     }
-    const R = (phone ? 8.8 * fitNow * (S.pd ?? S.dist) : 5.0 * S.dist) * Z.k * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(1.5, S.el + T.tilt)), a = S.rot + (current?.still ? 0 : Math.sin(idle * 0.32) * 0.2) + drag;
+    const R = (phone ? 8.8 * fitNow * (S.pd ?? S.dist) : 5.0 * S.dist) * Z.k * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(current?.scene ? 0.95 : 1.5, S.el + T.tilt)), a = S.rot + (current?.room ? turn : current?.still ? 0 : Math.sin(idle * 0.32) * 0.2) + drag;
     camera.position.set(target.x + Math.sin(a) * Math.cos(el) * R, target.y + Math.sin(el) * R, target.z + Math.cos(a) * Math.cos(el) * R);
     camera.lookAt(target);
-    rim.intensity = 2.0 + S.glow * 3.2;
+    rim.intensity = current?.room ? 0.22 : 2.0 + S.glow * 3.2;
+    if (current?.room) {
+      if (!dragging) turn += dt * 0.11;                                   // slow turn on its own
+      if (now - ptr.last > 3500) { ptr.tx = Math.sin(idle * 0.31) * 0.9; ptr.ty = 0.45 + Math.cos(idle * 0.23) * 0.45; }
+      ptr.x += (ptr.tx - ptr.x) * 0.07; ptr.y += (ptr.ty - ptr.y) * 0.07;
+      camera.updateMatrixWorld(); camRight.setFromMatrixColumn(camera.matrixWorld, 0); camUp.set(0, 1, 0); toCam.copy(camera.position).sub(target).setY(0).normalize();
+      spot.position.copy(target).addScaledVector(toCam, 1.25).addScaledVector(camRight, ptr.x * 3.0).addScaledVector(camUp, 0.3 + ptr.y * 2.4);
+      spot.position.y = Math.max(0.25, spot.position.y); spot.target.position.set(0, hgt * 0.55, 0);
+      spot.intensity = 34;
+    }
     bgU.uBoost.value = S.boost;
     dust.rotation.y = -spin; blob.scale.setScalar(1 + S.explode * 0.4);
     if (current?.tags.length) {
