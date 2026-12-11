@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
         </details>
         <details class="sf__col sf__col--wide" open data-acc>
           <summary class="sf__label">Leistungen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
-          <ul>{services.map((s) => <li><span>{s.cube.replace(/­/g, '')}</span></li>)}</ul>
+          <ul>{services.map((s) => { const n = s.cube.replace(/­/g, ''); return <li>{/^3D-Websites?$/.test(n) ? <a href="/3d-website">{n}</a> : <span>{n}</span>}</li>; })}</ul>
         </details>
         <details class="sf__col" open data-acc>
           <summary class="sf__label">Kontakt<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
@@ -39,7 +39,6 @@ const year = new Date().getFullYear();
     <div class="sf__bar">
       <p class="sf__copy">© {year} {content.site.name}. Alle Rechte vorbehalten.</p>
       <nav class="sf__legal" aria-label="Rechtliches">
-        <a href="/3d-website">3D-Website</a>
         <a href="/ueber-uns">Über uns</a>
         <a href="/kontakt">Kontakt</a>
         <a href="/impressum">Impressum</a>
