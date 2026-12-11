@@ -5,7 +5,7 @@ import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import RAPIER from '@dimforge/rapier3d-compat';
 import { gsap } from 'gsap';
 import { makeCubeMaterial, SECOND_FINISH } from './cube-materials';
-import { buildVehicle, VEHICLE_FOR } from './vehicles';
+import { buildVehicle, VEHICLE_FOR, type VehicleKind } from './vehicles';
 import { floorTexture } from './floors';
 
 /**
@@ -332,8 +332,9 @@ export async function createCubeScene(opts: SceneOptions) {
   const paint = new THREE.MeshPhysicalMaterial({ color: opts.accent, roughness: 0.32, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.15 });
   let wheels: THREE.Group[] = [], steer: THREE.Group[] = [], wheelR = 0.15;
   let vehicle: THREE.Group | null = null;
+  let picked: VehicleKind | null = null, branchSlug = opts.branch;      // a vehicle the player chose wins over the branch default
   const useVehicle = (slug?: string) => {
-    const kind = slug ? VEHICLE_FOR[slug] : undefined;
+    const kind = picked ?? (slug ? VEHICLE_FOR[slug] : undefined);
     if (!kind) { const c = buildCar(opts.accent); c.paint.dispose(); c.car.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.material === c.paint) m.material = paint; }); vehicle = c.car; wheels = c.wheels; steer = c.steer; wheelR = 0.15; }
     else { const v = buildVehicle(kind, paint); vehicle = v.group; wheels = v.wheels; steer = v.steer; wheelR = v.radius; }
     car.add(vehicle);
@@ -764,8 +765,9 @@ export async function createCubeScene(opts: SceneOptions) {
       }
     },
     /** swap the vehicle for the branch: the old one drops away, the new one pops in */
-    setVehicle(slug: string) {
-      floorMat.map = floorTexture(slug); floorMat.needsUpdate = true;
+    setVehicle(slug: string, kind?: VehicleKind) {
+      if (kind) picked = kind; else { branchSlug = slug; floorMat.map = floorTexture(slug); floorMat.needsUpdate = true; if (picked) return; }
+      slug = branchSlug ?? slug;
       const old = vehicle;
       if (old) gsap.to(old.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.2, ease: 'power2.in', onComplete: () => { car.remove(old); } });
       gsap.delayedCall(0.18, () => {
