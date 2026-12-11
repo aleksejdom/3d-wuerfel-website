@@ -23,7 +23,10 @@ const variants = [
   { key: 'sand', variant: 'Mango Velvet', tint: '#CDB892', label: 'Sand', sw: '#CDB892', accent: '#F0DDB8' },
 ];
 const models = [
-  { key: 'kamera', src: '/models/kamera.glb' },
+  { key: 'cafe', src: '/models/cafe.glb', focusZoom: 0.66, labels: [
+    { at: [0.811, 0.543, 2.98], text: 'Markise' }, { at: [-1.115, -0.165, 1.35], text: 'Wandleuchte' }, { at: [1.398, -1.0, -3.0], text: 'Windschutz aus Glas' },
+    { at: [1.724, -1.317, 1.516], text: 'Bepflanzung' }, { at: [-0.058, -2.022, 1.19], text: 'Sitzgruppe' },
+  ] },
   { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
 ];
 
@@ -102,7 +105,7 @@ const panelCount = 1 + chapters.length;
 const two = (i: number) => String(i).padStart(2, '0');
 ---
 <Base title={title} description={description} canonical="/3d-website" branch={theme} jsonld={jsonld}>
-  <link rel="preload" href="/models/kamera.glb" as="fetch" crossorigin slot="head" />
+  <link rel="preload" href="/models/cafe.glb" as="fetch" crossorigin slot="head" />
   <header class="nav glass">
     <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
     <nav class="nav__links" aria-label="Hauptnavigation">
@@ -119,7 +122,7 @@ const two = (i: number) => String(i).padStart(2, '0');
         <div class="s3d__phone" aria-hidden="true"><i></i><span>AR-Ansicht auf dem Smartphone</span></div>
         <p class="s3d__legend" aria-hidden="true"><i></i>Drahtgitter<i></i>Fotorealistisch</p>
         <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen · Scrollen für mehr</p>
-        <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="3271684">000</b> %</p>
+        <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="6756588">000</b> %</p>
         <nav class="s3d__rail" aria-label="Kapitel der Geschichte">
           <button type="button" data-goto="0" aria-label="Zum Anfang"><b>0</b><span>Prolog</span></button>
           {chapters.map((c, i) => <button type="button" data-goto={i + 1} aria-label={`Kapitel ${i + 1}: ${c.name}`}><b>{ROMAN[i]}</b><span>{c.name}</span></button>)}
@@ -127,11 +130,11 @@ const two = (i: number) => String(i).padStart(2, '0');
       </div>
 
       <div class="s3d__panels">
-        <div class="s3d__panel s3d__panel--hero" data-panel data-pose="hero" data-model="kamera" data-accent={MINT}>
+        <div class="s3d__panel s3d__panel--hero" data-panel data-pose="hero" data-model="cafe" data-accent={MINT}>
           <div class="s3d__copy wrap">
             <p class="s3d__kicker">3D-Website erstellen lassen · WebGL im Browser</p>
             <h1 class="display">3D-Website:<br /> Ihr Produkt<br /> als <em>Erlebnis.</em></h1>
-            <p class="s3d__lead">Ein Foto zeigt eine Seite. Eine 3D-Website erzählt die ganze Geschichte Ihres Produkts und lässt Besucher mitten hinein. Scrollen Sie durch ein Beispiel in sieben Kapiteln.</p>
+            <p class="s3d__lead">Ein Foto zeigt eine Seite. Eine 3D-Website lässt Besucher mitten hinein. Tippen Sie auf einen Begriff und gehen Sie ins Detail.</p>
             <div class="s3d__cta">
               <a class="btn btn--solid" href="/kontakt">Projekt anfragen</a>
               <a class="btn btn--down" href="#technik">Technik und Ablauf</a>
@@ -326,6 +329,10 @@ const two = (i: number) => String(i).padStart(2, '0');
   .s3d__panel:global(.is-active) .s3d__copy { opacity: 1; transform: none; }
   .s3d__panel:global(.is-active) .s3d__copy :is(a, button) { pointer-events: auto; }
   .s3d__panel--hero .s3d__copy > * { max-width: min(640px, 52vw); }
+  /* while a detail is in focus the text steps back so the model can be seen */
+  .s3d:global(.has-focus) .s3d__panel:global(.is-active) .s3d__copy { opacity: .14; }
+  .s3d:global(.has-focus) .s3d__scrim { opacity: .35; }
+  .s3d__scrim { transition: opacity .6s var(--ease); }
   .s3d__kicker { margin: 0; font: 500 12px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s3d-accent); transition: color .6s; }
   .s3d .display { font-size: clamp(46px, 6.6vw, 104px); line-height: .98; color: #F4F1EB; }
   .s3d__word { font-size: clamp(54px, 8.4vw, 132px); line-height: .95; letter-spacing: -0.045em; color: #F4F1EB; }
@@ -436,6 +443,7 @@ const two = (i: number) => String(i).padStart(2, '0');
     .s3d__rail button { min-height: 24px; font-size: 9.5px; }
     .s3d__rail span { display: none; }
     .s3d__load { left: 50%; top: var(--scene-y, 70%); }
+    .s3d__hint { display: none; }
     .bridge__cols { grid-template-columns: 1fr; }
     .cards, .cards--2, .split, .hand, .blk--faq { grid-template-columns: 1fr; }
     .s3d__phone { left: 50%; top: var(--scene-y, 70%); width: min(36vw, 17svh); }

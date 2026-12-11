@@ -67,8 +67,8 @@ const RING_FRAG = /* glsl */ `
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_FS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match: string; text: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
-interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[] }
+export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
+interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number }
 interface Tag { el: HTMLButtonElement; mesh: THREE.Object3D; at: THREE.Vector3; line: SVGLineElement; dot: SVGCircleElement; ax: number; ay: number; y: number }
 
 export function initLanding(root: HTMLElement, models: LandingModel[]) {
@@ -137,12 +137,17 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     focusTag = t;
     gsap.to(F, { k: t ? 1 : 0, duration: 1.2, ease: 'power2.inOut', overwrite: true });
     root.querySelectorAll('.s3d__tag').forEach((b) => b.setAttribute('aria-pressed', String(!!t && b === t.el)));
-    stage.classList.toggle('has-focus', !!t);
+    root.classList.toggle('has-focus', !!t);
   }
   const loader = new GLTFLoader();
   const pct = root.querySelector<HTMLElement>('[data-load-pct]');
   const cache = new Map<string, Promise<Loaded>>();
-  const prep = (m: THREE.Material) => { m.clippingPlanes = [cutReal]; return m; };
+  const prep = (m: THREE.Material) => {
+    m.clippingPlanes = [cutReal];
+    const sm = m as THREE.MeshStandardMaterial;      // leaf cards: cut-out instead of blending, so they sort correctly
+    if (sm.transparent && sm.map && sm.opacity === 1) { sm.transparent = false; sm.alphaTest = 0.5; sm.depthWrite = true; sm.side = THREE.DoubleSide; }
+    return m;
+  };
   const load = (m: LandingModel) => {
     let hit = cache.get(m.key);
     if (!hit) {
@@ -202,20 +207,21 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         (wire as THREE.Group & { list: THREE.Object3D[] }).list = wires;
         // part labels that follow the pieces in the exploded view
         const tags = (m.labels ?? []).flatMap((l) => {
-          const mesh = shown.find((o) => o.name.toLowerCase().includes(l.match)); if (!mesh) return [];
+          const mesh: THREE.Object3D | undefined = l.at ? model : shown.find((o) => o.name.toLowerCase().includes(l.match ?? '~')); if (!mesh) return [];
           const el = document.createElement('button'); el.type = 'button'; el.className = 's3d__tag'; el.textContent = l.text;
           el.setAttribute('aria-pressed', 'false'); el.setAttribute('aria-label', `${l.text}: heranzoomen`); el.style.visibility = 'hidden'; stage.append(el);
           const line = document.createElementNS(SVGNS, 'line'), dot = document.createElementNS(SVGNS, 'circle');
           dot.setAttribute('r', '4'); leaders.append(line, dot);
-          mesh.geometry.computeBoundingBox();
-          const tag: Tag = { el, mesh, at: mesh.geometry.boundingBox!.getCenter(new THREE.Vector3()), line, dot, ax: 0, ay: 0, y: 0 };
+          let at = new THREE.Vector3();
+          if (l.at) at.fromArray(l.at); else { const g = (mesh as THREE.Mesh).geometry; g.computeBoundingBox(); at = g.boundingBox!.getCenter(at); }
+          const tag: Tag = { el, mesh, at, line, dot, ax: 0, ay: 0, y: 0 };
           el.addEventListener('pointerdown', (e) => e.stopPropagation());
           el.addEventListener('click', () => setFocus(focusTag === tag ? null : tag));
           return [tag];
         });
         shown.forEach((o) => { o.userData.real = o.material; });
         const xray = shown.filter((o) => m.xray?.some((x) => o.name.toLowerCase().includes(x)));
-        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray };
+        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray, zoom: m.focusZoom ?? 0.45, span: Math.max(size.x, size.z) * s };
       });
       cache.set(m.key, hit);
     }
@@ -236,7 +242,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       const prev = current;
       const swap = () => {
         if (prev) { holder.remove(prev.wrap); prev.tags.forEach((t) => { t.el.style.opacity = '0'; }); }
-        holder.add(next.wrap); current = next; root.dataset.model = m.key; stage.dataset.ready = 'true';
+        holder.add(next.wrap); current = next; measure(); root.dataset.model = m.key; stage.dataset.ready = 'true';
         gsap.fromTo(holder.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.8, ease: 'back.out(1.5)' });
         gsap.fromTo(ringU.uPulse, { value: 1.6 }, { value: 0, duration: 1.1, ease: 'power2.out' });
       };
@@ -246,16 +252,16 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   };
 
   // ---- poses: one per panel (data-pose), joined by a scrubbed GSAP timeline ----
-  interface P extends Pose { wire: number; boost: number; xray: number }
+  interface P extends Pose { wire: number; boost: number; xray: number; tags: number }
   const POSES: Record<string, P> = {
-    hero:    { rot: 0.6, el: 0.14, dist: 0.7, explode: 0, look: 0.7, glow: 0, wire: 0, xray: 0, boost: 0 },
-    header:  { rot: TAU + 0.5, el: 0.18, dist: 1.0, explode: 0, look: 0.5, glow: 0.4, wire: 0, xray: 0, boost: 0.15 },
-    viewer:  { rot: TAU + 1.0, el: 0.16, dist: 0.44, explode: 0, look: 0.74, glow: 0.2, wire: 0, xray: 0, boost: 0 },
-    explode: { rot: TAU * 2 + 0.7, el: 0.26, dist: 1.12, explode: 0.42, look: 0.52, glow: 0.3, wire: 0, xray: 1, boost: 0 },
-    story:   { rot: TAU * 2 + 1.25, el: 0.24, dist: 0.95, explode: 0, look: 0.5, glow: 0.3, wire: 0.52, xray: 0, boost: 0 },
-    config:  { rot: TAU * 3 + 0.45, el: 0.2, dist: 0.95, explode: 0, look: 0.5, glow: 0.2, wire: 0, xray: 0, boost: 0 },
-    ar:      { rot: TAU * 3 - 0.3, el: 0.34, dist: 1.5, explode: 0, look: 0.5, glow: 0, wire: 0, xray: 0, boost: 0 },
-    mood:    { rot: TAU * 3 + 0.65, el: 0.06, dist: 0.92, explode: 0, look: 0.5, glow: 1, wire: 0, xray: 0, boost: 1 },
+    hero:    { rot: 1.05, el: 0.1, dist: 0.86, explode: 0, look: 0.42, glow: 0, wire: 0, tags: 1, xray: 0, boost: 0 },
+    header:  { rot: TAU + 0.5, el: 0.18, dist: 1.0, explode: 0, look: 0.5, glow: 0.4, wire: 0, tags: 0, xray: 0, boost: 0.15 },
+    viewer:  { rot: TAU + 1.0, el: 0.16, dist: 0.44, explode: 0, look: 0.74, glow: 0.2, wire: 0, tags: 0, xray: 0, boost: 0 },
+    explode: { rot: TAU * 2 + 0.7, el: 0.26, dist: 1.12, explode: 0.42, look: 0.52, glow: 0.3, wire: 0, tags: 1, xray: 1, boost: 0 },
+    story:   { rot: TAU * 2 + 1.25, el: 0.24, dist: 0.95, explode: 0, look: 0.5, glow: 0.3, wire: 0.52, tags: 0, xray: 0, boost: 0 },
+    config:  { rot: TAU * 3 + 0.45, el: 0.2, dist: 0.95, explode: 0, look: 0.5, glow: 0.2, wire: 0, tags: 0, xray: 0, boost: 0 },
+    ar:      { rot: TAU * 3 - 0.3, el: 0.34, dist: 1.5, explode: 0, look: 0.5, glow: 0, wire: 0, tags: 0, xray: 0, boost: 0 },
+    mood:    { rot: TAU * 3 + 0.65, el: 0.06, dist: 0.92, explode: 0, look: 0.5, glow: 1, wire: 0, tags: 0, xray: 0, boost: 1 },
   };
   const poses = panels.map((p) => POSES[p.dataset.pose ?? 'hero'] ?? POSES.hero);
   const S: P = { ...poses[0] };
@@ -316,13 +322,16 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   // ---- layout: object on the right on wide screens, in the upper half on phones
   let w = 1, h = 1, phone = false;
   // phones: text block on top, the scene gets the free area below it (never behind the text)
-  let sceneY = 0.7, sceneYNow = 0.7, fit = 1, fitNow = 1;
+  let sceneY = 0.7, sceneYNow = 0.7, fit = 1, fitNow = 1, tagRows = 2;
   function measure() {
     if (!phone) return;
     const copy = panels[Math.max(active, 0)]?.querySelector<HTMLElement>('.s3d__copy');
-    const top = Math.min(h * 0.72, (copy ? copy.offsetTop + copy.offsetHeight : h * 0.5) + 18), bottom = h - 44;
+    const top = Math.min(h * 0.72, (copy ? copy.offsetTop + copy.offsetHeight : h * 0.5) + 18), bottom = h - 22;
     sceneY = (top + bottom) / 2 / h;
-    fit = Math.max(1, 300 / Math.max(120, bottom - top));
+    const rows = poses[Math.max(active, 0)].tags > 0.5 ? tagRows * 40 + 6 : 0;      // room for the label chips under the model
+    const needH = 215 * (current?.h ?? 1.4), availH = Math.max(90, bottom - rows - top);
+    sceneY = (top + bottom - rows) / 2 / h;
+    fit = Math.max(0.6, needH / availH, (190 * 1.2 * (current?.span ?? 1.55) / 1.55) / (w - 36));
   }
   const resize = () => {
     w = stage.clientWidth; h = stage.clientHeight; phone = w < 820;
@@ -365,7 +374,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       bgU.uFocus.value.set(0, 0.5 - sceneYNow);
       stage.style.setProperty('--scene-y', `${(sceneYNow * 100).toFixed(2)}%`);
     }
-    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * (1 - 0.45 * F.k), a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
+    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * (1 - (current?.zoom ?? 0.45) * F.k), a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
     camera.position.set(target.x + Math.sin(a) * Math.cos(S.el) * R, target.y + Math.sin(S.el) * R, target.z + Math.cos(a) * Math.cos(S.el) * R);
     camera.lookAt(target);
     rim.intensity = 2.0 + S.glow * 3.2;
@@ -373,12 +382,23 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     dust.rotation.y = -spin; blob.scale.setScalar(1 + S.explode * 0.4);
     if (current?.tags.length) {
       camera.updateMatrixWorld();
-      const o = Math.max(0, Math.min(1, (S.xray - 0.5) / 0.4)), tags = current.tags;
+      const o = Math.max(0, Math.min(1, (S.tags - 0.5) / 0.4)), tags = current.tags;
       if (o <= 0) { if (tags[0].el.style.visibility !== 'hidden') { tags.forEach((t) => { t.el.style.visibility = 'hidden'; t.el.style.opacity = '0'; }); leaders.style.opacity = '0'; setFocus(null); } }
       else {
         let maxX = 0, maxW = 0;
         tags.forEach((t) => { tagV.copy(t.at); t.mesh.localToWorld(tagV).project(camera); t.ax = ((tagV.x + 1) / 2) * w; t.ay = ((1 - tagV.y) / 2) * h; maxX = Math.max(maxX, t.ax); maxW = Math.max(maxW, t.el.offsetWidth); });
-        const colX = Math.min(maxX + (phone ? 44 : 110), w - maxW - (phone ? 40 : 130)), gap = phone ? 40 : 46;
+        if (phone) {                            // phones: chips in rows under the model, dots mark the spots
+          let x = 16, row = 0; const pos: [number, number][] = [];
+          tags.forEach((t) => { const tw = t.el.offsetWidth; if (x + tw > w - 16 && x > 16) { x = 16; row++; } pos.push([x, row]); x += tw + 8; });
+          if (row + 1 !== tagRows) { tagRows = row + 1; measure(); }
+          tags.forEach((t, i) => {
+            t.el.style.visibility = 'visible'; t.el.style.opacity = String(o);
+            t.el.style.transform = `translate(${pos[i][0]}px, ${h - 22 - (tagRows - pos[i][1]) * 40}px)`;
+            t.line.setAttribute('x1', '0'); t.line.setAttribute('y1', '0'); t.line.setAttribute('x2', '0'); t.line.setAttribute('y2', '0');
+            t.dot.setAttribute('cx', String(t.ax)); t.dot.setAttribute('cy', String(t.ay)); t.dot.style.opacity = focusTag && focusTag !== t ? '0.25' : '1';
+          });
+        } else {
+        const colX = Math.min(maxX + 110, w - maxW - 130), gap = 46;
         const sorted = [...tags].sort((p, q) => p.ay - q.ay);
         const mid = sorted.reduce((sum, t) => sum + t.ay, 0) / sorted.length;
         sorted.forEach((t, i) => {             // one column, fixed gap, centred on the parts: labels can never overlap
@@ -386,8 +406,9 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
           t.el.style.visibility = 'visible'; t.el.style.opacity = String(o * (focusTag && focusTag !== t ? 0.45 : 1));
           t.el.style.transform = `translate(${colX}px, ${t.y}px) translateY(-50%)`;
           t.line.setAttribute('x1', String(t.ax)); t.line.setAttribute('y1', String(t.ay)); t.line.setAttribute('x2', String(colX - 6)); t.line.setAttribute('y2', String(t.y));
-          t.dot.setAttribute('cx', String(t.ax)); t.dot.setAttribute('cy', String(t.ay));
+          t.dot.setAttribute('cx', String(t.ax)); t.dot.setAttribute('cy', String(t.ay)); t.dot.style.opacity = '1';
         });
+        }
         leaders.style.opacity = String(o);
       }
     }
