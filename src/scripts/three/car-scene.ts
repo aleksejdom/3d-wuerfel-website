@@ -9,8 +9,9 @@ import { buildVehicle, VEHICLE_FOR, type VehicleKind } from './vehicles';
 import { floorTexture } from './floors';
 
 /**
- * Start page game: a small toy car follows the mouse (on touch: the finger that grabbed it)
- * and smashes the cubes it drives into. "Alle Würfel zurückholen" drops them back in.
+ * Start page game: drive a small vehicle through a hilly open world (W A S D / arrow keys, joystick on phones),
+ * a chase camera follows it. Trees stop the car, ramps and cliff edges send it flying, and every cube it hits
+ * at speed shatters. "Alle Würfel zurückholen" drops them back in.
  */
 export interface SceneOptions {
   container: HTMLElement;
@@ -25,10 +26,11 @@ export interface SceneOptions {
 }
 
 const S = 0.8;                    // cube size
-const CUBES_DESKTOP = 18;
+const CUBES_DESKTOP = 16;
 const CUBES_MOBILE = 10;
 const CAR = { len: 1.15, wid: 0.62, hgt: 0.34 };
-const MAX_SPEED = 9;
+const MAX_SPEED = 10.5;
+const HALF = 26;                  // the world reaches from -HALF to HALF on x and z
 const TURN = 5.5;                 // rad/s at full speed
 const BREAK_SPEED = 2.2;          // slower bumps only push the cubes
 const K = 1.3;                    // car scale
@@ -38,6 +40,7 @@ interface Cube {
   rb: RAPIER.RigidBody;
   blob: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   lost: boolean;
+  beacon: THREE.Mesh;
 }
 
 function blobTexture() {
@@ -117,25 +120,22 @@ export async function createCubeScene(opts: SceneOptions) {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
 
-  const camera = new THREE.PerspectiveCamera(mobile ? 40 : 34, 1, 0.1, 100);
-  const placeCamera = () => {
-    if (mobile) { camera.position.set(0, 13.5, 8.5); camera.lookAt(0, 0, 0.2); }
-    else { camera.position.set(0, 9.6, 12.2); camera.lookAt(0, 0, -0.4); }
-  };
-  placeCamera();
+  // chase camera: placed every frame behind the car
+  const camera = new THREE.PerspectiveCamera(mobile ? 60 : 52, 1, 0.1, 140);
+  camera.position.set(0, 3, 10);
 
   scene.add(new THREE.HemisphereLight('#fffaf2', '#d8cfc2', 0.55));
   const sun = new THREE.DirectionalLight('#fff1dc', 2.6);
   sun.position.set(-6, 11, -4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 46 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.radius = 9;
   sun.shadow.blurSamples = 16;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
-  scene.add(sun);
+  scene.add(sun, sun.target);       // the light travels with the car so its shadow map always covers the surroundings
   const fill = new THREE.DirectionalLight('#ffffff', 0.5);
   fill.position.set(6, 5, 8);
   scene.add(fill);
@@ -149,45 +149,37 @@ export async function createCubeScene(opts: SceneOptions) {
     return hsl.l < 0.5 ? new THREE.Color('#ffffff').lerp(c, 0.52) : new THREE.Color('#ffffff').lerp(c, 0.08);
   };
   const floorMat = new THREE.MeshStandardMaterial({ color: floorTint(opts.floor), map: floorTexture(opts.branch ?? ''), roughness: 0.82, metalness: 0 });
-  scene.fog = new THREE.Fog(opts.floor, 15, 30);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat);
-  floor.rotation.x = -Math.PI / 2;
+  scene.fog = new THREE.Fog(opts.floor, 24, 66);
+
+  // ---------- terrain: rolling hills, two table mountains with cliffs, a rim that closes the world ----------
+  const sm = (a: number, b: number, v: number) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const MESA = { x: 15, z: -13, r: 6, h: 3.4 };                    // reached by the long ramp, cliffs all around
+  const MESA2 = { x: -15, z: -14, r: 6.5, h: 2.2 };                // a hill road leads up from the start side, the rest drops off
+  // flat building sites [x, z, radius, height]: start area and the ground under the ramps
+  const FLATS: [number, number, number, number][] = [[0, 2, 6.5, 0], [5.2, -13, 4.4, 0], [-8.75, 6, 6.2, 0], [15, -3, 3.2, 0]];
+  const terrainH = (x: number, z: number) => {
+    let h = 0.95 * Math.sin(x * 0.17 + 1.3) * Math.cos(z * 0.15 - 0.4) + 0.55 * Math.sin(x * 0.33 + z * 0.29 + 2) + 0.22 * Math.sin(z * 0.61 - x * 0.47);
+    h = h * 1.15 + 0.35;
+    for (const [fx, fz, fr, fh] of FLATS) h = fh + (h - fh) * sm(fr, fr + 4, Math.hypot(x - fx, z - fz));
+    const d1 = Math.hypot(x - MESA.x, z - MESA.z);
+    h += (MESA.h - h) * sm(MESA.r + 0.7, MESA.r, d1);
+    const dx2 = x - MESA2.x, dz2 = z - MESA2.z, d2 = Math.hypot(dx2, dz2);
+    const gentle = Math.max(0, dz2 / (d2 || 1));                      // towards +z (the start side) the slope is drivable
+    h += (MESA2.h - h) * sm(MESA2.r + 0.7 + gentle * gentle * 8, MESA2.r, d2);
+    return h + sm(HALF - 1.5, HALF + 2.5, Math.max(Math.abs(x), Math.abs(z))) * 7;
+  };
+  const SEG = 128, SIZE = 80;
+  const terrainGeo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG).rotateX(-Math.PI / 2);
+  { const pos = terrainGeo.getAttribute('position'); for (let i = 0; i < pos.count; i++) pos.setY(i, terrainH(pos.getX(i), pos.getZ(i))); terrainGeo.computeVertexNormals(); }
+  const floor = new THREE.Mesh(terrainGeo, floorMat);
   floor.receiveShadow = true;
   scene.add(floor);
-  world.createCollider(RAPIER.ColliderDesc.cuboid(40, 0.1, 40).setTranslation(0, -0.1, 0).setFriction(1));
+  world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(terrainGeo.getAttribute('position').array), new Uint32Array(terrainGeo.getIndex()!.array)).setFriction(1));
 
-  // the playing field is what the camera sees: walls along its edges keep cubes and car in view
   const rc = new THREE.Raycaster();
-  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  const onFloor = (x: number, y: number) => {
-    rc.setFromCamera(new THREE.Vector2(x, y), camera);
-    const out = new THREE.Vector3();
-    rc.ray.intersectPlane(groundPlane, out);
-    return out;
-  };
-  let field = { minX: -6, maxX: 6, minZ: -4, maxZ: 4 };
-  let walls: RAPIER.RigidBody[] = [];
-  const buildField = () => {
-    walls.forEach((w) => world.removeRigidBody(w));
-    walls = [];
-    const tl = onFloor(-0.94, 0.86), tr = onFloor(0.94, 0.86), bl = onFloor(-0.94, -0.8), br = onFloor(0.94, -0.8);
-    // inner rectangle of the visible trapezoid
-    field = { minX: Math.max(tl.x, bl.x), maxX: Math.min(tr.x, br.x), minZ: tl.z, maxZ: bl.z };
-    const { minX, maxX, minZ, maxZ } = field;
-    const wall = (x: number, z: number, hx: number, hz: number) => {
-      const rb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, 2, z));
-      world.createCollider(RAPIER.ColliderDesc.cuboid(hx, 3, hz).setFriction(0.3), rb);
-      walls.push(rb);
-    };
-    wall((minX + maxX) / 2, minZ - 0.25, (maxX - minX) / 2 + 0.5, 0.25);
-    wall((minX + maxX) / 2, maxZ + 0.25, (maxX - minX) / 2 + 0.5, 0.25);
-    wall(minX - 0.25, (minZ + maxZ) / 2, 0.25, (maxZ - minZ) / 2 + 0.5);
-    wall(maxX + 0.25, (minZ + maxZ) / 2, 0.25, (maxZ - minZ) / 2 + 0.5);
-  };
-
 
   // ---------- ramps: wedges the car can drive up and jump off ----------
-  interface Ramp { c: THREE.Vector3; yaw: number; len: number; wid: number; hgt: number; mesh: THREE.Mesh; rb?: RAPIER.RigidBody }
+  interface Ramp { c: THREE.Vector3; base: number; yaw: number; len: number; wid: number; hgt: number; mesh: THREE.Mesh; rb?: RAPIER.RigidBody }
   // skate-park style ramp: painted body, birch plywood deck with screw rows, steel coping and kick plate
   const rampMat = new THREE.MeshStandardMaterial({ color: '#3a3936', roughness: 0.8 });
   const deckTex = (() => {
@@ -210,7 +202,7 @@ export async function createCubeScene(opts: SceneOptions) {
   const frameMat = new THREE.MeshStandardMaterial({ color: '#c8a776', roughness: 0.75 });
   const stripeMat = new THREE.MeshBasicMaterial({ color: opts.accent });
   const ramps: Ramp[] = [];
-  const addRamp = (x: number, z: number, yaw: number, len = 1.9, wid = 1.3, hgt = 0.55) => {
+  const addRamp = (x: number, z: number, yaw: number, len = 1.9, wid = 1.3, hgt = 0.55, base = terrainH(x, z) - 0.05) => {
     // wedge: low edge at local -x, high edge at local +x
     const pts = [
       [-len / 2, 0, -wid / 2], [-len / 2, 0, wid / 2], [len / 2, 0, -wid / 2], [len / 2, 0, wid / 2],
@@ -218,7 +210,7 @@ export async function createCubeScene(opts: SceneOptions) {
     ].map(([a, b, c]) => new THREE.Vector3(a, b, c));
     const mesh = new THREE.Mesh(new ConvexGeometry(pts), rampMat);
     mesh.castShadow = mesh.receiveShadow = true;
-    mesh.position.set(x, 0, z);
+    mesh.position.set(x, base, z);
     mesh.rotation.y = yaw;
     const slope = Math.atan2(hgt, len), L = Math.hypot(len, hgt);
     const sh = <T extends THREE.Mesh>(m: T) => { m.castShadow = true; m.receiveShadow = true; mesh.add(m); return m; };
@@ -252,7 +244,7 @@ export async function createCubeScene(opts: SceneOptions) {
       mesh.add(chev);
     }
     scene.add(mesh);
-    const r: Ramp = { c: new THREE.Vector3(x, 0, z), yaw, len, wid, hgt, mesh };
+    const r: Ramp = { c: new THREE.Vector3(x, 0, z), base, yaw, len, wid, hgt, mesh };
     ramps.push(r);
     return r;
   };
@@ -260,21 +252,21 @@ export async function createCubeScene(opts: SceneOptions) {
     for (const r of ramps) {
       if (r.rb) world.removeRigidBody(r.rb);
       const geo = r.mesh.geometry.getAttribute('position').array as Float32Array;
-      r.rb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(r.c.x, 0, r.c.z)
+      r.rb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(r.c.x, r.base, r.c.z)
         .setRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw)));
       world.createCollider(RAPIER.ColliderDesc.convexHull(new Float32Array(geo))!.setFriction(0.8), r.rb);
     }
   };
   /** ground height under a point and the slope direction there (world space) */
   const groundAt = (x: number, z: number) => {
-    let h = 0; let ramp: Ramp | null = null;
+    let h = terrainH(x, z); let ramp: Ramp | null = null;
     for (const r of ramps) {
       const dx = x - r.c.x, dz = z - r.c.z;
       const cos = Math.cos(r.yaw), sin = Math.sin(r.yaw);
       const u = dx * cos - dz * sin;          // along the ramp (local x)
       const v = dx * sin + dz * cos;          // across (local z)
       if (Math.abs(v) > r.wid / 2 || u < -r.len / 2 || u > r.len / 2) continue;
-      const rh = (r.hgt * (u + r.len / 2)) / r.len;
+      const rh = r.base + (r.hgt * (u + r.len / 2)) / r.len;
       if (rh > h) { h = rh; ramp = r; }
     }
     return { h, ramp };
@@ -299,23 +291,21 @@ export async function createCubeScene(opts: SceneOptions) {
     return b;
   };
   const cubes: Cube[] = [];
-  const spawnPos = (i: number, carPos?: THREE.Vector3) => {
-    const p = new THREE.Vector3();
-    for (let n = 0; n < 30; n++) {
-      p.set(
-        THREE.MathUtils.lerp(field.minX + 0.8, field.maxX - 0.8, Math.random()),
-        0,
-        THREE.MathUtils.lerp(field.minZ + 0.8, field.maxZ - 0.8, Math.random()),
-      );
-      if ((!carPos || p.distanceTo(carPos) > 2) && !nearRamp(p, 0.9)) break;
-    }
-    p.y = 2.2 + i * 0.35;
-    return p;
+  // home spots, nearest first (phones only use the first ones): start, jump line, table mountains, hills
+  const SPOTS: [number, number][] = [
+    [-2.2, -1.5], [2.6, 0.2], [0, -4.6], [-8.75, 6], [6, 5], [-14, 2.5], [15, -2.5], [14, -15], [-9, 11], [17.5, -11.5],
+    [-15, -14], [8, 12], [-19, -5], [19, 8], [-4, -19], [12, -11], [22, -3], [-20, 13], [2, 20], [-12, -18],
+  ];
+  const beaconMat = new THREE.MeshBasicMaterial({ color: opts.accent, transparent: true, opacity: 0.3, depthWrite: false, fog: false });
+  const beaconGeo = new THREE.CylinderGeometry(0.05, 0.05, 9, 8, 1, true).translate(0, 4.5, 0);
+  const spawnPos = (i: number) => {
+    const [x, z] = SPOTS[i % SPOTS.length];
+    return new THREE.Vector3(x + (Math.random() - 0.5) * 0.4, groundAt(x, z).h + 2.2, z + (Math.random() - 0.5) * 0.4);
   };
   const addCube = (i: number) => {
     const mesh = new THREE.Mesh(cubeGeo, plainMaterial(i));
     mesh.castShadow = mesh.receiveShadow = true;
-    const p = spawnPos(i, new THREE.Vector3(0, 0, field.maxZ - 1.2));
+    const p = spawnPos(i);
     const rb = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z)
         .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3)))
@@ -323,7 +313,8 @@ export async function createCubeScene(opts: SceneOptions) {
     );
     world.createCollider(RAPIER.ColliderDesc.cuboid(S / 2, S / 2, S / 2).setFriction(1).setRestitution(0.02).setDensity(2), rb);
     scene.add(mesh);
-    cubes.push({ mesh, rb, blob: addBlob(S * 2.1), lost: false });
+    const beacon = new THREE.Mesh(beaconGeo, beaconMat); scene.add(beacon);        // a light column shows from afar where cubes are left
+    cubes.push({ mesh, rb, blob: addBlob(S * 2.1), lost: false, beacon });
   };
 
   // ---------- car ----------
@@ -344,9 +335,9 @@ export async function createCubeScene(opts: SceneOptions) {
   scene.add(car);
   const carBlob = addBlob(1.6);
   carBlob.scale.set(1.9 * K, 1.2 * K, 1);
-  const carBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0, 0.25, 3));
+  const carBody = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0, 0.25, 4));
   world.createCollider(RAPIER.ColliderDesc.cuboid((CAR.len / 2) * K, 0.25 * K, (CAR.wid / 2) * K).setFriction(0.4), carBody);
-  const carPos = new THREE.Vector3(0, 0, 3);
+  const carPos = new THREE.Vector3(0, 0, 4);
   let heading = Math.PI / 2;      // facing away from the camera (−z)
   let speed = 0;
   let steerAngle = 0;
@@ -498,7 +489,7 @@ export async function createCubeScene(opts: SceneOptions) {
     }
     c.lost = true;
     c.mesh.visible = false;
-    c.blob.visible = false;
+    c.blob.visible = false; c.beacon.visible = false;
     c.rb.setEnabled(false);
     lostCount++;
     opts.onLostChange?.(lostCount);
@@ -511,7 +502,8 @@ export async function createCubeScene(opts: SceneOptions) {
       d.life -= dt;
       d.v.y -= 14 * dt;
       d.m.position.addScaledVector(d.v, dt);
-      if (d.m.position.y < d.half) { d.m.position.y = d.half; d.v.y *= -0.3; d.v.x *= 0.7; d.v.z *= 0.7; d.r.multiplyScalar(0.7); }
+      const dg = terrainH(d.m.position.x, d.m.position.z) + d.half;
+      if (d.m.position.y < dg) { d.m.position.y = dg; d.v.y *= -0.3; d.v.x *= 0.7; d.v.z *= 0.7; d.r.multiplyScalar(0.7); }
       d.m.rotation.x += d.r.x * dt; d.m.rotation.y += d.r.y * dt; d.m.rotation.z += d.r.z * dt;
       if (d.life < 0.4) d.m.scale.setScalar(Math.max(0.001, d.life / 0.4));
       if (d.life <= 0) { scene.remove(d.m); debris.splice(i, 1); }
@@ -519,74 +511,70 @@ export async function createCubeScene(opts: SceneOptions) {
   };
 
   const recall = () => {
-    let i = 0;
-    for (const c of cubes) {
-      if (!c.lost) continue;
-      const p = spawnPos(i++, carPos);
+    cubes.forEach((c, i) => {
+      if (!c.lost) return;
+      const p = spawnPos(i);
       c.rb.setEnabled(true);
-      c.rb.setTranslation({ x: p.x, y: p.y + 2, z: p.z }, true);
+      c.rb.setTranslation({ x: p.x, y: p.y + 1, z: p.z }, true);
       c.rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
       c.rb.setAngvel({ x: Math.random() * 3, y: Math.random() * 3, z: 0 }, true);
-      c.mesh.visible = true;
+      c.mesh.visible = true; c.beacon.visible = true;
       c.lost = false;
-    }
+    });
     lostCount = 0;
     opts.onLostChange?.(0);
   };
 
-  // ---------- input ----------
-  const el = renderer.domElement;
-  const ndc = new THREE.Vector2();
-  const toFloor = (clientX: number, clientY: number) => {
-    const r = el.getBoundingClientRect();
-    ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
-    rc.setFromCamera(ndc, camera);
-    const p = new THREE.Vector3();
-    return rc.ray.intersectPlane(groundPlane, p) ? p : null;
-  };
-  const clampToField = (p: THREE.Vector3) => {
-    p.x = THREE.MathUtils.clamp(p.x, field.minX + 0.4, field.maxX - 0.4);
-    p.z = THREE.MathUtils.clamp(p.z, field.minZ + 0.4, field.maxZ - 0.4);
-    return p;
-  };
-  if (!mobile) {
-    el.style.cursor = 'crosshair';
-    el.addEventListener('pointermove', (e) => {
-      const p = toFloor(e.clientX, e.clientY);
-      if (p) { target.copy(clampToField(p)); driving = true; }
-    });
-    el.addEventListener('pointerleave', () => { driving = false; });
-  } else {
-    // a swipe on the floor scrolls the page; a touch that starts on (or right next to) the car steers it
-    el.style.touchAction = 'pan-y';
-    let finger: number | null = null;
-    const nearCar = (x: number, y: number) => {
-      const v = carPos.clone().setY(0.25).project(camera);
-      const r = el.getBoundingClientRect();
-      const sx = r.left + (v.x * 0.5 + 0.5) * r.width, sy = r.top + (-v.y * 0.5 + 0.5) * r.height;
-      return Math.hypot(x - sx, y - sy) < 70;
-    };
-    el.addEventListener('touchstart', (e) => {
-      const t = e.changedTouches[0];
-      if (finger !== null || !t || !nearCar(t.clientX, t.clientY)) return;
-      finger = t.identifier;
-      driving = true;
-      e.preventDefault();
-    }, { passive: false });
-    el.addEventListener('touchmove', (e) => {
-      if (finger === null) return;
-      const t = [...e.changedTouches].find((x) => x.identifier === finger);
-      if (!t) return;
-      e.preventDefault();
-      const p = toFloor(t.clientX, t.clientY);
-      if (p) target.copy(clampToField(p));
-    }, { passive: false });
-    const end = (e: TouchEvent) => {
-      if ([...e.changedTouches].some((x) => x.identifier === finger)) { finger = null; driving = false; }
-    };
-    el.addEventListener('touchend', end);
-    el.addEventListener('touchcancel', end);
+  // ---------- trees: obstacles for car and cubes ----------
+  interface Tree { x: number; z: number; r: number; k: number; y: number; rot: number }
+  const treeMeshes: THREE.InstancedMesh[] = [];
+  const tM = new THREE.Matrix4(), tQ = new THREE.Quaternion(), tV = new THREE.Vector3(), tS = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  const setTree = (i: number, t: Tree) => { const sc = t.r / 0.2; tQ.setFromAxisAngle(UP, t.rot); tM.compose(tV.set(t.x, t.y, t.z), tQ, tS.set(sc, sc * t.k, sc)); treeMeshes.forEach((m) => { m.setMatrixAt(i, tM); m.instanceMatrix.needsUpdate = true; }); };
+  const trees: Tree[] = [];
+  {
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const keepOut: [number, number, number][] = [[0, 2, 7.5], [0, 10, 4.5], [5.2, -13, 6], [-8.75, 6, 7.5], [15, -3, 4.5], ...SPOTS.map(([x, z]) => [x, z, 2.2] as [number, number, number])];
+    for (let n = 0; n < 400 && trees.length < 54; n++) {
+      const x = (rnd() * 2 - 1) * (HALF - 1.5), z = (rnd() * 2 - 1) * (HALF - 1.5), sc = 0.9 + rnd() * 0.9;
+      if (keepOut.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr)) continue;
+      const d1 = Math.hypot(x - MESA.x, z - MESA.z), d2 = Math.hypot(x - MESA2.x, z - MESA2.z);
+      if (Math.abs(d1 - MESA.r) < 1.6 || (d2 < MESA2.r + 9 && d2 > MESA2.r - 1.2)) continue;                 // keep cliffs and the hill road clear
+      if (Math.abs(terrainH(x + 0.6, z) - terrainH(x - 0.6, z)) > 0.5 || Math.abs(terrainH(x, z + 0.6) - terrainH(x, z - 0.6)) > 0.5) continue;
+      if (trees.some((t) => Math.hypot(x - t.x, z - t.z) < 2.4)) continue;
+      trees.push({ x, z, r: 0.2 * sc, k: 1, y: terrainH(x, z) - 0.05, rot: trees.length * 1.7 });
+    }
+    const trunkGeo = new THREE.CylinderGeometry(0.13, 0.2, 1, 7).translate(0, 0.5, 0);
+    const coneGeo = (r: number, h: number, y: number) => new THREE.ConeGeometry(r, h, 8).translate(0, y, 0);
+    const parts: [THREE.BufferGeometry, THREE.Material][] = [
+      [trunkGeo, new THREE.MeshStandardMaterial({ color: '#7a5a3c', roughness: 0.9 })],
+      [coneGeo(0.95, 1.5, 1.5), new THREE.MeshStandardMaterial({ color: '#2f6b4a', roughness: 0.85, flatShading: true })],
+      [coneGeo(0.75, 1.3, 2.3), new THREE.MeshStandardMaterial({ color: '#3a7d57', roughness: 0.85, flatShading: true })],
+      [coneGeo(0.5, 1.1, 3.05), new THREE.MeshStandardMaterial({ color: '#4a9166', roughness: 0.85, flatShading: true })],
+    ];
+    for (const [geo, mat] of parts) {
+      const im = new THREE.InstancedMesh(geo, mat, trees.length);
+      im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+      treeMeshes.push(im); scene.add(im);
+    }
+    trees.forEach((t, i) => setTree(i, t));
+    for (const t of trees) world.createCollider(RAPIER.ColliderDesc.cylinder(1.6, t.r * 1.1).setTranslation(t.x, terrainH(t.x, t.z) + 1.5, t.z));
   }
+
+  // ---------- input: W A S D / arrow keys, joystick on phones ----------
+  const el = renderer.domElement;
+  if (mobile) el.style.touchAction = 'pan-y';
+  const keys = new Set<string>();
+  let controls = false;                       // switched on by the page once the round has started
+  const KEYMAP: Record<string, string> = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'brake' };
+  addEventListener('keydown', (e) => {
+    const k = KEYMAP[e.code];
+    if (!k || !controls || !running || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    keys.add(k); e.preventDefault();           // arrow keys and space would scroll the page
+  });
+  addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys.delete(k); });
+  addEventListener('blur', () => keys.clear());
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
@@ -594,56 +582,69 @@ export async function createCubeScene(opts: SceneOptions) {
   let acc = 0;
   const fwd = new THREE.Vector3();
   const joy = { active: false, x: 0, y: 0 };
+  let camYaw = heading, camH = 0;
+  const camPos = new THREE.Vector3(0, 3, 10);
   const loop = () => {
     if (!running) return;
     const dt = Math.min(clock.getDelta(), 1 / 20);
 
-    // joystick (phone): the stick direction sets a target ahead of the car, its tilt the speed
-    if (joy.active) { target.set(carPos.x + joy.x * 3.2, 0, carPos.z + joy.y * 3.2); driving = joy.x * joy.x + joy.y * joy.y > 0.02; }
-    // drive towards the target: turn first, speed falls off close to it
-    const to = new THREE.Vector3().subVectors(target, carPos).setY(0);
-    const dist = to.length();
-    const wanted = driving && dist > 0.35 ? Math.min(MAX_SPEED, dist * 3.2) : 0;
-    const desiredHeading = Math.atan2(-to.z, to.x);
-    let diff = desiredHeading - heading;
-    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-    const turnRate = TURN * THREE.MathUtils.clamp(Math.abs(speed) / 3 + 0.35, 0.35, 1);
-    if (wanted > 0) heading += THREE.MathUtils.clamp(diff, -turnRate * dt, turnRate * dt);
-    // slow down while turning sharply, like a real car
-    const facing = Math.max(0.15, Math.cos(diff));
-    const onRamp = groundAt(carPos.x, carPos.z).ramp;
-    const upRamp = !airborne && onRamp && Math.cos(heading - onRamp.yaw) > 0.6 && speed > 1;
-    if (upRamp) speed = Math.min(MAX_SPEED * 1.7, speed + 16 * dt);             // the ramp slings the car forward
-    else if (airborne) speed = Math.max(speed, MAX_SPEED);                       // keep the momentum in the air
-    else speed = THREE.MathUtils.damp(speed, wanted * facing, wanted > speed ? 3.5 : speed > MAX_SPEED ? 1.6 : 6, dt);
+    // input: throttle and steering from the keys, or from the phone joystick (up = gas, sideways = steer)
+    let inT = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0), inS = (keys.has('left') ? 1 : 0) - (keys.has('right') ? 1 : 0);
+    if (joy.active) { inT = Math.abs(joy.y) > 0.15 ? -joy.y : 0; inS = Math.abs(joy.x) > 0.15 ? -joy.x : 0; }
+    driving = inT !== 0;
+    steerAngle = THREE.MathUtils.damp(steerAngle, inS * 0.5, 9, dt);
     fwd.set(Math.cos(heading), 0, -Math.sin(heading));
     const before = groundAt(carPos.x, carPos.z);
-    // the ramp is solid: only its low end can be driven onto, its sides and the high edge stop the car
+    if (!airborne) {
+      // steering needs motion; backwards it is mirrored like in a real car
+      heading += steerAngle * 5.2 * THREE.MathUtils.clamp(speed / 3.5, -1, 1) * dt;
+      if (keys.has('brake')) speed = THREE.MathUtils.damp(speed, 0, 6, dt);
+      else if (inT > 0) speed += (speed < 0 ? 26 : 12) * inT * dt;
+      else if (inT < 0) speed += (speed > 0.3 ? 24 : 9) * inT * dt;
+      else speed = THREE.MathUtils.damp(speed, 0, 1.5, dt);
+      // hills: slower uphill, faster downhill
+      const ahead = groundAt(carPos.x + fwd.x * 0.6, carPos.z + fwd.z * 0.6).h;
+      speed -= THREE.MathUtils.clamp((ahead - before.h) / 0.6, -0.8, 0.8) * 7 * dt;
+      const upRamp = before.ramp && Math.cos(heading - before.ramp.yaw) > 0.6 && speed > 1;
+      speed = THREE.MathUtils.clamp(speed, -MAX_SPEED * 0.45, MAX_SPEED * (upRamp ? 1.25 : 1));
+    }
+    fwd.set(Math.cos(heading), 0, -Math.sin(heading));
     const prevPos = carPos.clone();
     carPos.addScaledVector(fwd, speed * dt);
-    clampToField(carPos);
+    carPos.x = THREE.MathUtils.clamp(carPos.x, -HALF - 1, HALF + 1); carPos.z = THREE.MathUtils.clamp(carPos.z, -HALF - 1, HALF + 1);
     const dir = Math.sign(speed) || 1;
     const side = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading));
     const hl = (CAR.len / 2) * K * dir, hw = (CAR.wid / 2) * K;
-    const blocked = [[hl, hw], [hl, -hw], [hl, 0], [0, hw], [0, -hw]].some(([a, b]) => {
-      const nx = carPos.x + fwd.x * a + side.x * b, nz = carPos.z + fwd.z * a + side.z * b;
-      const px = prevPos.x + fwd.x * a + side.x * b, pz = prevPos.z + fwd.z * a + side.z * b;
-      const hNext = groundAt(nx, nz).h, hNow = groundAt(px, pz).h;
-      return hNext - hNow > 0.12 && hNext > carY + 0.06;
+    // walls: cliffs, the side and back of a ramp. Anything steeper than about 48 degrees ahead stops the car
+    let blocked = [[hl, hw], [hl, -hw], [hl, 0]].some(([a, b]) => {
+      const px = carPos.x + fwd.x * a + side.x * b, pz = carPos.z + fwd.z * a + side.z * b;
+      const hHere = groundAt(px, pz).h, hNext = groundAt(px + fwd.x * dir * 0.24, pz + fwd.z * dir * 0.24).h;
+      return hNext > carY + 0.3 && (hNext - Math.max(hHere, carY)) / 0.24 > 1.1;
     });
+    // trees: two circles along the car against every trunk
+    if (!blocked && carY - before.h < 2.6) {
+      for (const t of trees) {
+        if (Math.abs(t.x - carPos.x) > 2 || Math.abs(t.z - carPos.z) > 2) continue;
+        for (const o of [0.36, -0.36]) {
+          const cx = carPos.x + fwd.x * CAR.len * K * o, cz = carPos.z + fwd.z * CAR.len * K * o;
+          const dx = cx - t.x, dz = cz - t.z, d = Math.hypot(dx, dz), min = t.r + hw * 0.95;
+          if (d < min) { carPos.x += (dx / (d || 1)) * (min - d); carPos.z += (dz / (d || 1)) * (min - d); if (Math.sign(o) === dir && Math.abs(speed) > 2.2) blocked = true; else speed *= 0.9; }
+        }
+      }
+      if (blocked) { speed = -speed * 0.35; gsap.fromTo(car.scale, { x: 0.86 * K }, { x: K, duration: 0.3, ease: 'back.out(4)' }); blocked = false; }
+    }
     if (blocked) {
       carPos.copy(prevPos);
       if (Math.abs(speed) > 1.5) gsap.fromTo(car.scale, { x: 0.9 * K }, { x: K, duration: 0.3, ease: 'back.out(4)' });
       speed = -speed * 0.3;
     }
-    // height: follow the ramp surface, fly when the ground drops away under a fast car
+    // height: follow the ground; when it falls away faster than gravity pulls, the car flies (ramps, crests, cliffs)
     const g = groundAt(carPos.x, carPos.z);
     if (!airborne) {
-      if (g.h < carY - 0.05 && before.ramp && speed > 1.5) {
+      if (g.h < carY + vy * dt - 7 * dt * dt - 0.035) {
         airborne = true;
-        const rampDir = new THREE.Vector3(Math.cos(before.ramp.yaw), 0, -Math.sin(before.ramp.yaw));
-        vy = Math.min(5.2, Math.max(0, fwd.dot(rampDir)) * speed * (before.ramp.hgt / before.ramp.len) * 1.3 + 1.2);
-      } else carY = g.h;
+        if (before.ramp && vy > 0) vy = Math.min(8.5, vy * 1.12 + 0.9);      // a ramp gives a little extra lift
+      } else { vy = THREE.MathUtils.clamp((g.h - carY) / dt, -10, 9); carY = g.h; }
     }
     if (airborne) {
       vy -= 14 * dt;
@@ -651,23 +652,22 @@ export async function createCubeScene(opts: SceneOptions) {
       if (carY <= g.h) {
         carY = g.h;
         airborne = false;
-        if (vy < -3) gsap.fromTo(car.scale, { y: 0.82 * K }, { y: K, duration: 0.35, ease: 'back.out(4)' });
+        if (vy < -3) gsap.fromTo(car.scale, { y: Math.max(0.6, 1 + vy * 0.035) * K }, { y: K, duration: 0.4, ease: 'back.out(4)' });
         vy = 0;
       }
     }
-    // pitch / roll from the slope under the car (or a gentle nose-down in the air)
+    // pitch / roll from the ground under the wheels (or a gentle nose-down in the air)
     let wantPitch = 0, wantRoll = 0;
-    if (!airborne && g.ramp) {
-      const a = Math.atan2(g.ramp.hgt, g.ramp.len);
-      const rampDir = new THREE.Vector3(Math.cos(g.ramp.yaw), 0, -Math.sin(g.ramp.yaw));
-      const side = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading));
-      wantPitch = a * fwd.dot(rampDir);
-      wantRoll = -a * side.dot(rampDir);
-    } else if (airborne) wantPitch = THREE.MathUtils.clamp(vy * 0.06, -0.45, 0.35);
-    pitch = THREE.MathUtils.damp(pitch, wantPitch, airborne ? 4 : 14, dt);
+    if (!airborne) {
+      const L = CAR.len * K * 0.8, W = CAR.wid * K;
+      const hF = groundAt(carPos.x + fwd.x * L / 2, carPos.z + fwd.z * L / 2).h, hB = groundAt(carPos.x - fwd.x * L / 2, carPos.z - fwd.z * L / 2).h;
+      const hR = groundAt(carPos.x + side.x * W / 2, carPos.z + side.z * W / 2).h, hLf = groundAt(carPos.x - side.x * W / 2, carPos.z - side.z * W / 2).h;
+      wantPitch = THREE.MathUtils.clamp(Math.atan2(hF - hB, L), -0.75, 0.75);
+      wantRoll = -THREE.MathUtils.clamp(Math.atan2(hR - hLf, W), -0.6, 0.6);
+    } else wantPitch = THREE.MathUtils.clamp(vy * 0.06, -0.5, 0.4);
+    pitch = THREE.MathUtils.damp(pitch, wantPitch, airborne ? 4 : 12, dt);
     roll = THREE.MathUtils.damp(roll, wantRoll - steerAngle * speed * 0.012, 10, dt);
     carQ.setFromEuler(eul.set(roll, heading, pitch));
-    steerAngle = THREE.MathUtils.damp(steerAngle, wanted > 0 ? THREE.MathUtils.clamp(diff, -0.5, 0.5) : 0, 10, dt);
 
     carBody.setNextKinematicTranslation({ x: carPos.x, y: carY + 0.25 * K, z: carPos.z });
     carBody.setNextKinematicRotation(carQ);
@@ -675,6 +675,28 @@ export async function createCubeScene(opts: SceneOptions) {
     acc = Math.min(acc + dt, 0.1);
     world.timestep = 1 / 60;
     while (acc >= 1 / 60) { world.step(); acc -= 1 / 60; }
+
+    // chase camera: behind the car, turning after it with a little lag, never below the ground
+    let dy = heading - camYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    camYaw += dy * (1 - Math.exp(-3.4 * dt));
+    camH = THREE.MathUtils.damp(camH, carY, airborne ? 3 : 6, dt);
+    const cd = mobile ? 6.6 : 5.9, ch = mobile ? 3.9 : 2.7;
+    const cx = carPos.x - Math.cos(camYaw) * cd, cz = carPos.z + Math.sin(camYaw) * cd;
+    // pull the camera in when a cliff or the world rim rises behind the car
+    let px = cx, pz = cz;
+    for (let d = cd; d > 1.7 && groundAt(px, pz).h > camH + ch - 0.4; d -= 0.5) { px = carPos.x - Math.cos(camYaw) * d; pz = carPos.z + Math.sin(camYaw) * d; }
+    // trees between camera and car duck down so the car stays in view
+    const sx = carPos.x - px, sz = carPos.z - pz, sl2 = sx * sx + sz * sz || 1;
+    trees.forEach((t, i) => {
+      const u = THREE.MathUtils.clamp(((t.x - px) * sx + (t.z - pz) * sz) / sl2, -0.25, 0.92);
+      const off = Math.hypot(t.x - (px + sx * u), t.z - (pz + sz * u));
+      const want = off < 1.05 * (t.r / 0.2) + 0.35 ? 0.1 : 1;
+      if (Math.abs(want - t.k) > 0.004) { t.k = THREE.MathUtils.damp(t.k, want, want < t.k ? 16 : 5, dt); setTree(i, t); }
+    });
+    camPos.set(px, Math.max(camH + ch, groundAt(px, pz).h + 1.1), pz);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, camPos.x, 14, dt); camera.position.z = THREE.MathUtils.damp(camera.position.z, camPos.z, 14, dt); camera.position.y = THREE.MathUtils.damp(camera.position.y, camPos.y, 10, dt);
+    camera.lookAt(carPos.x + fwd.x * 1.6, camH + 0.75, carPos.z + fwd.z * 1.6);
+    sun.position.set(carPos.x - 6, carY + 11, carPos.z - 4); sun.target.position.set(carPos.x, carY, carPos.z);
 
     // car visuals
     car.position.set(carPos.x, carY, carPos.z);
@@ -685,8 +707,6 @@ export async function createCubeScene(opts: SceneOptions) {
     carBlob.position.set(carPos.x, groundAt(carPos.x, carPos.z).h + 0.004, carPos.z);
     carBlob.material.opacity = Math.max(0.2, 1 - (carY - groundAt(carPos.x, carPos.z).h) * 0.8);
     carBlob.rotation.z = heading;
-    ring.position.set(target.x, groundAt(target.x, target.z).h + 0.012, target.z);
-    (ring.material as THREE.MeshBasicMaterial).opacity = THREE.MathUtils.damp((ring.material as THREE.MeshBasicMaterial).opacity, driving && dist > 0.6 ? 0.7 : 0, 8, dt);
 
     // cubes: sync + smash on a hard hit
     const front = carPos.clone().addScaledVector(fwd, CAR.len * 0.3 * K);
@@ -696,16 +716,18 @@ export async function createCubeScene(opts: SceneOptions) {
       const r = c.rb.rotation();
       c.mesh.position.set(p.x, p.y, p.z);
       c.mesh.quaternion.set(r.x, r.y, r.z, r.w);
-      const hgt = Math.max(0, p.y - S / 2);
+      const cg = terrainH(p.x, p.z);
+      const hgt = Math.max(0, p.y - S / 2 - cg);
+      c.beacon.position.set(p.x, p.y, p.z);
       c.blob.visible = true;
-      c.blob.position.set(p.x + 0.12, 0.003, p.z + 0.1);
+      c.blob.position.set(p.x + 0.12, cg + 0.02, p.z + 0.1);
       c.blob.scale.setScalar(S * 2.1 * (1 + hgt * 0.5));
       c.blob.material.opacity = Math.max(0, 1 - hgt * 0.6);
       if (Math.abs(speed) > BREAK_SPEED && Math.abs(p.y - (carY + S / 2)) < 0.9) {
         const dx = p.x - front.x, dz = p.z - front.z;
         if (Math.hypot(dx, dz) < S * 0.55 + CAR.wid * 0.5 * K) smash(c, fwd.clone(), Math.abs(speed));
       }
-      if (p.y < -5) { c.rb.setTranslation({ x: 0, y: 3, z: 0 }, true); c.rb.setLinvel({ x: 0, y: 0, z: 0 }, true); }
+      if (p.y < -12) { const h = spawnPos(cubes.indexOf(c)); c.rb.setTranslation({ x: h.x, y: h.y, z: h.z }, true); c.rb.setLinvel({ x: 0, y: 0, z: 0 }, true); }
     }
     updateDebris(dt);
     renderer.render(scene, camera);
@@ -717,27 +739,17 @@ export async function createCubeScene(opts: SceneOptions) {
     renderer.setSize(w, h);
     camera.aspect = w / Math.max(1, h);
     camera.updateProjectionMatrix();
-    placeCamera();
-    camera.updateMatrixWorld();
-    buildField();
   };
   resize();
-  // desktop: two ramps on one line, high edges facing each other (up the first, over the gap, down the second);
-  // phone: one ramp in the middle, driven up away from the viewer
-  if (mobile) {
-    addRamp(0, Math.min((field.minZ + field.maxZ) / 2 + 1.1, field.maxZ - 2.4), Math.PI / 2, 1.7, 1.2, 0.5);
-  } else {
-    const w = field.maxX - field.minX;
-    const len = 1.9, gap = 2.4;
-    const d = Math.min(gap / 2 + len / 2, w / 2 - len / 2 - 0.3);
-    const z = (field.minZ + field.maxZ) / 2 + 0.6;
-    addRamp(-d, z, 0, len, 1.3, 0.5);
-    addRamp(d, z, Math.PI, len, 1.3, 0.5);
-  }
+  // the long ramp up the table mountain, a jump line over a gap, a kicker off the cliff and a small one at the start
+  addRamp(5.9, -13, 0, 6.6, 2.8, MESA.h + 0.05, 0);
+  addRamp(-12.2, 6, 0, 3.4, 2.1, 1.15, 0);
+  addRamp(-5.3, 6, Math.PI, 3.4, 2.1, 1.15, 0);
+  addRamp(15, -8.4, -Math.PI / 2, 2.4, 2.2, 0.8, MESA.h);
+  addRamp(2.4, -2.6, Math.PI / 2, 2.2, 1.5, 0.6, 0);
   buildRampColliders();
   for (let i = 0; i < (mobile ? CUBES_MOBILE : CUBES_DESKTOP); i++) addCube(i);
-  carPos.set(mobile ? 1.2 : -1.6, 0, Math.min(3, field.maxZ - 1));
-  target.copy(carPos);
+  carPos.set(0, 0, 4);
   new ResizeObserver(resize).observe(container);
 
   new IntersectionObserver(([entry]) => {
@@ -759,6 +771,7 @@ export async function createCubeScene(opts: SceneOptions) {
         if (!c.lost) { c.rb.wakeUp(); c.rb.applyImpulse({ x: 0, y: 1.2, z: 0 }, true); }
       });
       if (accent) {
+        beaconMat.color.set(accent);
         paint.color.set(accent);
         (ring.material as THREE.MeshBasicMaterial).color.set(accent);
         stripeMat.color.set(accent);
@@ -778,7 +791,7 @@ export async function createCubeScene(opts: SceneOptions) {
     },
     /** phone joystick: x/y in -1…1 (screen right / down), null when released */
     joystick(v: { x: number; y: number } | null) {
-      if (!v) { joy.active = false; driving = false; target.copy(carPos); return; }
+      if (!v) { joy.active = false; return; }
       joy.active = true; joy.x = v.x; joy.y = v.y;
     },
     setFloor(color: string) {
@@ -787,6 +800,11 @@ export async function createCubeScene(opts: SceneOptions) {
       (scene.fog as THREE.Fog).color.set(color);
     },
     recall,
+    /** testing aid: place the car and read its state */
+    teleport(x: number, z: number, h: number) { carPos.set(x, 0, z); heading = camYaw = h; speed = 0; vy = 0; airborne = false; carY = groundAt(x, z).h; },
+    get state() { return { x: +carPos.x.toFixed(2), y: +carY.toFixed(2), z: +carPos.z.toFixed(2), speed: +speed.toFixed(1), airborne }; },
+    /** keyboard driving on/off (on once the round has started) */
+    enableControls(on: boolean) { controls = on; if (!on) keys.clear(); },
     /** number of cubes in play (the goal of the timed game) */
     get cubeCount() { return cubes.length; },
   };

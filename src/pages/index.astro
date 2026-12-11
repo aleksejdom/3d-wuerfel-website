@@ -202,7 +202,7 @@ const data = {
       </div>
       <p class="chip hero__hint is-gone" data-hint aria-live="polite">
         <span class="hero__hand"><Hand size={20} stroke-width={1.7} /></span>
-        <span data-hint-text>Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.</span>
+        <span data-hint-text>Fahren mit W A S D oder Pfeiltasten.<br>Finde und zerschmettere alle Würfel.</span>
       </p>
       <div class="loader" data-loader role="status" aria-live="polite">
         <div class="loader__scene" aria-hidden="true">
@@ -928,9 +928,11 @@ const data = {
       },
       onModeChange: (mode) => {
         document.querySelector('[data-hint-text]')!.innerHTML =
-          mode === 'mobile' ? 'Mit dem Joystick unten rechts<br>durch die Würfel fahren' : 'Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.';
+          mode === 'mobile' ? 'Joystick: nach oben Gas,<br>seitlich lenken' : 'Fahren mit W A S D oder Pfeiltasten.<br>Finde und zerschmettere alle Würfel.';
       },
     });
+    if (!document.querySelector('.hero')!.classList.contains('is-locked')) scene.enableControls(true);
+    if (location.hash === '#debug') (window as unknown as { __game: unknown }).__game = scene;
     // the scene is running: let the loader fold away
     const loader = document.querySelector<HTMLElement>('[data-loader]');
     requestAnimationFrame(() => { loader?.classList.add('is-done'); setTimeout(() => loader?.remove(), 700); });
@@ -972,7 +974,7 @@ const data = {
       toGame(reduce ? 'auto' : 'smooth');
       // a wheel or trackpad still coasting can cancel the smooth scroll: make sure the game ends up filling the screen
       [700, 1300].forEach((ms) => setTimeout(() => { if (Math.abs(heroEl.getBoundingClientRect().top) > 3) toGame('auto'); }, ms));
-      game.start();
+      game.start(); scene?.enableControls(true);
       // playing = game unlocked and filling most of the screen
       new IntersectionObserver(([e]) => {
         document.body.classList.toggle('is-playing', e.intersectionRatio > 0.7);
