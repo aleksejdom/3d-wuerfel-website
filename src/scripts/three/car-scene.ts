@@ -7,6 +7,7 @@ import { gsap } from 'gsap';
 import { makeCubeMaterial, SECOND_FINISH } from './cube-materials';
 import { buildVehicle, VEHICLE_FOR, type VehicleKind } from './vehicles';
 import { floorTexture } from './floors';
+import { buildBranchProps } from './world-props';
 
 /**
  * Start page game: drive a small vehicle through a hilly open world (W A S D / arrow keys, joystick on phones),
@@ -157,9 +158,12 @@ export async function createCubeScene(opts: SceneOptions) {
   const MESA2 = { x: -15, z: -14, r: 6.5, h: 2.2 };                // a hill road leads up from the start side, the rest drops off
   // flat building sites [x, z, radius, height]: start area and the ground under the ramps
   const FLATS: [number, number, number, number][] = [[0, 2, 6.5, 0], [5.2, -13, 4.4, 0], [-8.75, 6, 6.2, 0], [15, -3, 3.2, 0]];
+  const hills = (x: number, z: number) => (0.95 * Math.sin(x * 0.17 + 1.3) * Math.cos(z * 0.15 - 0.4) + 0.55 * Math.sin(x * 0.33 + z * 0.29 + 2) + 0.22 * Math.sin(z * 0.61 - x * 0.47)) * 1.15 + 0.35;
+  // places for the oversized branch landmarks [x, z, yaw, which of the three]: level ground at the natural height
+  const SLOTS: [number, number, number, number][] = [[8.5, 8.5, 0.5, 0], [-4.5, -10, -0.35, 1], [20, 6.5, 1.2, 2], [-19, 15, -0.9, 0], [1, 18, 0.15, 1], [-21, -1, 1.5, 2]];
+  for (const [x, z] of SLOTS) FLATS.push([x, z, 3.6, hills(x, z)]);
   const terrainH = (x: number, z: number) => {
-    let h = 0.95 * Math.sin(x * 0.17 + 1.3) * Math.cos(z * 0.15 - 0.4) + 0.55 * Math.sin(x * 0.33 + z * 0.29 + 2) + 0.22 * Math.sin(z * 0.61 - x * 0.47);
-    h = h * 1.15 + 0.35;
+    let h = hills(x, z);
     for (const [fx, fz, fr, fh] of FLATS) h = fh + (h - fh) * sm(fr, fr + 4, Math.hypot(x - fx, z - fz));
     const d1 = Math.hypot(x - MESA.x, z - MESA.z);
     h += (MESA.h - h) * sm(MESA.r + 0.7, MESA.r, d1);
@@ -293,8 +297,8 @@ export async function createCubeScene(opts: SceneOptions) {
   const cubes: Cube[] = [];
   // home spots, nearest first (phones only use the first ones): start, jump line, table mountains, hills
   const SPOTS: [number, number][] = [
-    [-2.2, -1.5], [2.6, 0.2], [0, -4.6], [-8.75, 6], [6, 5], [-14, 2.5], [15, -2.5], [14, -15], [-9, 11], [17.5, -11.5],
-    [-15, -14], [8, 12], [-19, -5], [19, 8], [-4, -19], [12, -11], [22, -3], [-20, 13], [2, 20], [-12, -18],
+    [-2.2, -1.5], [2.6, 0.2], [0, -4.6], [-8.75, 6], [3.5, 7], [-14, 2.5], [15, -2.5], [14, -15], [-9, 11], [17.5, -11.5],
+    [-15, -14], [10.5, 14.5], [-17, -6.5], [16, 11.5], [-4, -19], [12, -11], [22, -3], [-22, 9], [6.5, 21], [-12, -18],
   ];
   const beaconMat = new THREE.MeshBasicMaterial({ color: opts.accent, transparent: true, opacity: 0.3, depthWrite: false, fog: false });
   const beaconGeo = new THREE.CylinderGeometry(0.05, 0.05, 9, 8, 1, true).translate(0, 4.5, 0);
@@ -533,8 +537,8 @@ export async function createCubeScene(opts: SceneOptions) {
   const trees: Tree[] = [];
   {
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const keepOut: [number, number, number][] = [[0, 2, 7.5], [0, 10, 4.5], [5.2, -13, 6], [-8.75, 6, 7.5], [15, -3, 4.5], ...SPOTS.map(([x, z]) => [x, z, 2.2] as [number, number, number])];
-    for (let n = 0; n < 400 && trees.length < 54; n++) {
+    const keepOut: [number, number, number][] = [[0, 2, 7.5], [0, 10, 4.5], [5.2, -13, 6], [-8.75, 6, 7.5], [15, -3, 4.5], ...SPOTS.map(([x, z]) => [x, z, 2.2] as [number, number, number]), ...SLOTS.map(([x, z]) => [x, z, 6.2] as [number, number, number])];
+    for (let n = 0; n < 400 && trees.length < 26; n++) {
       const x = (rnd() * 2 - 1) * (HALF - 1.5), z = (rnd() * 2 - 1) * (HALF - 1.5), sc = 0.9 + rnd() * 0.9;
       if (keepOut.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr)) continue;
       const d1 = Math.hypot(x - MESA.x, z - MESA.z), d2 = Math.hypot(x - MESA2.x, z - MESA2.z);
@@ -559,6 +563,29 @@ export async function createCubeScene(opts: SceneOptions) {
     trees.forEach((t, i) => setTree(i, t));
     for (const t of trees) world.createCollider(RAPIER.ColliderDesc.cylinder(1.6, t.r * 1.1).setTranslation(t.x, terrainH(t.x, t.z) + 1.5, t.z));
   }
+
+  // ---------- landmarks: oversized things from the branch lie around the world and change with it ----------
+  interface Circle { x: number; z: number; r: number; top: number }
+  let propCircles: Circle[] = [], propColliders: RAPIER.Collider[] = [], propRoot: THREE.Group | null = null;
+  const propAccent = new THREE.MeshStandardMaterial({ color: opts.accent, roughness: 0.4 });
+  const placeProps = (slug: string) => {
+    const old = propRoot;
+    if (old) gsap.to(old.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.25, ease: 'power2.in', onComplete: () => { scene.remove(old); old.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); } });
+    propColliders.forEach((c) => world.removeCollider(c, true)); propColliders = []; propCircles = [];
+    propRoot = new THREE.Group(); scene.add(propRoot);
+    SLOTS.forEach(([x, z, yaw, which], n) => {
+      const prop = buildBranchProps(slug, propAccent)[which];
+      const y = terrainH(x, z) - 0.04, cos = Math.cos(yaw), sin = Math.sin(yaw);
+      prop.group.position.set(x, y, z); prop.group.rotation.y = yaw; propRoot!.add(prop.group);
+      gsap.from(prop.group.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.6, delay: 0.2 + n * 0.05, ease: 'back.out(1.6)' });
+      for (const [lx, lz, r, top] of prop.circles) {
+        const wx = x + lx * cos + lz * sin, wz = z - lx * sin + lz * cos;
+        propCircles.push({ x: wx, z: wz, r, top: y + top });
+        propColliders.push(world.createCollider(RAPIER.ColliderDesc.cylinder(top / 2, r).setTranslation(wx, y + top / 2, wz).setFriction(0.6)));
+      }
+    });
+  };
+  placeProps(opts.branch ?? 'schreiner');
 
   // ---------- input: W A S D / arrow keys, joystick on phones ----------
   const el = renderer.domElement;
@@ -632,6 +659,19 @@ export async function createCubeScene(opts: SceneOptions) {
         }
       }
       if (blocked) { speed = -speed * 0.35; gsap.fromTo(car.scale, { x: 0.86 * K }, { x: K, duration: 0.3, ease: 'back.out(4)' }); blocked = false; }
+    }
+    // landmarks: same test against their collision circles (flying over a low one is fine)
+    {
+      let hit = false;
+      for (const c of propCircles) {
+        if (carY > c.top - 0.15 || Math.abs(c.x - carPos.x) > c.r + 1.6 || Math.abs(c.z - carPos.z) > c.r + 1.6) continue;
+        for (const o of [0.36, -0.36]) {
+          const cx = carPos.x + fwd.x * CAR.len * K * o, cz = carPos.z + fwd.z * CAR.len * K * o;
+          const dx = cx - c.x, dz = cz - c.z, d = Math.hypot(dx, dz), min = c.r + hw * 0.9;
+          if (d < min) { carPos.x += (dx / (d || 1)) * (min - d); carPos.z += (dz / (d || 1)) * (min - d); if (Math.sign(o) === dir && Math.abs(speed) > 2.2) hit = true; else speed *= 0.92; }
+        }
+      }
+      if (hit) { speed = -speed * 0.35; gsap.fromTo(car.scale, { x: 0.86 * K }, { x: K, duration: 0.3, ease: 'back.out(4)' }); }
     }
     if (blocked) {
       carPos.copy(prevPos);
@@ -771,7 +811,7 @@ export async function createCubeScene(opts: SceneOptions) {
         if (!c.lost) { c.rb.wakeUp(); c.rb.applyImpulse({ x: 0, y: 1.2, z: 0 }, true); }
       });
       if (accent) {
-        beaconMat.color.set(accent);
+        beaconMat.color.set(accent); propAccent.color.set(accent);
         paint.color.set(accent);
         (ring.material as THREE.MeshBasicMaterial).color.set(accent);
         stripeMat.color.set(accent);
@@ -779,7 +819,7 @@ export async function createCubeScene(opts: SceneOptions) {
     },
     /** swap the vehicle for the branch: the old one drops away, the new one pops in */
     setVehicle(slug: string, kind?: VehicleKind) {
-      if (kind) picked = kind; else { branchSlug = slug; floorMat.map = floorTexture(slug); floorMat.needsUpdate = true; if (picked) return; }
+      if (kind) picked = kind; else { branchSlug = slug; floorMat.map = floorTexture(slug); floorMat.needsUpdate = true; placeProps(slug); if (picked) return; }
       slug = branchSlug ?? slug;
       const old = vehicle;
       if (old) gsap.to(old.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.2, ease: 'power2.in', onComplete: () => { car.remove(old); } });
