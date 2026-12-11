@@ -257,7 +257,7 @@ const data = {
         {homeFaq.map((f, i) => (
           <details class="home-faq__item" name="home-faq" open={i === 0}>
             <summary><h3 class="home-faq__q">{f.q}</h3><ChevronDown class="home-faq__chev" size={20} stroke-width={1.8} aria-hidden="true" /></summary>
-            <p class="home-faq__a">{f.a}</p>
+            <p class="home-faq__a">{f.a}{f.q === 'Was ist eine 3D-Website?' && <> <a href="/3d-website">Mehr zur 3D-Website</a></>}</p>
           </details>
         ))}
       </div>

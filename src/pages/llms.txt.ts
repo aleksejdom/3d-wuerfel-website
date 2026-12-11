@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
     });
     (b.faq ?? []).forEach((f) => lines.push(`- Frage: ${f.q} Antwort: ${f.a}`));
   }
+  lines.push('', '## 3D-Website', `- [3D-Website](${base}/3d-website): Eine 3D-Website bindet echte 3D-Modelle per WebGL direkt in die Seite ein. Besucher drehen, zoomen, zerlegen und konfigurieren das Produkt im Browser, ohne App. Zusatzmodule: 3D-Konfigurator, virtueller Rundgang, Augmented Reality, Explosionsdarstellung. Dazu SEO, GEO sowie Foto- und Videoservice aus einer Hand.`);
   lines.push('', '## Kontakt', `- E-Mail: ${c.site.email}`, `- Anfrage mit Datei-Upload: ${base}/${c.branches[0].slug}#kontakt`, '');
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };
