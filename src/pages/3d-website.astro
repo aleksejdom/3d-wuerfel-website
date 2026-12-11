@@ -1,5 +1,5 @@
 ---
-import { Boxes, Camera, ChevronDown, Clapperboard, Compass, Gauge, Globe, Layers, MousePointerClick, ScanSearch, Search, Smartphone, Sparkles, View, Lightbulb, FileBox, PenTool, Film, LayoutTemplate, Code } from '@lucide/astro';
+import { Minus, Plus, Boxes, Camera, ChevronDown, Clapperboard, Compass, Gauge, Globe, Layers, MousePointerClick, ScanSearch, Search, Smartphone, Sparkles, View, Lightbulb, FileBox, PenTool, Film, LayoutTemplate, Code } from '@lucide/astro';
 import { siBlender, siThreedotjs, siGsap, siUnity, siAstro, siReact, siWordpress } from 'simple-icons';
 import Base from '../layouts/Base.astro';
 import LogoMark from '../components/LogoMark.astro';
@@ -23,7 +23,7 @@ const variants = [
   { key: 'sand', variant: 'Mango Velvet', tint: '#CDB892', label: 'Sand', sw: '#CDB892', accent: '#F0DDB8' },
 ];
 const models = [
-  { key: 'cafe', src: '/models/cafe.glb', focusZoom: 0.66, textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
+  { key: 'cafe', src: '/models/cafe.glb', still: true, focusZoom: 0.66, textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
     { at: [-1.25, -1.0, 0.0], text: 'Eingang' }, { at: [-0.058, -2.022, 1.19], text: 'Sitzecke' }, { at: [-1.25, -0.6, 3.2], text: 'Fenster' },
   ] },
   { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
@@ -120,8 +120,12 @@ const two = (i: number) => String(i).padStart(2, '0');
         <div class="s3d__scrim" aria-hidden="true"></div>
         <div class="s3d__phone" aria-hidden="true"><i></i><span>AR-Ansicht auf dem Smartphone</span></div>
         <p class="s3d__legend" aria-hidden="true"><i></i>Drahtgitter<i></i>Fotorealistisch</p>
-        <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen und Kippen · Scrollen für mehr</p>
+        <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen und Kippen · Zoom mit + / −</p>
         <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="6756588">000</b> %</p>
+        <div class="s3d__zoom" role="group" aria-label="Zoom">
+          <button type="button" data-zoom="out" aria-label="Herauszoomen"><Minus size={18} stroke-width={1.8} /></button>
+          <button type="button" data-zoom="in" aria-label="Hineinzoomen"><Plus size={18} stroke-width={1.8} /></button>
+        </div>
         <nav class="s3d__rail" aria-label="Kapitel der Geschichte">
           <button type="button" data-goto="0" aria-label="Zum Anfang"><b>0</b><span>Prolog</span></button>
           {chapters.map((c, i) => <button type="button" data-goto={i + 1} aria-label={`Kapitel ${i + 1}: ${c.name}`}><b>{ROMAN[i]}</b><span>{c.name}</span></button>)}
@@ -305,6 +309,9 @@ const two = (i: number) => String(i).padStart(2, '0');
   .s3d__rail button:hover { color: #EFECE6; }
   .s3d__rail button:hover span, .s3d__rail button[aria-current='true'] span { opacity: 1; translate: 0 0; }
   .s3d__rail button[aria-current='true'] { color: var(--s3d-accent); }
+  .s3d__zoom { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 58px; display: flex; gap: 6px; }
+  .s3d__zoom button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid rgb(239 236 230 / .35); background: rgb(10 11 13 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #EFECE6; transition: border-color .3s, background .3s, color .3s; }
+  .s3d__zoom button:hover { border-color: var(--s3d-accent); color: var(--s3d-accent); }
   .s3d__load { position: absolute; left: 70%; top: 50%; translate: -50% -50%; margin: 0; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgb(239 236 230 / .7); pointer-events: none; transition: opacity .5s; }
   .s3d__load b { font-weight: 500; color: var(--s3d-accent); }
   .s3d__stage[data-ready] .s3d__load { opacity: 0; }
@@ -426,6 +433,8 @@ const two = (i: number) => String(i).padStart(2, '0');
     .s3d__scrim { background: linear-gradient(180deg, rgb(7 8 10 / .82) 0%, rgb(7 8 10 / .6) 34%, rgb(7 8 10 / 0) 58%); }
     .s3d__panel { align-items: flex-start; padding-top: 108px; }
     .s3d__copy { gap: 10px; }
+    /* while the stage is pinned the text stays put and only cross-fades, so no gap opens above the scene */
+    .s3d:global(.is-pinned) .s3d__copy { position: fixed; top: 108px; left: 0; right: 0; }
     .s3d__copy > *, .s3d__panel--hero .s3d__copy > * { max-width: 100%; }
     .s3d__kicker { font-size: 9.5px; letter-spacing: .08em; text-align: left; }
     .s3d .display { font-size: clamp(36px, 10.6vw, 52px); }
@@ -443,6 +452,8 @@ const two = (i: number) => String(i).padStart(2, '0');
     .s3d__rail span { display: none; }
     .s3d__load { left: 50%; top: var(--scene-y, 70%); }
     .s3d__hint { display: none; }
+    .s3d__zoom { right: 12px; bottom: 22px; }
+    .s3d__zoom button { width: 36px; height: 36px; }
     .bridge__cols { grid-template-columns: 1fr; }
     .cards, .cards--2, .split, .hand, .blk--faq { grid-template-columns: 1fr; }
     .s3d__phone { left: 50%; top: var(--scene-y, 70%); width: min(36vw, 17svh); }

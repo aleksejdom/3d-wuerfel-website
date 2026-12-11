@@ -67,8 +67,8 @@ const RING_FRAG = /* glsl */ `
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const VERT_FS = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; yaw?: [number, number]; textures?: { material: string; src: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
-interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number; yaw?: [number, number] }
+export interface LandingModel { key: string; src: string; hide?: string[]; labels?: { match?: string; at?: [number, number, number]; text: string }[]; focusZoom?: number; yaw?: [number, number]; still?: boolean; textures?: { material: string; src: string }[]; xray?: string[]; variants?: { key: string; variant?: string; tint?: string }[] }
+interface Loaded { wrap: THREE.Group; h: number; parts: { mesh: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3 }[]; setVariant: (k: string) => void; wire: THREE.Group; tags: Tag[]; xray: THREE.Mesh[]; zoom: number; span: number; yaw?: [number, number]; still?: boolean }
 interface Tag { el: HTMLButtonElement; mesh: THREE.Object3D; at: THREE.Vector3; line: SVGLineElement; dot: SVGCircleElement; ax: number; ay: number; y: number }
 
 export function initLanding(root: HTMLElement, models: LandingModel[]) {
@@ -226,7 +226,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         });
         shown.forEach((o) => { o.userData.real = o.material; });
         const xray = shown.filter((o) => m.xray?.some((x) => o.name.toLowerCase().includes(x)));
-        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray, zoom: m.focusZoom ?? 0.45, span: Math.max(size.x, size.z) * s, yaw: m.yaw };
+        return { wrap, h: size.y * s, parts, setVariant, wire, tags, xray, zoom: m.focusZoom ?? 0.45, span: Math.max(size.x, size.z) * s, yaw: m.yaw, still: m.still };
       });
       cache.set(m.key, hit);
     }
@@ -289,7 +289,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
     root.dataset.step = panels[i].dataset.pose ?? '';
     setFocus(null);
-    gsap.to(T, { tilt: 0, duration: 0.8, ease: 'power2.out' });
+    gsap.to(T, { tilt: 0, duration: 0.8, ease: 'power2.out' }); gsap.to(Z, { k: 1, duration: 0.8, ease: 'power2.out', overwrite: true });
     measure();
     show(models.find((x) => x.key === panels[i].dataset.model) ?? models[0]);
     setAccent(panels[i].dataset.accent || '#8FF0CE');
@@ -300,6 +300,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     defaults: { duration: 1, ease: 'power2.inOut' },
     scrollTrigger: {
       trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.9,
+      onToggle: (self) => root.classList.toggle('is-pinned', self.isActive),
       onUpdate: (self) => {
         bgU.uScroll.value = self.progress;
         const f = self.progress * (n - 1), i = Math.round(f);
@@ -323,6 +324,28 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   // ---- drag to turn ---------------------------------------------------------
   let drag = 0, dragVel = 0, dragging = false, lastX = 0, lastY = 0;
   const T = { tilt: 0 };       // vertical drag tilts the view, e.g. to look at the scene from above
+  // zoom like an orbit camera: +/- buttons, pinch with two fingers, ctrl + wheel (trackpad pinch)
+  const Z = { k: 1 }, clampZ = (v: number) => Math.max(0.28, Math.min(1.5, v));
+  const zoomTo = (v: number) => gsap.to(Z, { k: clampZ(v), duration: 0.5, ease: 'power2.out', overwrite: true });
+  root.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => {
+    b.addEventListener('pointerdown', (e) => e.stopPropagation());
+    b.addEventListener('click', () => zoomTo(Z.k * (b.dataset.zoom === 'in' ? 0.7 : 1 / 0.7)));
+  });
+  stage.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); gsap.killTweensOf(Z); Z.k = clampZ(Z.k * Math.exp(e.deltaY * 0.01)); }, { passive: false });
+  const fingers = new Map<number, { x: number; y: number }>();
+  let pinch0 = 0, pinchK = 1;
+  const spread = () => { const [p, q] = [...fingers.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+  stage.addEventListener('pointerdown', (e) => {
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2) { pinch0 = spread(); pinchK = Z.k; gsap.killTweensOf(Z); }
+  });
+  addEventListener('pointermove', (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2 && pinch0 > 0) { dragging = false; Z.k = clampZ(pinchK * pinch0 / Math.max(20, spread())); }
+  });
+  const lift = (e: PointerEvent) => { fingers.delete(e.pointerId); };
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; gsap.killTweensOf(T); stage.classList.add('is-drag'); });
   addEventListener('pointermove', (e) => { if (!dragging) return; dragVel = (e.clientX - lastX) * 0.006; drag += dragVel; lastX = e.clientX;
     T.tilt = Math.max(-0.3, Math.min(1.3, T.tilt + (e.clientY - lastY) * 0.005)); lastY = e.clientY; });
@@ -387,7 +410,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       bgU.uFocus.value.set(0, 0.5 - sceneYNow);
       stage.style.setProperty('--scene-y', `${(sceneYNow * 100).toFixed(2)}%`);
     }
-    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(1.5, S.el + T.tilt)), a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
+    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * Z.k * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(1.5, S.el + T.tilt)), a = S.rot + (current?.still ? 0 : Math.sin(idle * 0.32) * 0.2) + drag;
     camera.position.set(target.x + Math.sin(a) * Math.cos(el) * R, target.y + Math.sin(el) * R, target.z + Math.cos(a) * Math.cos(el) * R);
     camera.lookAt(target);
     rim.intensity = 2.0 + S.glow * 3.2;
@@ -402,7 +425,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
         tags.forEach((t) => { tagV.copy(t.at); t.mesh.localToWorld(tagV).project(camera); t.ax = ((tagV.x + 1) / 2) * w; t.ay = ((1 - tagV.y) / 2) * h; maxX = Math.max(maxX, t.ax); maxW = Math.max(maxW, t.el.offsetWidth); });
         if (phone) {                            // phones: chips in rows under the model, dots mark the spots
           let x = 16, row = 0; const pos: [number, number][] = [];
-          tags.forEach((t) => { const tw = t.el.offsetWidth; if (x + tw > w - 16 && x > 16) { x = 16; row++; } pos.push([x, row]); x += tw + 8; });
+          tags.forEach((t) => { const tw = t.el.offsetWidth; if (x + tw > w - 104 && x > 16) { x = 16; row++; } pos.push([x, row]); x += tw + 8; });
           if (row + 1 !== tagRows) { tagRows = row + 1; measure(); }
           tags.forEach((t, i) => {
             t.el.style.visibility = 'visible'; t.el.style.opacity = String(o);
