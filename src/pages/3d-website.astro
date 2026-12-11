@@ -24,8 +24,7 @@ const variants = [
 ];
 const models = [
   { key: 'cafe', src: '/models/cafe.glb', focusZoom: 0.66, textures: [{ material: 'Material #66', src: '/media/cafe-fenster-a.webp' }, { material: 'Material #67', src: '/media/cafe-fenster-b.webp' }], labels: [
-    { at: [0.811, 0.543, 2.98], text: 'Markise' }, { at: [-1.115, -0.165, 1.35], text: 'Wandleuchte' }, { at: [1.398, -1.0, -3.0], text: 'Windschutz aus Glas' },
-    { at: [1.724, -1.317, 1.516], text: 'Bepflanzung' }, { at: [-0.058, -2.022, 1.19], text: 'Sitzgruppe' },
+    { at: [-1.25, -1.0, 0.0], text: 'Eingang' }, { at: [-0.058, -2.022, 1.19], text: 'Sitzecke' }, { at: [-1.25, -0.6, 3.2], text: 'Fenster' },
   ] },
   { key: 'sessel', src: '/models/sessel.glb', hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
 ];
@@ -121,7 +120,7 @@ const two = (i: number) => String(i).padStart(2, '0');
         <div class="s3d__scrim" aria-hidden="true"></div>
         <div class="s3d__phone" aria-hidden="true"><i></i><span>AR-Ansicht auf dem Smartphone</span></div>
         <p class="s3d__legend" aria-hidden="true"><i></i>Drahtgitter<i></i>Fotorealistisch</p>
-        <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen · Scrollen für mehr</p>
+        <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />Ziehen zum Drehen und Kippen · Scrollen für mehr</p>
         <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes="6756588">000</b> %</p>
         <nav class="s3d__rail" aria-label="Kapitel der Geschichte">
           <button type="button" data-goto="0" aria-label="Zum Anfang"><b>0</b><span>Prolog</span></button>

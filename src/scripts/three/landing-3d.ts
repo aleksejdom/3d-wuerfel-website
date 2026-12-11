@@ -288,6 +288,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
     root.dataset.step = panels[i].dataset.pose ?? '';
     setFocus(null);
+    gsap.to(T, { tilt: 0, duration: 0.8, ease: 'power2.out' });
     measure();
     show(models.find((x) => x.key === panels[i].dataset.model) ?? models[0]);
     setAccent(panels[i].dataset.accent || '#8FF0CE');
@@ -319,10 +320,13 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
   }));
 
   // ---- drag to turn ---------------------------------------------------------
-  let drag = 0, dragVel = 0, dragging = false, lastX = 0;
-  stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; stage.classList.add('is-drag'); });
-  addEventListener('pointermove', (e) => { if (!dragging) return; dragVel = (e.clientX - lastX) * 0.006; drag += dragVel; lastX = e.clientX; });
-  addEventListener('pointerup', () => { dragging = false; stage.classList.remove('is-drag'); });
+  let drag = 0, dragVel = 0, dragging = false, lastX = 0, lastY = 0;
+  const T = { tilt: 0 };       // vertical drag tilts the view, e.g. to look at the scene from above
+  stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; gsap.killTweensOf(T); stage.classList.add('is-drag'); });
+  addEventListener('pointermove', (e) => { if (!dragging) return; dragVel = (e.clientX - lastX) * 0.006; drag += dragVel; lastX = e.clientX;
+    T.tilt = Math.max(-0.14, Math.min(0.95, T.tilt + (e.clientY - lastY) * 0.005)); lastY = e.clientY; });
+  const endDrag = () => { dragging = false; stage.classList.remove('is-drag'); };
+  addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
 
   // ---- layout: object on the right on wide screens, in the upper half on phones
   let w = 1, h = 1, phone = false;
@@ -379,8 +383,8 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       bgU.uFocus.value.set(0, 0.5 - sceneYNow);
       stage.style.setProperty('--scene-y', `${(sceneYNow * 100).toFixed(2)}%`);
     }
-    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * (1 - (current?.zoom ?? 0.45) * F.k), a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
-    camera.position.set(target.x + Math.sin(a) * Math.cos(S.el) * R, target.y + Math.sin(S.el) * R, target.z + Math.cos(a) * Math.cos(S.el) * R);
+    const R = (phone ? 8.8 * fitNow : 5.0) * S.dist * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(-0.04, Math.min(1.25, S.el + T.tilt)), a = S.rot + Math.sin(idle * 0.32) * 0.2 + drag;
+    camera.position.set(target.x + Math.sin(a) * Math.cos(el) * R, target.y + Math.sin(el) * R, target.z + Math.cos(a) * Math.cos(el) * R);
     camera.lookAt(target);
     rim.intensity = 2.0 + S.glow * 3.2;
     bgU.uBoost.value = S.boost;
