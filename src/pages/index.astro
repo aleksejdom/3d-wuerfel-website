@@ -29,8 +29,8 @@ const SVC_ANIM: Record<string, string> = {
 };
 
 const content = await getContent();
-// vehicles of the start page game, selectable before each round
-const VEHICLES = [{ kind: 'toy', name: 'Holzauto' }, { kind: 'monster', name: 'Monstertruck' }, { kind: 'ambulance', name: 'Rettungswagen' }, { kind: 'mustang', name: 'Sportwagen' }, { kind: 'van', name: 'Transporter' }, { kind: 'skate', name: 'Skateboard' }];
+// the game's vehicle per branch (same mapping as scripts/three/vehicles.ts)
+const VKIND: Record<string, string> = { schreiner: 'toy', metall: 'monster', medizin: 'ambulance', architektur: 'mustang', sanitaer: 'van', agenturen: 'skate' };
 const first = content.branches[0];
 const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
 // homepage FAQ: answers the questions behind the main search terms (konfigurator, explosionszeichnung, 3D-Website, AR, Kosten)
@@ -173,9 +173,9 @@ const data = {
             <p class="label">Bestenliste</p>
             <ol class="finish__table" data-hs-table><li class="finish__empty">Noch keine Einträge</li></ol>
           </div>
-<div class="vpick vpick--finish" role="group" aria-label="Fahrzeug wählen">
+<div class="vpick vpick--finish" role="group" aria-label="Branche und Fahrzeug wechseln">
             <span class="vpick__label">Fahrzeug:</span>
-            {VEHICLES.map((v) => <button type="button" class="vpick__btn" data-vehicle={v.kind} aria-pressed="false">{v.name}</button>)}
+            {content.branches.map((b, i) => <button type="button" class="vpick__btn" data-branch={b.slug} aria-pressed={i === 0 ? 'true' : 'false'}>{b.short}</button>)}
           </div>
           <div class="finish__actions">
             <button type="button" class="finish__again" data-hs-again>Nochmal spielen</button>
@@ -186,9 +186,14 @@ const data = {
       <div class="joy" data-joy aria-label="Joystick: Fahrzeug steuern" role="application"><span class="joy__knob" data-joy-knob></span></div>
       <div class="gate" data-gate>
         <p class="gate__title">Auf Gaspedal drücken und Vorteile von 3D entdecken</p>
-<div class="vpick vpick--gate" role="group" aria-label="Fahrzeug wählen">
-          <span class="vpick__label">Fahrzeug:</span>
-          {VEHICLES.map((v) => <button type="button" class="vpick__btn" data-vehicle={v.kind} aria-pressed="false">{v.name}</button>)}
+<div class="vpick vpick--gate" role="group" aria-label="Branche und Fahrzeug wählen" data-vpick>
+          <canvas class="vpick__canvas" data-vpick-canvas aria-hidden="true"></canvas>
+          {content.branches.map((b, i) => (
+            <button type="button" class="vpick__item" data-branch={b.slug} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="vpick__slot" data-vslot data-vkind={VKIND[b.slug]} data-accent={b.theme.accent}></span>
+              <span class="vpick__name">{b.short}</span>
+            </button>
+          ))}
         </div>
         <button type="button" class="gate__btn" data-gate-start>
           <svg class="gate__pedal" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="16" rx="3" /><path d="M9 6.5h6M9 10h6M9 13.5h6M12 18.5v3" /></svg>
@@ -219,16 +224,6 @@ const data = {
         <button type="button" class="btn" hidden></button>
       </div>
 
-      <div class="branchbar glass" id="branchen" role="group" aria-labelledby="branchbar-label">
-        <span class="branchbar__label" id="branchbar-label">Branche<span class="branchbar__long"> auswählen</span>:</span>
-        {content.branches.map((b, i) => (
-          <button type="button" class="branchbar__btn" data-branch={b.slug} aria-pressed={i === 0 ? 'true' : 'false'}>
-            <span class="swatch" style={`background:${SWATCH[b.material] ?? '#ddd'}`}></span>
-            <span>{b.short}</span>
-            <ChevronDown class="branchbar__chev" size={18} stroke-width={2} aria-hidden="true" />
-          </button>
-        ))}
-      </div>
       <div class="hero__fade" aria-hidden="true"></div>
       <nav class="mnav glass" aria-label="Fahrzeug und Branche" data-mnav>
         <div class="mnav__dd">
@@ -707,15 +702,28 @@ const data = {
   .gate { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px; text-align: center; transition: opacity .5s ease, visibility 0s linear .5s; }
   .hero:not(.is-locked) .gate { opacity: 0; visibility: hidden; pointer-events: none; }
   .gate__title { margin: 0; max-width: 15ch; font: 700 clamp(34px, 5.2vw, 76px)/1 var(--head); letter-spacing: -0.04em; color: #fff; text-shadow: 0 4px 40px rgb(0 0 0 / .45); text-wrap: balance; }
-  .vpick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 860px; }
-  .vpick__label { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin-right: 4px; }
-  .vpick__btn { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid color-mix(in oklab, currentColor 38%, transparent); background: transparent; color: inherit; font: 600 14px/1 var(--sans); cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
-  .vpick__btn:hover { border-color: currentColor; }
-  .vpick__btn[aria-pressed='true'] { background: var(--accent-fg); border-color: var(--accent-fg); color: var(--bg); }
-  .vpick--gate { color: #fff; margin-top: -6px; }
-  .vpick--gate .vpick__btn { background: rgb(0 0 0 / .38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .vpick--gate .vpick__btn[aria-pressed='true'] { background: var(--accent-fg); }
+  .vpick { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 8px; max-width: 980px; }
+  .vpick__label { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin-right: 4px; align-self: center; }
+  .vpick__btn, .vpick__name { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid color-mix(in oklab, currentColor 38%, transparent); background: transparent; color: inherit; font: 600 14px/1 var(--sans); white-space: nowrap; transition: background .25s, color .25s, border-color .25s; }
+  .vpick__btn { cursor: pointer; }
+  .vpick__btn:hover, .vpick__item:hover .vpick__name { border-color: currentColor; }
+  .vpick__btn[aria-pressed='true'], .vpick__item[aria-pressed='true'] .vpick__name { background: var(--accent-fg); border-color: var(--accent-fg); color: var(--bg); }
+  /* gate: every choice is one button, a turning 3D preview of the vehicle above the branch name */
+  .vpick--gate { color: #fff; margin-top: clamp(14px, 3vh, 40px); display: grid; grid-template-columns: repeat(6, auto); max-width: none; gap: 10px 6px; }
+  .vpick--gate .vpick__name { font-size: 13px; padding: 0 13px; min-height: 38px; }
+  @media (max-width: 1140px) { .vpick--gate { grid-template-columns: repeat(3, auto); } }
+  .vpick__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .vpick__item { display: grid; justify-items: center; gap: 2px; padding: 0 2px; border: 0; background: none; color: inherit; cursor: pointer; }
+  .vpick__slot { display: block; width: 124px; height: 92px; transition: transform .35s var(--ease); }
+  .vpick__item:hover .vpick__slot, .vpick__item[aria-pressed='true'] .vpick__slot { transform: translateY(-4px); }
+  .vpick--gate .vpick__name { background: rgb(0 0 0 / .38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .vpick--gate .vpick__item[aria-pressed='true'] .vpick__name { background: var(--accent-fg); }
   .vpick--finish { justify-content: flex-start; margin: 4px 0 2px; }
+  @media (max-width: 760px) {
+    .vpick--gate { grid-template-columns: repeat(2, auto); gap: 6px 2px; margin-top: 6px; }
+    .vpick__slot { width: 104px; height: 66px; }
+    .vpick__name { min-height: 34px; padding: 0 11px; font-size: 12.5px; }
+  }
   .gate__btn { display: inline-flex; align-items: center; gap: 12px; padding: 18px 30px 18px 22px; border: 0; border-radius: 999px; background: var(--accent-fg); color: var(--bg); font: 700 18px/1 var(--sans); cursor: pointer; box-shadow: 0 14px 40px rgb(0 0 0 / .4); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
   .gate__btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 20px 50px rgb(0 0 0 / .5); }
   .gate__btn:active { transform: scale(.97); }
@@ -858,25 +866,13 @@ const data = {
   const recallBtn = document.querySelector<HTMLButtonElement>('[data-recall]')!;
   recallBtn.addEventListener('click', () => scene?.recall());
 
-  // vehicle picker (gate and result card): the choice is kept for later rounds and wins over the branch default
-  type VKind = 'toy' | 'monster' | 'ambulance' | 'mustang' | 'van' | 'skate';
-  const VKIND: Record<string, VKind> = { schreiner: 'toy', metall: 'monster', medizin: 'ambulance', architektur: 'mustang', sanitaer: 'van', agenturen: 'skate' };
-  let pickedKind = localStorage.getItem('ad3d-vehicle') as VKind | null;
-  const markVehicle = () => { const k = pickedKind ?? VKIND[current.slug]; document.querySelectorAll<HTMLElement>('[data-vehicle]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === k))); };
-  document.querySelectorAll<HTMLButtonElement>('[data-vehicle]').forEach((b) => b.addEventListener('click', () => {
-    if ((pickedKind ?? VKIND[current.slug]) === b.dataset.vehicle) return;
-    pickedKind = b.dataset.vehicle as VKind; localStorage.setItem('ad3d-vehicle', pickedKind);
-    scene?.setVehicle(current.slug, pickedKind); markVehicle();
-  }));
-  markVehicle();
-
   const selectBranch = (b: Data['branches'][number]) => {
       if (b.slug === current.slug) return;
       current = b;
       localStorage.setItem('ad3d-branch', b.slug);
       applyTheme(b);
       scene?.setMaterial(b.material, b.theme.accent);
-      scene?.setVehicle(b.slug); markVehicle();
+      scene?.setVehicle(b.slug);
       scene?.setFloor(getComputedStyle(document.body).getPropertyValue('--bg').trim() || b.theme.bg);
   };
   document.querySelectorAll<HTMLButtonElement>('button[data-branch]').forEach((btn) =>
@@ -935,7 +931,6 @@ const data = {
           mode === 'mobile' ? 'Mit dem Joystick unten rechts<br>durch die Würfel fahren' : 'Maus bewegen: Das Auto folgt.<br>Fahr die Würfel kaputt.';
       },
     });
-    if (pickedKind) scene.setVehicle(current.slug, pickedKind);
     // the scene is running: let the loader fold away
     const loader = document.querySelector<HTMLElement>('[data-loader]');
     requestAnimationFrame(() => { loader?.classList.add('is-done'); setTimeout(() => loader?.remove(), 700); });
@@ -961,7 +956,15 @@ const data = {
       }
     }
     const hint = document.querySelector<HTMLElement>('[data-hint]');
+    const vpick = document.querySelector<HTMLElement>('[data-vpick]');
+    let previews: { run(v: boolean): void } | null = null, previewsWanted = false;
+    if (vpick) new IntersectionObserver(async ([e]) => {
+      previewsWanted = e.isIntersecting && document.querySelector('.hero')!.classList.contains('is-locked');
+      if (previewsWanted && !previews) { const { mountVehiclePreviews } = await import('../scripts/three/vehicle-preview'); previews ??= mountVehiclePreviews(vpick.querySelector('canvas')!, vpick, [...vpick.querySelectorAll<HTMLElement>('[data-vslot]')]); }
+      previews?.run(previewsWanted);
+    }, { rootMargin: '200px' }).observe(vpick);
     document.querySelector('[data-gate-start]')?.addEventListener('click', () => {
+      previewsWanted = false; previews?.run(false);
       const heroEl = document.querySelector<HTMLElement>('.hero')!;
       heroEl.classList.remove('is-locked');
       // bring the game section to the top so it fills the screen
