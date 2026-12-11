@@ -470,7 +470,7 @@ export function initLanding(root: HTMLElement, models: LandingModel[]) {
       bgU.uFocus.value.set(0, 0.5 - sceneYNow);
       stage.style.setProperty('--scene-y', `${(sceneYNow * 100).toFixed(2)}%`);
     }
-    const R = (phone ? 8.8 * fitNow * (S.pd ?? S.dist) : 5.0 * S.dist) * Z.k * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(current?.scene ? 0.95 : 1.5, S.el + T.tilt)), a = S.rot + (current?.room ? turn : current?.still ? 0 : Math.sin(idle * 0.32) * 0.2) + drag;
+    const R = (phone ? 8.8 * fitNow * (S.pd ?? S.dist) : 5.0 * S.dist) * Z.k * (1 - (current?.zoom ?? 0.45) * (phone ? 0.72 : 1) * F.k), el = Math.max(0.0, Math.min(current?.scene ? 0.95 : 1.5, S.el + T.tilt)), a = S.rot + (current?.room ? turn - ptr.x * 0.3 : current?.still ? 0 : Math.sin(idle * 0.32) * 0.2) + drag;
     camera.position.set(target.x + Math.sin(a) * Math.cos(el) * R, target.y + Math.sin(el) * R, target.z + Math.cos(a) * Math.cos(el) * R);
     camera.lookAt(target);
     rim.intensity = current?.room ? 0.22 : 2.0 + S.glow * 3.2;
