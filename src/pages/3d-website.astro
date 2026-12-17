@@ -69,9 +69,9 @@ const flow = [
 
 const modules = [
   { icon: View, title: 'Virtuelle Rundgänge', text: 'Räume, Gebäude und Showrooms begehen, bevor sie gebaut sind. Frei von Raum zu Raum, direkt im Browser.' },
-  { icon: Boxes, title: 'Komplexe 3D-Konfiguratoren', text: 'Maße, Module, Materialien und Ausstattung mit Regeln und Abhängigkeiten. Das Ergebnis landet als konkrete Anfrage bei Ihnen.' },
+  { icon: Boxes, title: 'Komplexe 3D-Konfiguratoren', text: 'Maße, Module, Materialien und Ausstattung mit Regeln und Abhängigkeiten. Das Ergebnis landet als konkrete Anfrage bei Ihnen.', href: '/3d-konfigurator', link: 'Mehr zum 3D-Konfigurator' },
   { icon: Compass, title: 'Augmented Reality', text: 'Das Produkt per Smartphone in Originalgröße in den eigenen Raum stellen. Ohne App, mit einem Tipp aus der Website heraus.' },
-  { icon: Layers, title: 'Explosions- und Funktionsanimation', text: 'Bauteile zerlegen sich beim Scrollen, Abläufe laufen als Animation. Ideal für erklärungsbedürftige Produkte.' },
+  { icon: Layers, title: 'Explosions- und Funktionsanimation', text: 'Bauteile zerlegen sich beim Scrollen, Abläufe laufen als Animation. Ideal für erklärungsbedürftige Produkte.', href: '/explosionsdarstellung', link: 'Mehr zur Explosionsdarstellung' },
 ];
 
 const faq = [
@@ -239,7 +239,7 @@ const two = (i: number) => String(i).padStart(2, '0');
         <p class="lead">Jedes Modul lässt sich in eine neue 3D-Website einbauen oder ergänzt Ihre bestehende Seite.</p>
       </header>
       <ul class="cards cards--2">
-        {modules.map((m) => <li class="card"><m.icon size={26} stroke-width={1.6} aria-hidden="true" /><h3>{m.title}</h3><p>{m.text}</p></li>)}
+        {modules.map((m) => <li class="card"><m.icon size={26} stroke-width={1.6} aria-hidden="true" /><h3>{m.title}</h3><p>{m.text}</p>{'href' in m && <a class="card__link" href={m.href}>{m.link}</a>}</li>)}
       </ul>
     </section>
 

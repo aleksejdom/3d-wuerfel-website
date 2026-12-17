@@ -1,0 +1,90 @@
+---
+import { Layers, MousePointerClick, Send, Smartphone, Ruler, RefreshCw, Lightbulb, FileBox, PenTool, ListChecks, Code, Settings2, Inbox } from '@lucide/astro';
+import ServiceLanding, { type ServicePage } from '../components/ServiceLanding.astro';
+
+const AMBER = '#FFB25C';
+const page: ServicePage = {
+  slug: '3d-konfigurator',
+  name: '3D-Konfigurator',
+  serviceType: 'Entwicklung von 3D-Produktkonfiguratoren für Websites',
+  title: '3D-Konfigurator erstellen lassen: Produktkonfigurator | DMW',
+  description: '3D-Konfigurator von DMW Agency aus Stuttgart: Kunden stellen Farbe, Material und Maße live am 3D-Modell zusammen. Im Browser, ohne App, mit Anfrage.',
+  cta2: { label: 'So funktioniert es', href: '#definition' },
+  panels: [
+    { pose: 'header', model: 'sessel', accent: AMBER, name: 'Das Produkt', kicker: '3D-Produktkonfigurator für Ihre Website', head: ['3D-Konfigurator:', 'Ihr Produkt in ', 'jeder Variante.'], text: 'Ein 3D-Konfigurator zeigt jede Ausführung Ihres Produkts, bevor sie gebaut ist. Ihre Kunden wählen selbst und sehen das Ergebnis sofort.' },
+    { pose: 'config', model: 'sessel', accent: AMBER, name: 'Die Auswahl', kicker: 'Schritt 1 · Auswählen', head: ['Farbe wählen.', 'Ergebnis ', 'sofort sehen.'], text: 'Probieren Sie es aus: Jeder Klick wechselt den Bezug live am Modell. Genauso funktionieren Material, Größe, Module und Ausstattung.', config: true },
+    { pose: 'viewer', model: 'sessel', accent: AMBER, name: 'Das Detail', kicker: 'Schritt 2 · Prüfen', head: ['Nah heran,', 'bis zur ', 'Naht.'], text: 'Die gewählte Variante lässt sich drehen und heranzoomen. So prüft der Kunde Stoff, Kanten und Details, bevor er anfragt.' },
+    { pose: 'ar', model: 'sessel', accent: AMBER, name: 'Der Raum', kicker: 'Schritt 3 · Platzieren', head: ['Die eigene', 'Variante ', 'zu Hause.'], text: 'Auf dem Smartphone steht die konfigurierte Ausführung per Augmented Reality in Originalgröße im Raum. Direkt aus der Website, ohne App.' },
+  ],
+  what: {
+    label: 'Kurz erklärt',
+    h2: ['Was ist ein', '3D-Konfigurator?'],
+    answer: 'Ein 3D-Konfigurator ist eine Anwendung auf Ihrer Website, in der Kunden ein Produkt selbst zusammenstellen: Farbe, Material, Maße, Module und Ausstattung. Jede Änderung erscheint sofort am 3D-Modell, das sich drehen und zoomen lässt. Am Ende steht eine konkrete Anfrage mit der gewählten Ausführung.',
+    points: [
+      { b: 'Live am Modell.', text: 'Der Kunde sieht kein Foto und keine Liste, sondern sein Produkt. Jede Auswahl verändert das Modell in Echtzeit.' },
+      { b: 'Mit Regeln.', text: 'Nur was sich bauen lässt, lässt sich auswählen. Abhängigkeiten zwischen Größen, Modulen und Materialien sind hinterlegt.' },
+      { b: 'Mit Ergebnis.', text: 'Die fertige Konfiguration landet als Anfrage bei Ihnen, mit allen gewählten Optionen und auf Wunsch mit Bild.' },
+    ],
+  },
+  benefits: {
+    h2: ['Warum ein', '3D-Konfigurator?'],
+    lead: 'Ein Produktkonfigurator nimmt Ihren Kunden die Unsicherheit und Ihnen die Rückfragen. Beide Seiten wissen, worüber sie sprechen.',
+    items: [
+      { icon: Layers, title: 'Jede Variante ohne Muster', text: 'Alle Farben, Materialien und Größen kommen aus einem 3D-Modell. Sie brauchen weder ein Muster noch ein Foto für jede Ausführung.' },
+      { icon: MousePointerClick, title: 'Kunden entscheiden sicherer', text: 'Wer seine Ausführung selbst zusammengestellt und gesehen hat, weiß, was er bekommt. Das macht die Entscheidung leichter.' },
+      { icon: Send, title: 'Anfragen mit allen Angaben', text: 'Die Anfrage enthält die komplette Konfiguration. Sie müssen nicht nachfragen, welche Größe oder Farbe gemeint war.' },
+      { icon: Ruler, title: 'Maße, die stimmen', text: 'Der Konfigurator baut auf Ihren Konstruktionsdaten auf. Proportionen und Abmessungen entsprechen dem echten Produkt.' },
+      { icon: Smartphone, title: 'Im Browser, ohne App', text: 'Der Konfigurator läuft per WebGL auf Computer, Tablet und Smartphone. Ihre Kunden müssen nichts installieren.' },
+      { icon: RefreshCw, title: 'Einfach zu erweitern', text: 'Neue Farben, Module oder Produkte lassen sich ergänzen, ohne den Konfigurator neu zu bauen.' },
+    ],
+  },
+  uses: {
+    h2: ['Wo ein 3D-Konfigurator', 'eingesetzt wird.'],
+    lead: 'Überall dort, wo ein Produkt in vielen Ausführungen angeboten wird oder individuell geplant wird.',
+    items: [
+      { title: 'Möbel und Küchen', text: 'Fronten, Griffe, Arbeitsplatten und Maße zusammenstellen. Der Kunde sieht sein Möbel, bevor die Werkstatt beginnt.', href: '/schreiner', link: '3D für Schreiner' },
+      { title: 'Maschinen und Bauteile', text: 'Module, Baugrößen und Optionen einer Maschine oder Baugruppe auswählen, mit technischen Regeln im Hintergrund.', href: '/metall', link: '3D für Metallbau' },
+      { title: 'Bad und Fliesen', text: 'Fliesen, Armaturen und Badmöbel im Raum kombinieren. So wird die Badplanung für Kunden greifbar.', href: '/sanitaer', link: '3D für Sanitär' },
+      { title: 'Häuser und Ausstattung', text: 'Fassade, Dach, Fenster und Innenausstattung als Varianten zeigen, zum Beispiel für Bauträger.', href: '/architektur', link: '3D für Architektur' },
+      { title: 'Medizin- und Praxistechnik', text: 'Geräte und Behandlungseinheiten mit Ausstattung und Farben konfigurieren.', href: '/medizin', link: '3D für Medizin' },
+      { title: 'Für Agenturen', text: 'Sie betreuen den Kunden, wir bauen den Konfigurator im White Label für Ihr Projekt.', href: '/agenturen', link: '3D für Agenturen' },
+    ],
+  },
+  flow: {
+    h2: ['Vom Produkt', 'zum fertigen Konfigurator.'],
+    items: [
+      { icon: Lightbulb, title: 'Optionen festlegen', text: 'Gemeinsam klären wir, was konfigurierbar sein soll: Farben, Materialien, Maße, Module. Und was am Ende herauskommen soll, zum Beispiel eine Anfrage.' },
+      { icon: FileBox, title: 'Daten übernehmen', text: 'Vorhandene CAD-Daten wie STEP, SolidWorks, Inventor oder SketchUp werden übernommen und für das Web vereinfacht. Ohne Daten reichen Skizze, Maße und Fotos.' },
+      { icon: PenTool, title: '3D-Modell und Materialien', text: 'Das Modell wird so aufgebaut, dass sich Teile tauschen und Materialien wechseln lassen. Oberflächen werden fotorealistisch angelegt.' },
+      { icon: ListChecks, title: 'Regeln und Logik', text: 'Abhängigkeiten werden hinterlegt: welche Option zu welcher passt und welche Kombination nicht möglich ist.' },
+      { icon: Code, title: 'Oberfläche und Einbau', text: 'Bedienelemente, Zusammenfassung und Anfrageformular entstehen passend zu Ihrer Website. Der Konfigurator wird in eine neue oder bestehende Seite eingebaut.' },
+    ],
+  },
+  split: {
+    label: 'Umfang',
+    h2: ['Vom Farbwähler', 'bis zum Planungswerkzeug.'],
+    cols: [
+      { icon: Settings2, title: 'Einfacher Variantenkonfigurator', text: 'Ein Produkt, mehrere Farben, Materialien oder Größen. Der Kunde wechselt die Ausführung und fragt sie an. Das ist der schnellste Einstieg und reicht für viele Produkte aus.' },
+      { icon: Inbox, title: 'Komplexer Produktkonfigurator', text: 'Viele Module, Maße nach Eingabe, Regeln und Abhängigkeiten, Stückliste und Übergabe an Ihr Angebot. Sinnvoll für modulare Produkte, Möbel nach Maß und Anlagen.' },
+    ],
+  },
+  related: [
+    { title: '3D-Website', text: 'Der Konfigurator ist ein Baustein einer 3D-Website, die Ihr Produkt als Erlebnis zeigt.', href: '/3d-website', link: 'Zur 3D-Website' },
+    { title: '3D-Visualisierung', text: 'Aus demselben Modell entstehen fotorealistische Bilder für Katalog, Shop und Angebot.', href: '/3d-visualisierung', link: 'Zur 3D-Visualisierung' },
+    { title: 'Explosionsdarstellung', text: 'Das Modell zerlegt sich in seine Bauteile und erklärt Aufbau und Funktion.', href: '/explosionsdarstellung', link: 'Zur Explosionsdarstellung' },
+  ],
+  faqTitle: ['Häufige Fragen', 'zum 3D-Konfigurator'],
+  faq: [
+    { q: 'Was ist ein 3D-Konfigurator?', a: 'Ein 3D-Konfigurator ist eine Anwendung auf einer Website, in der Kunden ein Produkt selbst zusammenstellen. Sie wählen Farbe, Material, Maße oder Module und sehen jede Änderung sofort am 3D-Modell. Das Ergebnis wird als Anfrage oder Bestellung übermittelt.' },
+    { q: 'Was ist der Unterschied zwischen Produktkonfigurator und 3D-Konfigurator?', a: 'Ein Produktkonfigurator kann auch nur aus Auswahllisten und Bildern bestehen. Ein 3D-Konfigurator zeigt das Produkt zusätzlich als drehbares 3D-Modell in Echtzeit, sodass jede Auswahl sofort sichtbar wird.' },
+    { q: 'Für welche Produkte lohnt sich ein 3D-Konfigurator?', a: 'Für Produkte mit vielen Varianten oder individueller Planung: Möbel und Küchen, Maschinen und Baugruppen, Bäder und Fliesen, Häuser und Ausstattung, Geräte und Fahrzeuge. Je mehr Kombinationen es gibt, desto größer ist der Nutzen.' },
+    { q: 'Welche Daten brauchen Sie für einen 3D-Konfigurator?', a: 'Ideal sind CAD-Daten wie STEP, SolidWorks, Inventor, SketchUp oder DWG und eine Liste der Optionen. Ohne CAD-Daten reichen Skizzen mit Maßen und Fotos. Daraus bauen wir das 3D-Modell.' },
+    { q: 'Kann der 3D-Konfigurator in meine bestehende Website eingebaut werden?', a: 'Ja. Der Konfigurator lässt sich als Modul in eine bestehende Website einbauen, zum Beispiel in WordPress. Ein kompletter Neubau der Seite ist dafür nicht nötig.' },
+    { q: 'Funktioniert der 3D-Konfigurator auf dem Smartphone?', a: 'Ja. Der Konfigurator läuft per WebGL direkt im Browser, auf Computer, Tablet und Smartphone. Eine App muss nicht installiert werden.' },
+    { q: 'Was passiert mit der fertigen Konfiguration?', a: 'Die Konfiguration wird als Anfrage an Sie übermittelt, mit allen gewählten Optionen. Je nach Projekt kommen eine Zusammenfassung als PDF, ein Bild der Ausführung oder die Übergabe an einen Shop dazu.' },
+    { q: 'Was kostet ein 3D-Konfigurator?', a: 'Das hängt vom Umfang ab: Anzahl der Produkte und Optionen, Detailgrad des Modells und Umfang der Regeln. Nach einem kurzen Blick auf Ihr Produkt und Ihre Daten bekommen Sie ein faires Angebot.' },
+  ],
+  end: { h2: ['Zeigen Sie', 'jede Variante.'], lead: 'Schicken Sie uns Ihr Produkt, Ihre CAD-Daten oder eine Skizze und die Optionen, die wählbar sein sollen. Sie bekommen eine Einschätzung, wie Ihr 3D-Konfigurator aussehen kann.' },
+};
+---
+<ServiceLanding page={page} />

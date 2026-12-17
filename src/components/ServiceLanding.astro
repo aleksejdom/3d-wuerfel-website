@@ -1,0 +1,411 @@
+---
+/**
+ * Landing page for one service (3D configurator, 3D visualisation, exploded view): the scroll stage of /3d-website
+ * with a short story of its own, followed by definition, benefits, use cases per branch, process, FAQ and related services.
+ */
+import { Minus, Plus, ArrowRight, ChevronDown, MousePointerClick } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import LogoMark from './LogoMark.astro';
+import SiteFooter from './SiteFooter.astro';
+import BranchMenu from './BranchMenu.astro';
+import { getContent } from '../lib/content';
+import type { Branch } from '../lib/content';
+
+type Icon = typeof Minus;
+export interface StagePanel { pose: string; model: 'sessel' | 'atlas'; accent?: string; name: string; kicker: string; head: [string, string, string]; text: string; config?: boolean }
+export interface ServicePage {
+  slug: string; name: string; serviceType: string; title: string; description: string;
+  panels: StagePanel[];                                   // the first one is the hero and carries the h1
+  cta2: { label: string; href: string };
+  what: { label: string; h2: [string, string]; answer: string; points: { b: string; text: string }[] };
+  benefits: { h2: [string, string]; lead: string; items: { icon: Icon; title: string; text: string }[] };
+  uses: { h2: [string, string]; lead: string; items: { title: string; text: string; href: string; link: string }[] };
+  flow: { h2: [string, string]; items: { icon: Icon; title: string; text: string }[] };
+  split: { label: string; h2: [string, string]; cols: { icon: Icon; title: string; text: string }[] };
+  related: { title: string; text: string; href: string; link: string }[];
+  faq: { q: string; a: string }[]; faqTitle: [string, string];
+  end: { h2: [string, string]; lead: string };
+}
+interface Props { page: ServicePage }
+const { page } = Astro.props;
+
+const content = await getContent();
+const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://digital-3d.de';
+const url = `${site}/${page.slug}`;
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
+const MINT = '#8FF0CE', AMBER = '#FFB25C';
+const theme = { slug: page.slug, pageTheme: { bg: '#0A0B0D', ink: '#EFECE6', accent: MINT, accentInk: '#07130F' } } as unknown as Branch;
+
+const variants = [
+  { key: 'mango', variant: 'Mango Velvet', label: 'Mango', sw: '#E8872B', accent: AMBER },
+  { key: 'peacock', variant: 'Peacock Velvet', label: 'Petrol', sw: '#1F6F78', accent: '#5FD6DE' },
+  { key: 'graphit', variant: 'Peacock Velvet', tint: '#3B3E45', label: 'Graphit', sw: '#3B3E45', accent: '#C9CED6' },
+  { key: 'sand', variant: 'Mango Velvet', tint: '#CDB892', label: 'Sand', sw: '#CDB892', accent: '#F0DDB8' },
+];
+const MODELS = {
+  atlas: { key: 'atlas', src: '/models/atlas.glb', room: true, bytes: 3970508 },
+  sessel: { key: 'sessel', src: '/models/sessel.glb', bytes: 1812244, hide: ['label'], xray: ['fabric'], labels: [{ match: 'fabric', text: 'Polster · Samt' }, { match: 'wood', text: 'Gestell · Holz' }, { match: 'metal', text: 'Beschläge · Metall' }], variants: variants.map(({ key, variant, tint }) => ({ key, variant, tint })) },
+};
+const models = [...new Set(page.panels.map((p) => p.model))].map((k) => MODELS[k]);
+const hero = page.panels[0];
+const two = (i: number) => String(i).padStart(2, '0');
+
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#webpage`, url, inLanguage: 'de-DE', name: page.title, description: page.description, dateModified: BUILD_DATE, author: { '@id': `${site}/#person` }, publisher: { '@id': `${site}/#org` }, about: { '@id': `${url}#service` } },
+  { '@context': 'https://schema.org', '@type': 'Service', '@id': `${url}#service`, name: page.name, serviceType: page.serviceType, description: page.description, url, provider: { '@id': `${site}/#org` }, areaServed: ['DE', 'AT', 'CH'] },
+  { '@context': 'https://schema.org', '@type': 'HowTo', '@id': `${url}#ablauf`, name: `Ablauf: ${page.flow.h2.join(' ')}`, step: page.flow.items.map((f, i) => ({ '@type': 'HowToStep', position: i + 1, name: f.title, text: f.text })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: page.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Start', item: `${site}/` }, { '@type': 'ListItem', position: 2, name: page.name, item: url }] },
+];
+---
+<Base title={page.title} description={page.description} canonical={`/${page.slug}`} branch={theme} jsonld={jsonld}>
+  <link rel="preload" href={models[0].src} as="fetch" crossorigin slot="head" />
+  <header class="nav glass">
+    <a class="nav__logo" href="/" aria-label={content.site.name}><LogoMark /><span class="nav__name">{content.site.name}</span></a>
+    <nav class="nav__links" aria-label="Hauptnavigation">
+      <BranchMenu branches={content.branches} />
+      <a class="btn btn--solid" href="/kontakt"><span class="nav__long">Projekt </span>anfragen</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="s3d" data-s3d style={`--s3d-accent:${hero.accent ?? MINT}`} aria-label={`${page.name} am Beispiel erklärt`}>
+      <div class="s3d__stage" data-stage>
+        <div class="s3d__scrim" aria-hidden="true"></div>
+        <div class="s3d__phone" aria-hidden="true"><i></i><span>AR-Ansicht auf dem Smartphone</span></div>
+        <p class="s3d__legend" aria-hidden="true"><i></i>Drahtgitter<i></i>Fotorealistisch</p>
+        <p class="s3d__touch" aria-hidden="true">{hero.model === 'atlas' ? 'Finger bewegen: Das Licht folgt' : 'Ziehen: Modell drehen'}</p>
+        <p class="s3d__hint" aria-hidden="true"><MousePointerClick size={14} stroke-width={1.8} />{hero.model === 'atlas' ? 'Bewegen: Licht · ' : ''}Ziehen: Drehen und Kippen · Zoom mit + / −</p>
+        <p class="s3d__load" aria-hidden="true">3D-Modell wird geladen <b data-load-pct data-bytes={models[0].bytes}>000</b> %</p>
+        <div class="s3d__zoom" role="group" aria-label="Zoom">
+          <button type="button" data-zoom="out" aria-label="Herauszoomen"><Minus size={18} stroke-width={1.8} /></button>
+          <button type="button" data-zoom="in" aria-label="Hineinzoomen"><Plus size={18} stroke-width={1.8} /></button>
+        </div>
+        <nav class="s3d__rail" aria-label="Abschnitte der 3D-Szene">
+          {page.panels.map((c, i) => <button type="button" data-goto={i} aria-label={`Abschnitt ${i + 1}: ${c.name}`}><b>{two(i + 1)}</b><span>{c.name}</span></button>)}
+        </nav>
+      </div>
+
+      <div class="s3d__panels">
+        {page.panels.map((c, i) => (
+          <div class:list={['s3d__panel', i === 0 && 's3d__panel--hero']} data-panel data-pose={c.pose} data-model={c.model} data-accent={c.accent ?? MINT} data-config={c.config ? '' : undefined}>
+            <div class="s3d__copy wrap">
+              <p class="s3d__kicker">{c.kicker}</p>
+              {i === 0
+                ? <h1 class="display">{c.head[0]}<br /> {c.head[1]}<em>{c.head[2]}</em></h1>
+                : <h2 class="s3d__word s3d__word--sm">{c.head[0]}<br /> {c.head[1]}<em>{c.head[2]}</em></h2>}
+              <p class="s3d__lead">{c.text}</p>
+              {c.config && (
+                <div class="s3d__mats" role="group" aria-label="Bezug wählen">
+                  {variants.map((v, k) => <button type="button" class="s3d__mat" data-mat={v.key} data-accent={v.accent} aria-pressed={k === 0 ? 'true' : 'false'} style={`--sw:${v.sw}`}><i aria-hidden="true"></i>{v.label}</button>)}
+                </div>
+              )}
+              {i === 0 && (
+                <div class="s3d__cta">
+                  <a class="btn btn--solid" href="/kontakt">Projekt anfragen</a>
+                  <a class="btn btn--down" href={page.cta2.href}>{page.cta2.label}</a>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="what wrap" id="definition" aria-labelledby="what-title">
+      <p class="label">{page.what.label}</p>
+      <h2 class="h2" id="what-title">{page.what.h2[0]}<br /> {page.what.h2[1]}</h2>
+      <p class="what__answer">{page.what.answer}</p>
+      <div class="bridge__cols">
+        {page.what.points.map((p) => <p><b>{p.b}</b> {p.text}</p>)}
+      </div>
+    </section>
+
+    <section class="blk wrap" id="vorteile" aria-labelledby="vorteile-title">
+      <header class="blk__head">
+        <p class="label">Vorteile</p>
+        <h2 class="h2" id="vorteile-title">{page.benefits.h2[0]}<br /> {page.benefits.h2[1]}</h2>
+        <p class="lead">{page.benefits.lead}</p>
+      </header>
+      <ul class="cards">
+        {page.benefits.items.map((b) => <li class="card"><b.icon size={26} stroke-width={1.6} aria-hidden="true" /><h3>{b.title}</h3><p>{b.text}</p></li>)}
+      </ul>
+    </section>
+
+    <section class="blk wrap" id="einsatz" aria-labelledby="einsatz-title">
+      <header class="blk__head">
+        <p class="label">Einsatz nach Branche</p>
+        <h2 class="h2" id="einsatz-title">{page.uses.h2[0]}<br /> {page.uses.h2[1]}</h2>
+        <p class="lead">{page.uses.lead}</p>
+      </header>
+      <ul class="uses">
+        {page.uses.items.map((u) => <li><h3>{u.title}</h3><p>{u.text}</p><a class="tlink" href={u.href}>{u.link}<ArrowRight size={16} stroke-width={1.8} aria-hidden="true" /></a></li>)}
+      </ul>
+    </section>
+
+    <section class="blk wrap" id="ablauf" aria-labelledby="ablauf-title">
+      <header class="blk__head">
+        <p class="label">Ablauf</p>
+        <h2 class="h2" id="ablauf-title">{page.flow.h2[0]}<br /> {page.flow.h2[1]}</h2>
+      </header>
+      <ol class="flow" data-flow>
+        <li class="flow__track" aria-hidden="true"><i data-flow-line></i></li>
+        {page.flow.items.map((f, i) => (
+          <li class="flow__step" data-flow-step>
+            <span class="flow__dot" aria-hidden="true"><f.icon size={20} stroke-width={1.7} /></span>
+            <p class="flow__no">{two(i + 1)}</p>
+            <div><h3>{f.title}</h3><p>{f.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="blk blk--split wrap" id="details" aria-labelledby="split-title">
+      <header class="blk__head">
+        <p class="label">{page.split.label}</p>
+        <h2 class="h2" id="split-title">{page.split.h2[0]}<br /> {page.split.h2[1]}</h2>
+      </header>
+      <div class="split">
+        {page.split.cols.map((c) => <div class="split__col"><h3><c.icon size={22} stroke-width={1.7} aria-hidden="true" />{c.title}</h3><p>{c.text}</p></div>)}
+      </div>
+    </section>
+
+    <section class="blk wrap" id="leistungen" aria-labelledby="rel-title">
+      <header class="blk__head">
+        <p class="label">Passt dazu</p>
+        <h2 class="h2" id="rel-title">Ein 3D-Modell,<br /> viele Einsätze.</h2>
+        <p class="lead">Ist das 3D-Modell einmal gebaut, lässt es sich für weitere Leistungen nutzen. Es muss nicht neu erstellt werden.</p>
+      </header>
+      <ul class="cards">
+        {page.related.map((r) => <li class="card"><h3>{r.title}</h3><p>{r.text}</p><a class="tlink" href={r.href}>{r.link}<ArrowRight size={16} stroke-width={1.8} aria-hidden="true" /></a></li>)}
+      </ul>
+    </section>
+
+    <section class="blk blk--faq wrap" id="faq" aria-labelledby="faq-title">
+      <h2 class="h2" id="faq-title">{page.faqTitle[0]}<br /> {page.faqTitle[1]}</h2>
+      <div class="faq">
+        <p class="stamp">Stand: <time datetime={BUILD_DATE}>{new Date(BUILD_DATE).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</time> · Aleksej Domowets, 3D-Artist</p>
+        {page.faq.map((f, i) => (
+          <details class="faq__item" name="svc-faq" open={i === 0}>
+            <summary><h3>{f.q}</h3><ChevronDown class="faq__chev" size={20} stroke-width={1.8} aria-hidden="true" /></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="end wrap" aria-labelledby="end-title">
+      <h2 class="display" id="end-title">{page.end.h2[0]}<br /> {page.end.h2[1]}</h2>
+      <p class="lead">{page.end.lead}</p>
+      <a class="btn btn--solid" href="/kontakt">Projekt anfragen</a>
+    </section>
+  </main>
+  <SiteFooter content={content} />
+</Base>
+
+<script define:vars={{ models }}>window.__l3dModels = models;</script>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-s3d]');
+  if (root) {
+    const start = () => import('../scripts/three/landing-3d').then((m) => {
+      m.initLanding(root, (window as unknown as { __l3dModels: import('../scripts/three/landing-3d').LandingModel[] }).__l3dModels);
+      const flow = document.querySelector<HTMLElement>('[data-flow]'); if (flow) m.initFlow(flow);
+    });
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  }
+</script>
+
+<style>
+  /* ---- scroll stage ---- */
+  .s3d { position: relative; background: #07080a; color: #EFECE6; }
+  .s3d__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; cursor: grab; touch-action: pan-y; background: radial-gradient(90% 70% at 70% 45%, color-mix(in oklab, var(--s3d-accent) 16%, #07080a), #07080a 70%); }
+  .s3d__stage:global(.is-drag) { cursor: grabbing; }
+  .s3d__stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+  .s3d__stage :global(.s3d__veil) { position: absolute; inset: 0; background: #07080a; opacity: 0; pointer-events: none; }
+  .s3d__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(7 8 10 / .78) 0%, rgb(7 8 10 / .4) 34%, rgb(7 8 10 / 0) 58%); }
+  .s3d__hint { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 26px; margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(239 236 230 / .6); pointer-events: none; }
+  .s3d__rail { position: absolute; right: clamp(12px, 2vw, 28px); top: 50%; translate: 0 -50%; display: grid; gap: 2px; justify-items: end; }
+  .s3d__rail button { display: flex; align-items: center; gap: 10px; flex-direction: row-reverse; min-height: 30px; padding: 0 0 0 8px; border: 0; background: none; cursor: pointer; color: rgb(239 236 230 / .45); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transition: color .3s; }
+  .s3d__rail b { width: 26px; text-align: center; font-weight: 500; }
+  .s3d__rail span { opacity: 0; translate: 8px 0; transition: opacity .35s var(--ease), translate .35s var(--ease); white-space: nowrap; }
+  .s3d__rail button:hover { color: #EFECE6; }
+  .s3d__rail button:hover span, .s3d__rail button[aria-current='true'] span { opacity: 1; translate: 0 0; }
+  .s3d__rail button[aria-current='true'] { color: var(--s3d-accent); }
+  .s3d__zoom { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 58px; display: flex; gap: 6px; }
+  .s3d__zoom button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid rgb(239 236 230 / .35); background: rgb(10 11 13 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #EFECE6; transition: border-color .3s, background .3s, color .3s; }
+  .s3d__zoom button:hover { border-color: var(--s3d-accent); color: var(--s3d-accent); }
+  .s3d__touch { display: none; }
+  .s3d__load { position: absolute; left: 70%; top: 50%; translate: -50% -50%; margin: 0; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgb(239 236 230 / .7); pointer-events: none; transition: opacity .5s; }
+  .s3d__load b { font-weight: 500; color: var(--s3d-accent); }
+  .s3d__stage[data-ready] .s3d__load { opacity: 0; }
+  .s3d__stage :global(.s3d__leaders) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; overflow: visible; }
+  .s3d__stage :global(.s3d__leaders line) { stroke: rgb(239 236 230 / .55); stroke-width: 1; }
+  .s3d__stage :global(.s3d__leaders circle) { fill: var(--s3d-accent); stroke: color-mix(in oklab, var(--s3d-accent) 35%, transparent); stroke-width: 6; }
+  .s3d__stage :global(.s3d__tag) { position: absolute; left: 0; top: 0; margin: 0; min-height: 34px; padding: 0 14px; opacity: 0; white-space: nowrap; cursor: pointer; border-radius: 999px; border: 1px solid rgb(239 236 230 / .35); background: rgb(10 11 13 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #EFECE6; font: 500 13px/1 var(--sans); letter-spacing: 0; will-change: transform; transition: border-color .3s, background .3s, color .3s; }
+  .s3d__stage :global(.s3d__tag:hover) { border-color: rgb(239 236 230 / .8); }
+  .s3d__stage :global(.s3d__tag[aria-pressed='true']) { border-color: var(--s3d-accent); background: var(--s3d-accent); color: #0A0B0D; }
+  .s3d :is(h1, h2) em { font-style: normal; color: var(--s3d-accent); transition: color .6s; }
+  .s3d__place { margin: 4px 0 0; display: block; text-align: left; font: 500 14px/1.35 var(--sans); letter-spacing: 0; color: rgb(239 236 230 / .6); }
+  .bridge { padding: clamp(90px, 12vw, 170px) 0 0; display: grid; gap: 18px; justify-items: start; }
+  .bridge .h2 { line-height: 1.06; max-width: 22ch; }
+  .bridge__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: clamp(20px, 3vw, 40px); padding-top: clamp(24px, 3vw, 40px); border-top: 1px solid var(--line); }
+  .bridge__cols p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
+  .bridge__cols b { display: block; margin-bottom: 10px; color: var(--ink); font: 500 clamp(20px, 1.7vw, 25px)/1.2 var(--head); letter-spacing: -0.02em; }
+  .s3d__panels { position: relative; margin-top: -100svh; pointer-events: none; }
+  .s3d__panel { position: relative; min-height: 100svh; display: flex; align-items: center; pointer-events: none; }
+  .s3d__copy { display: grid; justify-items: start; gap: 18px; opacity: 0; transform: translateY(28px); transition: opacity .55s var(--ease), transform .7s var(--ease); }
+  .s3d__copy > * { max-width: min(520px, 46vw); }
+  .s3d__panel:global(.is-active) .s3d__copy { opacity: 1; transform: none; }
+  .s3d__panel:global(.is-active) .s3d__copy :is(a, button) { pointer-events: auto; }
+  .s3d__panel--hero .s3d__copy > * { max-width: min(640px, 52vw); }
+  /* while a detail is in focus the text steps back so the model can be seen */
+  .s3d:global(.has-focus) .s3d__panel:global(.is-active) .s3d__copy { opacity: .14; }
+  .s3d:global(.has-focus) .s3d__scrim { opacity: .35; }
+  .s3d__scrim { transition: opacity .6s var(--ease); }
+  .s3d__kicker { margin: 0; font: 500 12px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s3d-accent); transition: color .6s; }
+  .s3d .display { font-size: clamp(46px, 6.6vw, 104px); line-height: .98; color: #F4F1EB; }
+  .s3d__word { font-size: clamp(54px, 8.4vw, 132px); line-height: .95; letter-spacing: -0.045em; color: #F4F1EB; }
+  .s3d__word--sm { font-size: clamp(40px, 5.2vw, 80px); line-height: 1; letter-spacing: -0.04em; }
+  .s3d__lead { margin: 0; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; color: rgb(239 236 230 / .8); }
+  .s3d__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .s3d .btn:not(.btn--solid) { color: #EFECE6; border-color: rgb(239 236 230 / .45); --fill: #EFECE6; --on: #0A0B0D; }
+  .s3d__mats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .s3d__mat { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 16px 0 8px; border-radius: 999px; border: 1px solid rgb(239 236 230 / .3); background: rgb(239 236 230 / .06); color: #EFECE6; font: 500 14px/1 var(--sans); cursor: pointer; transition: border-color .3s, background .3s; }
+  .s3d__mat i { width: 26px; height: 26px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); }
+  .s3d__mat:hover { border-color: rgb(239 236 230 / .7); }
+  .s3d__mat[aria-pressed='true'] { border-color: var(--s3d-accent); background: color-mix(in oklab, var(--s3d-accent) 18%, transparent); }
+  .s3d:global(.no-webgl) .s3d__copy { opacity: 1; transform: none; }
+
+
+  /* stage overlays that only belong to one step */
+  .s3d__phone, .s3d__legend { position: absolute; pointer-events: none; opacity: 0; transition: opacity .5s var(--ease), transform .7s var(--ease); }
+  .s3d__phone { left: 70%; top: 50%; width: min(300px, 24vw); aspect-ratio: 9 / 18.5; transform: translate(-50%, -50%) scale(.92); }
+  .s3d__phone i { position: absolute; inset: 0; border-radius: 38px; border: 2px solid rgb(239 236 230 / .75); box-shadow: 0 0 0 7px rgb(239 236 230 / .08), inset 0 0 60px rgb(239 236 230 / .07); background: linear-gradient(180deg, rgb(239 236 230 / .07), rgb(239 236 230 / 0) 55%, rgb(0 0 0 / .25)); }
+  .s3d__phone i::before { content: ''; position: absolute; left: 50%; top: 12px; width: 30%; height: 16px; translate: -50% 0; border-radius: 10px; background: rgb(7 8 10 / .9); }
+  .s3d__phone span { position: absolute; left: 0; right: 0; top: calc(100% + 16px); text-align: center; font: 500 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(239 236 230 / .7); }
+  .s3d[data-step='ar'] .s3d__phone { opacity: 1; transform: translate(-50%, -50%); }
+  .s3d__legend { left: 70%; bottom: 64px; translate: -50% 0; margin: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(239 236 230 / .75); }
+  .s3d__legend i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--s3d-accent); }
+  .s3d__legend i + i, .s3d__legend i:nth-of-type(2) { margin-left: 14px; background: #EFECE6; border-color: #EFECE6; }
+  .s3d[data-step='story'] .s3d__legend { opacity: 1; }
+
+  /* technology */
+  .tech { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); border-top: 1px solid var(--line); }
+  .tech__item { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; padding: 28px 28px 28px 0; border-bottom: 1px solid var(--line); }
+  .tech__logo { color: var(--ink); opacity: .92; margin-top: 4px; transition: color .3s, transform .5s var(--ease); }
+  .tech__item:hover .tech__logo { color: var(--accent); transform: rotate(-8deg) scale(1.08); }
+  .tech__role { margin: 0 0 6px; font: 500 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .tech__item h3 { font-size: clamp(20px, 1.7vw, 25px); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .tech__item p:last-child { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+
+  /* process */
+  .flow { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(28px, 4vw, 52px); }
+  .flow__track { position: absolute; left: 25px; top: 26px; bottom: 26px; width: 2px; background: var(--line); }
+  .flow__track i { position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(0); }
+  .flow__step { position: relative; display: grid; grid-template-columns: 52px 64px minmax(0, 1fr); gap: clamp(14px, 2.4vw, 36px); align-items: start; }
+  .flow__dot { position: relative; z-index: 1; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 2px solid var(--line); color: var(--muted); transition: border-color .4s, color .4s, background .4s, box-shadow .4s; }
+  .flow__no { margin: 0; padding-top: 10px; font: 500 clamp(22px, 2.4vw, 34px)/1 var(--head); letter-spacing: -0.03em; color: var(--muted); opacity: .45; transition: opacity .4s, color .4s; }
+  .flow__step h3 { font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 10px; padding-top: 8px; opacity: .5; transition: opacity .4s; }
+  .flow__step div p { margin: 0; max-width: 62ch; color: var(--muted); font-size: 17px; line-height: 1.6; opacity: .5; transition: opacity .4s; }
+  .flow__step:global(.is-on) .flow__dot { border-color: var(--accent); color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 8px color-mix(in oklab, var(--accent) 16%, transparent); }
+  .flow__step:global(.is-on) .flow__no { opacity: 1; color: var(--accent); }
+  .flow__step:global(.is-on) :is(h3, div p) { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .flow__step :is(h3, div p, .flow__no) { opacity: 1; } }
+
+  /* ---- content blocks ---- */
+  .blk { padding: clamp(90px, 12vw, 170px) 0 0; }
+  .blk__head { display: grid; gap: 16px; justify-items: start; margin-bottom: clamp(36px, 5vw, 64px); }
+  .blk__head .h2 { line-height: 1.04; }
+  .blk__head .lead { max-width: 56ch; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { display: grid; align-content: start; gap: 12px; padding: clamp(22px, 2.4vw, 34px); border-radius: 24px; border: 1px solid var(--line); background: var(--surface); }
+  .card :global(svg) { color: var(--accent); margin-bottom: 8px; }
+  .card h3 { font-size: clamp(20px, 1.7vw, 25px); letter-spacing: -0.02em; line-height: 1.15; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+  .card__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent); }
+  .card__link :global(svg) { margin: 0; }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 64px); border-top: 1px solid var(--line); padding-top: clamp(28px, 3vw, 44px); }
+  .split h3 { display: flex; align-items: center; gap: 10px; font-size: clamp(20px, 1.7vw, 25px); letter-spacing: -0.02em; margin-bottom: 14px; }
+  .split h3 :global(svg) { color: var(--accent); flex: none; }
+  .split p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; max-width: 58ch; }
+  .hand { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 90px); align-items: start; padding: clamp(28px, 4vw, 64px); border-radius: 32px; background: var(--accent); color: var(--accent-ink); }
+  .hand .label, .hand .lead { color: color-mix(in oklab, var(--accent-ink) 78%, var(--accent)); }
+  .hand .blk__head { margin: 0; }
+  .hand__list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .hand__list li { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid color-mix(in oklab, var(--accent-ink) 22%, transparent); }
+  .hand__list li:first-child { border-top: 0; padding-top: 0; }
+  .hand__list h3 { font-size: 21px; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .hand__list p { margin: 0; font-size: 16px; line-height: 1.5; color: color-mix(in oklab, var(--accent-ink) 80%, var(--accent)); }
+  .blk--faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 5vw, 90px); align-items: start; }
+  .blk--faq .h2 { font-size: clamp(32px, 3.4vw, 54px); line-height: 1.06; position: sticky; top: 110px; }
+  .faq .stamp { margin: 0 0 14px; }
+  .faq__item { border-top: 1px solid var(--line); }
+  .faq__item:last-child { border-bottom: 1px solid var(--line); }
+  .faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; cursor: pointer; list-style: none; }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__item h3 { font: 500 clamp(18px, 1.6vw, 21px)/1.35 var(--head); letter-spacing: -0.01em; }
+  .faq__item :global(.faq__chev) { flex: none; transition: rotate .3s var(--ease); }
+  .faq__item[open] :global(.faq__chev) { rotate: 180deg; }
+  .faq__item p { margin: 0; padding: 0 0 24px; max-width: 680px; color: var(--muted); font-size: 17px; line-height: 1.6; }
+  .end { display: grid; justify-items: start; gap: 22px; padding: clamp(110px, 14vw, 200px) 0 clamp(90px, 12vw, 160px); }
+  .end .display { line-height: 1; }
+
+  @media (max-width: 820px) {
+    /* text block first, 3D scene in the free area below it */
+    .s3d__scrim { background: linear-gradient(180deg, rgb(7 8 10 / .82) 0%, rgb(7 8 10 / .6) 34%, rgb(7 8 10 / 0) 58%); }
+    .s3d__panel { align-items: flex-start; padding-top: 108px; }
+    .s3d__copy { gap: 10px; }
+    /* while the stage is pinned the text stays put and only cross-fades, so no gap opens above the scene */
+    .s3d:global(.is-pinned) .s3d__copy { position: fixed; top: 108px; left: 0; right: 0; }
+    .s3d__copy > *, .s3d__panel--hero .s3d__copy > * { max-width: 100%; }
+    .s3d__kicker { font-size: 9.5px; letter-spacing: .08em; text-align: left; }
+    .s3d .display { font-size: clamp(36px, 10.6vw, 52px); }
+    .s3d__word { font-size: clamp(48px, 14vw, 72px); }
+    .s3d__word--sm { font-size: clamp(30px, 8.8vw, 42px); }
+    .s3d__lead { font-size: 15px; line-height: 1.45; text-align: left; }
+    .s3d__cta { margin-top: 4px; }
+    .s3d__cta .btn--down { display: none; }
+    .s3d__panel--hero :is(.s3d__cta, .s3d__lead) { display: none; }      /* the nav already carries the request button; the model gets the room */
+    .s3d__mat { min-height: 38px; padding: 0 13px 0 6px; font-size: 13px; }
+    .s3d__mat i { width: 22px; height: 22px; }
+    .s3d__place { margin-top: 0; font-size: 13px; }
+    .s3d__hint { left: 50%; right: auto; translate: -50% 0; bottom: 14px; white-space: nowrap; font-size: 9.5px; }
+    .s3d__rail { right: 2px; top: var(--scene-y, 70%); gap: 0; }
+    .s3d__rail button { min-height: 24px; font-size: 9.5px; }
+    .s3d__rail span { display: none; }
+    .s3d__load { left: 50%; top: var(--scene-y, 70%); }
+    .s3d__hint { display: none; }
+    .s3d[data-step='hero'] .s3d__touch { display: block; position: absolute; left: 16px; bottom: 32px; margin: 0; font: 500 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgb(239 236 230 / .6); pointer-events: none; }
+    .s3d__zoom { right: 12px; bottom: 22px; }
+    .s3d__zoom button { width: 36px; height: 36px; }
+    .bridge__cols { grid-template-columns: 1fr; }
+    .cards, .cards--2, .split, .hand, .blk--faq { grid-template-columns: 1fr; }
+    .s3d__phone { left: 50%; top: var(--scene-y, 70%); width: min(36vw, 17svh); }
+    .s3d__phone i { border-radius: 26px; }
+    .s3d__phone span { display: none; }
+    .s3d__legend { left: 50%; bottom: 38px; font-size: 9.5px; }
+    .tech__item { padding-right: 0; }
+    .flow__step { grid-template-columns: 52px minmax(0, 1fr); }
+    .flow__no { display: none; }
+
+    .blk--faq .h2 { position: static; }
+    .hand { border-radius: 24px; }
+  }
+  /* ---- service pages: definition, use cases, related services ---- */
+  /* the service names are long single words, so the h1 runs a little smaller and may reach further across the stage */
+  .s3d .s3d__panel--hero .display { font-size: clamp(38px, 4.6vw, 80px); line-height: 1; max-width: 62vw; }
+  @media (max-width: 820px) { .s3d .s3d__panel--hero .display { font-size: clamp(24px, 7.6vw, 40px); max-width: 100%; } }
+  .what { padding: clamp(90px, 12vw, 170px) 0 0; display: grid; gap: 18px; justify-items: start; }
+  .what .h2 { line-height: 1.06; max-width: 24ch; }
+  .what__answer { margin: 0; max-width: 68ch; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.5; color: var(--ink); }
+  .uses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .uses li { display: grid; align-content: start; gap: 10px; padding: 28px 28px 28px 0; border-bottom: 1px solid var(--line); }
+  .uses h3 { font-size: clamp(20px, 1.7vw, 25px); letter-spacing: -0.02em; }
+  .uses p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+  .tlink { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--ink); font-weight: 500; font-size: 15px; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent); transition: text-decoration-color .3s; }
+  .tlink:hover { text-decoration-color: var(--accent); }
+  .tlink :global(svg) { margin: 0; color: var(--accent); }
+  @media (max-width: 820px) { .uses { grid-template-columns: 1fr; } .uses li { padding-right: 0; } }
+</style>
+

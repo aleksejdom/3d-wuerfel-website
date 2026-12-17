@@ -6,6 +6,8 @@ const { content, branch } = Astro.props;
 const current = branch ?? content.branches[0];
 const services = servicesFor(content, current);
 const year = new Date().getFullYear();
+// services with a landing page of their own
+const SERVICE_PAGES: [RegExp, string][] = [[/^3D-Websites?$/, '/3d-website'], [/^3D-Konfigurator(en)?$/, '/3d-konfigurator'], [/^3D-Visualisierung(en)?$/, '/3d-visualisierung'], [/^Explosionsdarstellung(en)?$/, '/explosionsdarstellung']];
 ---
 <footer class="sf" data-footer>
   <div class="sf__inner">
@@ -21,7 +23,7 @@ const year = new Date().getFullYear();
         </details>
         <details class="sf__col sf__col--wide" open data-acc>
           <summary class="sf__label">Leistungen<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>
-          <ul>{services.map((s) => { const n = s.cube.replace(/­/g, ''); return <li>{/^3D-Websites?$/.test(n) ? <a href="/3d-website">{n}</a> : <span>{n}</span>}</li>; })}</ul>
+          <ul>{services.map((s) => { const n = s.cube.replace(/­/g, ''); const href = SERVICE_PAGES.find(([re]) => re.test(n))?.[1]; return <li>{href ? <a href={href}>{n}</a> : <span>{n}</span>}</li>; })}</ul>
         </details>
         <details class="sf__col" open data-acc>
           <summary class="sf__label">Kontakt<ChevronDown class="sf__chev" size={18} stroke-width={1.8} aria-hidden="true" /></summary>

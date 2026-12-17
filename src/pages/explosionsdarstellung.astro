@@ -1,0 +1,89 @@
+---
+import { ScanSearch, Wrench, FileBox, Languages, Film, Layers, Lightbulb, PenTool, Split, Code, Image, MousePointerClick } from '@lucide/astro';
+import ServiceLanding, { type ServicePage } from '../components/ServiceLanding.astro';
+
+const AMBER = '#FFB25C', MINT = '#8FF0CE';
+const page: ServicePage = {
+  slug: 'explosionsdarstellung',
+  name: 'Explosionsdarstellung',
+  serviceType: 'Erstellung von 3D-Explosionsdarstellungen und Explosionszeichnungen aus CAD-Daten',
+  title: 'Explosionsdarstellung & Explosionszeichnung in 3D | DMW',
+  description: 'Explosionsdarstellung aus CAD-Daten von DMW Agency aus Stuttgart: als Bild, Animation oder interaktive 3D-Explosionszeichnung für Website, Montage und Vertrieb.',
+  cta2: { label: 'So funktioniert es', href: '#definition' },
+  panels: [
+    { pose: 'header', model: 'sessel', accent: AMBER, name: 'Das Ganze', kicker: 'Explosionszeichnung in 3D erstellen lassen', head: ['Explosionsdarstellung:', 'Zeigen, was ', 'drinsteckt.'], text: 'Eine Explosionsdarstellung zerlegt Ihr Produkt in seine Bauteile. So versteht jeder Aufbau und Funktion, ohne eine technische Zeichnung lesen zu müssen.' },
+    { pose: 'explode', model: 'sessel', accent: AMBER, name: 'Die Bauteile', kicker: 'Schritt 1 · Zerlegen', head: ['Jedes Teil', 'an seinem ', 'Platz.'], text: 'Das Polster wird durchsichtig, Gestell und Beschläge rücken auseinander. Tippen Sie auf einen Begriff, um näher an das Bauteil heranzugehen.' },
+    { pose: 'story', model: 'sessel', accent: MINT, name: 'Die Konstruktion', kicker: 'Schritt 2 · Verstehen', head: ['Aus CAD wird', 'ein Bild für ', 'alle.'], text: 'Unter der Oberfläche liegt das Drahtgitter der Konstruktion. Aus denselben Daten entstehen Zeichnung, Rendering und Animation.' },
+  ],
+  what: {
+    label: 'Kurz erklärt',
+    h2: ['Was ist eine', 'Explosionsdarstellung?'],
+    answer: 'Eine Explosionsdarstellung, auch Explosionszeichnung genannt, zeigt ein Produkt in seine Einzelteile zerlegt. Die Bauteile sind entlang ihrer Montagerichtung auseinandergezogen, sodass Aufbau, Reihenfolge und Zusammenspiel auf einen Blick erkennbar sind. In 3D lässt sie sich zusätzlich drehen, animieren und anklicken.',
+    points: [
+      { b: 'Als Bild.', text: 'Ein fotorealistisches Rendering oder eine klare technische Grafik für Katalog, Datenblatt und Montageanleitung.' },
+      { b: 'Als Animation.', text: 'Das Produkt zerlegt sich und setzt sich wieder zusammen. Ideal für Website, Messe und Vertriebspräsentation.' },
+      { b: 'Interaktiv im Browser.', text: 'Der Betrachter steuert die Explosion selbst, dreht das Modell und klickt Bauteile an, um mehr zu erfahren.' },
+    ],
+  },
+  benefits: {
+    h2: ['Warum eine', 'Explosionsdarstellung?'],
+    lead: 'Was im Inneren eines Produkts passiert, zeigt kein Foto. Eine Explosionsdarstellung macht Qualität und Funktion sichtbar.',
+    items: [
+      { icon: ScanSearch, title: 'Erklärt den Aufbau', text: 'Bauteile, Schichten und Verbindungen werden sichtbar. Auch Kunden ohne technischen Hintergrund verstehen das Produkt.' },
+      { icon: Wrench, title: 'Hilft bei Montage und Service', text: 'Die Reihenfolge der Teile ist eindeutig. Das unterstützt Montageanleitungen, Wartung und die Bestellung von Ersatzteilen.' },
+      { icon: FileBox, title: 'Direkt aus Ihren CAD-Daten', text: 'Die Darstellung entsteht aus Ihrer Konstruktion. Maße und Proportionen stimmen mit dem echten Produkt überein.' },
+      { icon: Languages, title: 'Verständlich ohne viele Worte', text: 'Ein Bild erklärt, wofür ein Text mehrere Absätze braucht. Das hilft auch bei Kunden in anderen Sprachen.' },
+      { icon: Film, title: 'Ein Hingucker im Vertrieb', text: 'Ein Produkt, das sich vor den Augen des Kunden zerlegt, bleibt im Gedächtnis. Auf der Website, auf der Messe und im Gespräch.' },
+      { icon: Layers, title: 'Ein Modell, viele Formate', text: 'Aus demselben 3D-Modell entstehen Standbild, Animation und interaktive Ansicht. Es muss nur einmal aufgebaut werden.' },
+    ],
+  },
+  uses: {
+    h2: ['Wo Explosionsdarstellungen', 'eingesetzt werden.'],
+    lead: 'Überall dort, wo ein Produkt aus mehreren Teilen besteht und sein Wert im Aufbau liegt.',
+    items: [
+      { title: 'Maschinen- und Metallbau', text: 'Baugruppen, Greifer, Getriebe und Vorrichtungen. Die Explosion zeigt jedes Teil und seine Funktion.', href: '/metall', link: '3D für Metallbau' },
+      { title: 'Möbel und Innenausbau', text: 'Korpus, Beschläge und Verbindungen zeigen, wie ein Möbel aufgebaut ist und was es hochwertig macht.', href: '/schreiner', link: '3D für Schreiner' },
+      { title: 'Medizintechnik', text: 'Geräte und Instrumente verständlich erklären, für Fachpersonal, Patienten und Schulung.', href: '/medizin', link: '3D für Medizin' },
+      { title: 'Sanitär und Haustechnik', text: 'Armaturen, Vorwandsysteme und Anlagen im Aufbau zeigen, vom Anschluss bis zur Oberfläche.', href: '/sanitaer', link: '3D für Sanitär' },
+      { title: 'Architektur und Bau', text: 'Wand-, Boden- und Dachaufbauten als Schichtmodell. Kunden sehen, was hinter der Oberfläche liegt.', href: '/architektur', link: '3D für Architektur' },
+      { title: 'Für Agenturen', text: 'Explosionsgrafiken und Animationen im White Label für Ihre Kampagnen und Kundenprojekte.', href: '/agenturen', link: '3D für Agenturen' },
+    ],
+  },
+  flow: {
+    h2: ['Von den CAD-Daten', 'zur Explosionsdarstellung.'],
+    items: [
+      { icon: Lightbulb, title: 'Ziel klären', text: 'Soll die Darstellung verkaufen, erklären oder bei der Montage helfen? Davon hängen Detailgrad, Stil und Format ab.' },
+      { icon: FileBox, title: 'CAD-Daten übernehmen', text: 'Konstruktionsdaten wie STEP, SolidWorks oder Inventor werden übernommen und bereinigt. Ohne Daten wird das Produkt nach Skizze, Maßen und Fotos modelliert.' },
+      { icon: PenTool, title: 'Materialien und Licht', text: 'Die Bauteile bekommen Oberflächen und Licht: fotorealistisch für den Vertrieb oder reduziert als technische Grafik.' },
+      { icon: Split, title: 'Explosion festlegen', text: 'Reihenfolge, Richtung und Abstand der Bauteile werden so gewählt, dass der Aufbau sofort verständlich ist. Auf Wunsch mit Beschriftung und Positionsnummern.' },
+      { icon: Code, title: 'Ausgabe', text: 'Sie bekommen Standbilder, eine Animation oder eine interaktive 3D-Ansicht, eingebaut in Ihre Website.' },
+    ],
+  },
+  split: {
+    label: 'Formate',
+    h2: ['Explosionszeichnung', 'oder 3D-Explosion?'],
+    cols: [
+      { icon: Image, title: 'Klassische Explosionszeichnung', text: 'Ein festes Bild aus einem Blickwinkel, meist als Strichzeichnung mit Positionsnummern. Sie ist der Standard in Montageanleitungen, Ersatzteilkatalogen und technischer Dokumentation.' },
+      { icon: MousePointerClick, title: '3D-Explosionsdarstellung', text: 'Dasselbe Prinzip als 3D-Modell: fotorealistisch, drehbar und animiert. Der Betrachter steuert die Explosion selbst. Aus dem Modell lassen sich auch klassische Zeichnungen ableiten.' },
+    ],
+  },
+  related: [
+    { title: '3D-Visualisierung', text: 'Fotorealistische Bilder Ihres Produkts aus denselben CAD-Daten, für Katalog, Shop und Angebot.', href: '/3d-visualisierung', link: 'Zur 3D-Visualisierung' },
+    { title: '3D-Konfigurator', text: 'Kunden stellen Farbe, Material und Maße live am 3D-Modell zusammen und fragen ihre Ausführung an.', href: '/3d-konfigurator', link: 'Zum 3D-Konfigurator' },
+    { title: '3D-Website', text: 'Die Explosion als Kapitel einer Website, die beim Scrollen die Geschichte Ihres Produkts erzählt.', href: '/3d-website', link: 'Zur 3D-Website' },
+  ],
+  faqTitle: ['Häufige Fragen', 'zur Explosionsdarstellung'],
+  faq: [
+    { q: 'Was ist eine Explosionsdarstellung?', a: 'Eine Explosionsdarstellung zeigt ein Produkt in seine Einzelteile zerlegt. Die Bauteile sind entlang ihrer Montagerichtung auseinandergezogen, sodass Aufbau und Reihenfolge der Teile auf einen Blick erkennbar sind.' },
+    { q: 'Was ist der Unterschied zwischen Explosionszeichnung und Explosionsdarstellung?', a: 'Beide Begriffe meinen dasselbe Prinzip. Explosionszeichnung bezeichnet meist die klassische technische Strichzeichnung mit Positionsnummern. Explosionsdarstellung ist der allgemeinere Begriff und schließt fotorealistische Renderings, Animationen und interaktive 3D-Ansichten ein.' },
+    { q: 'Wofür braucht man eine Explosionsdarstellung?', a: 'Für Montageanleitungen und Ersatzteilkataloge, für die Erklärung erklärungsbedürftiger Produkte im Vertrieb, für Website und Messe sowie für Schulung und Service.' },
+    { q: 'Welche Daten brauchen Sie für eine Explosionsdarstellung?', a: 'Ideal sind CAD-Daten wie STEP, SolidWorks, Inventor, SketchUp oder DWG, in denen die Bauteile einzeln vorliegen. Ohne CAD-Daten kann das Produkt nach Skizzen, Maßen und Fotos modelliert werden.' },
+    { q: 'Kann eine Explosionsdarstellung animiert oder interaktiv sein?', a: 'Ja. Als Animation zerlegt sich das Produkt und setzt sich wieder zusammen. Als interaktive 3D-Ansicht im Browser steuert der Betrachter die Explosion selbst, dreht das Modell und klickt einzelne Bauteile an.' },
+    { q: 'Lässt sich die Explosionsdarstellung in meine Website einbauen?', a: 'Ja. Eine interaktive Explosionsansicht läuft per WebGL direkt im Browser und lässt sich in eine neue oder bestehende Website einbauen, zum Beispiel in WordPress. Standbilder und Animationen funktionieren auf jeder Seite.' },
+    { q: 'Kann aus dem 3D-Modell auch eine klassische Explosionszeichnung entstehen?', a: 'Ja. Aus dem 3D-Modell lassen sich Ansichten als reduzierte technische Grafik oder Strichzeichnung ableiten, auf Wunsch mit Positionsnummern für Montageanleitung und Ersatzteilkatalog.' },
+    { q: 'Was kostet eine Explosionsdarstellung?', a: 'Das hängt von der Anzahl der Bauteile, dem Zustand der Daten, dem Detailgrad und dem Format ab: Standbild, Animation oder interaktive Ansicht. Nach einem kurzen Blick auf Ihr Produkt und Ihre Daten bekommen Sie ein faires Angebot.' },
+  ],
+  end: { h2: ['Zeigen Sie,', 'was drinsteckt.'], lead: 'Schicken Sie uns Ihre CAD-Daten, eine Skizze oder Fotos Ihres Produkts. Sie bekommen eine Einschätzung, wie Ihre Explosionsdarstellung aussehen kann.' },
+};
+---
+<ServiceLanding page={page} />

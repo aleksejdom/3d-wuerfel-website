@@ -10,6 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
     // service deep links render the branch page and canonicalise to it, so only the branch URLs are listed
     ...content.branches.map((b) => ({ loc: `${base}/${b.slug}`, prio: '0.9' })),
     { loc: `${base}/3d-website`, prio: '0.9' },
+    ...['3d-konfigurator', '3d-visualisierung', 'explosionsdarstellung'].map((p) => ({ loc: `${base}/${p}`, prio: '0.9' })),
     { loc: `${base}/ueber-uns`, prio: '0.5' },
     { loc: `${base}/kontakt`, prio: '0.5' },
   ];

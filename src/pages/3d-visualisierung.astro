@@ -1,0 +1,89 @@
+---
+import { Camera, Layers, Ruler, Sparkles, RefreshCw, Share2, Lightbulb, FileBox, PenTool, Sun, Image, Film } from '@lucide/astro';
+import ServiceLanding, { type ServicePage } from '../components/ServiceLanding.astro';
+
+const AMBER = '#FFB25C', MINT = '#8FF0CE';
+const page: ServicePage = {
+  slug: '3d-visualisierung',
+  name: '3D-Visualisierung',
+  serviceType: '3D-Visualisierung und 3D-Rendering von Produkten, Räumen und Gebäuden',
+  title: '3D-Visualisierung & 3D-Rendering aus CAD-Daten | DMW',
+  description: '3D-Visualisierung von DMW Agency aus Stuttgart: fotorealistische Renderings von Produkten, Räumen und Gebäuden aus CAD-Daten, Skizzen oder Fotos.',
+  cta2: { label: 'So funktioniert es', href: '#definition' },
+  panels: [
+    { pose: 'hero', model: 'atlas', accent: MINT, name: 'Das Licht', kicker: '3D-Visualisierung und 3D-Rendering', head: ['3D-Visualisierung:', 'Bilder, bevor es ', 'gebaut ist.'], text: 'Eine 3D-Visualisierung zeigt Ihr Produkt fotorealistisch, bevor es existiert. Bewegen Sie Maus oder Finger: Das Licht folgt Ihnen.' },
+    { pose: 'viewer', model: 'sessel', accent: AMBER, name: 'Das Material', kicker: 'Detail · Material', head: ['Oberflächen,', 'die man fast ', 'spürt.'], text: 'Stoff, Holz und Metall werden mit ihren echten Eigenschaften angelegt: Glanz, Struktur und Farbe. So wirkt das Bild wie ein Foto.' },
+    { pose: 'mood', model: 'sessel', accent: '#B79CFF', name: 'Die Stimmung', kicker: 'Detail · Licht', head: ['Licht macht', 'aus Daten ein ', 'Bild.'], text: 'Licht, Farbe und Umgebung geben dem Produkt eine Bühne. Dieselbe Szene lässt sich jederzeit in anderer Stimmung oder Variante rendern.' },
+  ],
+  what: {
+    label: 'Kurz erklärt',
+    h2: ['Was ist eine', '3D-Visualisierung?'],
+    answer: 'Eine 3D-Visualisierung ist ein am Computer erzeugtes, fotorealistisches Bild eines Produkts, Raums oder Gebäudes. Grundlage ist ein 3D-Modell, das aus CAD-Daten, Plänen, Skizzen oder Fotos entsteht. Materialien und Licht werden digital angelegt und zu einem Bild berechnet. Diesen Schritt nennt man 3D-Rendering.',
+    points: [
+      { b: 'Produkte.', text: 'Freisteller und Milieubilder für Katalog, Shop und Angebot. Jede Variante ohne Muster und ohne Fotoshooting.' },
+      { b: 'Räume.', text: 'Küchen, Bäder, Praxen und Läden so zeigen, wie sie später aussehen. Kunden entscheiden, bevor gebaut wird.' },
+      { b: 'Gebäude.', text: 'Außen- und Innenansichten für Bauträger, Architekten und Vermarktung, lange vor der Fertigstellung.' },
+    ],
+  },
+  benefits: {
+    h2: ['Warum eine', '3D-Visualisierung?'],
+    lead: 'Kunden kaufen, was sie sich vorstellen können. Eine 3D-Visualisierung nimmt ihnen die Vorstellung ab.',
+    items: [
+      { icon: Camera, title: 'Bilder ohne Fotoshooting', text: 'Das Produkt muss nicht gebaut, transportiert und fotografiert werden. Das Bild entsteht aus den Daten.' },
+      { icon: Layers, title: 'Jede Variante aus einem Modell', text: 'Farben, Materialien und Ausführungen lassen sich wechseln, ohne ein neues Muster anzufertigen.' },
+      { icon: Sparkles, title: 'Verkaufen vor der Fertigstellung', text: 'Produkt, Raum oder Gebäude lassen sich zeigen und anbieten, bevor sie existieren.' },
+      { icon: Ruler, title: 'Maßgetreu aus Ihren Daten', text: 'Die Visualisierung baut auf Ihrer Konstruktion oder Ihrem Plan auf. Proportionen und Maße stimmen.' },
+      { icon: RefreshCw, title: 'Änderungen ohne Neuaufbau', text: 'Ändert sich das Produkt, wird das Modell angepasst und das Bild neu berechnet. Die Szene bleibt erhalten.' },
+      { icon: Share2, title: 'Ein Look für alle Kanäle', text: 'Website, Katalog, Messe und Social Media bekommen Bilder aus einer Quelle und in einem durchgängigen Stil.' },
+    ],
+  },
+  uses: {
+    h2: ['Wo 3D-Visualisierungen', 'eingesetzt werden.'],
+    lead: 'Vom einzelnen Bauteil bis zum ganzen Gebäude. Jede Branche nutzt sie etwas anders.',
+    items: [
+      { title: 'Architektur und Immobilien', text: 'Architekturvisualisierung für Außen- und Innenansichten, 3D-Grundrisse und virtuelle Rundgänge.', href: '/architektur', link: '3D für Architektur' },
+      { title: 'Möbel und Küchen', text: 'Küchen, Einbaumöbel und Innenausbau im Raum des Kunden zeigen, bevor die Werkstatt beginnt.', href: '/schreiner', link: '3D für Schreiner' },
+      { title: 'Maschinen und Bauteile', text: 'Produktbilder und Schnittdarstellungen aus CAD-Daten, für Katalog, Angebot und Messe.', href: '/metall', link: '3D für Metallbau' },
+      { title: 'Bad und Haustechnik', text: '3D-Badplanung mit Fliesen, Armaturen und Licht. Kunden sehen ihr Bad vor dem Umbau.', href: '/sanitaer', link: '3D für Sanitär' },
+      { title: 'Medizin und Praxis', text: 'Geräte, Behandlungsräume und anatomische Darstellungen verständlich und hochwertig zeigen.', href: '/medizin', link: '3D für Medizin' },
+      { title: 'Für Agenturen', text: 'Packshots, Mockups und Key Visuals im White Label für Ihre Kampagnen.', href: '/agenturen', link: '3D für Agenturen' },
+    ],
+  },
+  flow: {
+    h2: ['Von Ihren Daten', 'zum fertigen Bild.'],
+    items: [
+      { icon: Lightbulb, title: 'Briefing', text: 'Was soll gezeigt werden, für wen und wo? Daraus ergeben sich Blickwinkel, Stil und die Anzahl der Bilder.' },
+      { icon: FileBox, title: 'Daten übernehmen', text: 'CAD-Daten und Pläne wie STEP, SolidWorks, Inventor, SketchUp oder DWG werden übernommen. Ohne Daten reichen Skizzen, Maße und Fotos.' },
+      { icon: PenTool, title: 'Modell und Materialien', text: 'Das 3D-Modell wird aufgebaut oder aufbereitet. Oberflächen bekommen ihre echten Eigenschaften: Farbe, Glanz und Struktur.' },
+      { icon: Sun, title: 'Licht und Kamera', text: 'Licht, Umgebung und Blickwinkel werden gesetzt. Sie sehen eine Vorschau und geben Änderungen zurück.' },
+      { icon: Image, title: 'Rendering und Feinschliff', text: 'Die Bilder werden in hoher Auflösung berechnet und nachbearbeitet. Sie erhalten sie in den Formaten, die Sie brauchen.' },
+    ],
+  },
+  split: {
+    label: 'Formate',
+    h2: ['Standbild, Animation', 'oder Echtzeit?'],
+    cols: [
+      { icon: Image, title: '3D-Rendering als Bild', text: 'Das klassische Ergebnis einer 3D-Visualisierung: ein hochauflösendes, fotorealistisches Standbild. Für Katalog, Website, Angebot, Exposé und Großformatdruck.' },
+      { icon: Film, title: 'Animation und Echtzeit-3D', text: 'Aus demselben Modell entstehen Kamerafahrten und Produktfilme. Oder eine Echtzeit-Ansicht im Browser, in der Kunden das Produkt selbst drehen und konfigurieren.' },
+    ],
+  },
+  related: [
+    { title: '3D-Konfigurator', text: 'Kunden stellen Farbe, Material und Maße live am 3D-Modell zusammen und fragen ihre Ausführung an.', href: '/3d-konfigurator', link: 'Zum 3D-Konfigurator' },
+    { title: 'Explosionsdarstellung', text: 'Das Modell zerlegt sich in seine Bauteile und erklärt Aufbau und Funktion.', href: '/explosionsdarstellung', link: 'Zur Explosionsdarstellung' },
+    { title: '3D-Website', text: 'Eine Website, die Ihr Produkt beim Scrollen als Erlebnis zeigt, mit dem 3D-Modell im Mittelpunkt.', href: '/3d-website', link: 'Zur 3D-Website' },
+  ],
+  faqTitle: ['Häufige Fragen', 'zur 3D-Visualisierung'],
+  faq: [
+    { q: 'Was ist eine 3D-Visualisierung?', a: 'Eine 3D-Visualisierung ist ein am Computer erzeugtes, fotorealistisches Bild eines Produkts, Raums oder Gebäudes. Sie entsteht aus einem 3D-Modell, das mit Materialien und Licht versehen und zu einem Bild berechnet wird.' },
+    { q: 'Was ist der Unterschied zwischen 3D-Visualisierung und 3D-Rendering?', a: '3D-Visualisierung bezeichnet den gesamten Weg vom Modell bis zum fertigen Bild. 3D-Rendering ist der Schritt, in dem der Computer aus Modell, Materialien und Licht das Bild berechnet. Im Alltag werden beide Begriffe oft gleich verwendet.' },
+    { q: 'Welche Daten brauchen Sie für eine 3D-Visualisierung?', a: 'Ideal sind CAD-Daten oder Pläne wie STEP, SolidWorks, Inventor, SketchUp oder DWG. Skizzen mit Maßen, Fotos und Materialmuster reichen aber auch. Daraus bauen wir das 3D-Modell.' },
+    { q: 'Für wen lohnt sich eine 3D-Visualisierung?', a: 'Für alle, die etwas zeigen müssen, das es noch nicht gibt oder das sich schwer fotografieren lässt: Hersteller, Schreiner und Küchenbauer, Metall- und Maschinenbau, Sanitärbetriebe, Architekten, Bauträger, Medizintechnik und Agenturen.' },
+    { q: 'Kann ich Änderungen an der Visualisierung wünschen?', a: 'Ja. Sie sehen eine Vorschau, bevor das fertige Bild berechnet wird. Blickwinkel, Materialien, Farben und Licht lassen sich in dieser Phase anpassen.' },
+    { q: 'Kann das 3D-Modell weiterverwendet werden?', a: 'Ja. Aus demselben Modell entstehen weitere Bilder, Varianten, Animationen, eine Explosionsdarstellung, ein 3D-Konfigurator oder eine Augmented-Reality-Ansicht. Es muss nicht neu gebaut werden.' },
+    { q: 'In welchen Formaten erhalte ich die Bilder?', a: 'Als hochauflösende Bilddateien für Druck und Web, auf Wunsch freigestellt mit transparentem Hintergrund. Animationen erhalten Sie als Video in den gängigen Formaten.' },
+    { q: 'Was kostet eine 3D-Visualisierung?', a: 'Das hängt vom Umfang ab: Komplexität des Modells, Zustand der Daten, Anzahl der Bilder und Varianten. Nach einem kurzen Blick auf Ihr Projekt und Ihre Daten bekommen Sie ein faires Angebot.' },
+  ],
+  end: { h2: ['Zeigen Sie es,', 'bevor es gebaut ist.'], lead: 'Schicken Sie uns Ihre CAD-Daten, Pläne, eine Skizze oder Fotos. Sie bekommen eine Einschätzung, wie Ihre 3D-Visualisierung aussehen kann.' },
+};
+---
+<ServiceLanding page={page} />
