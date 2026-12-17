@@ -40,7 +40,7 @@
       "Konfiguratoren und Augmented Reality laufen im Browser auf Computer und Smartphone, ohne App.",
       "Projekte laufen digital in Deutschland, Österreich und der Schweiz, Anfragen werden innerhalb von 24 Stunden beantwortet."
     ],
-    "metaTitle": "3D-Visualisierung & 3D-Produktkonfigurator | DMW Agency",
+    "metaTitle": "3D-Agentur Stuttgart – 3D-Visualisierung & Konfigurator",
     "metaDescription": "3D-Agentur aus Stuttgart: 3D-Visualisierung, 3D-Produktkonfigurator, Renderings, Explosionszeichnungen, Augmented Reality und 3D-Websites für Ihr Produkt."
   },
   "services": [
@@ -135,7 +135,7 @@
         }
       ],
       "hero": {
-        "kicker": "3D-Visualisierung für Schreinereien & Holzbau",
+        "kicker": "3D-Küchenplanung & Möbelkonfigurator für Schreinereien",
         "headline": "Ihre Möbel verkaufen sich, bevor der erste Span fällt.",
         "lead": "DMW Agency macht aus Ihren CAD-Daten oder einer Skizze fotorealistische Bilder, Konfiguratoren und Filme für Schreinereien und Holzbau-Betriebe. Ihr Kunde sieht Küche, Schrank oder Treppe vor dem Bau, sagt schneller Ja und ändert weniger nach.",
         "proof": [
@@ -449,7 +449,7 @@
         "accentInk": "#FFFFFF"
       },
       "hero": {
-        "kicker": "3D-Visualisierung für Metall- & Maschinenbau",
+        "kicker": "Explosionszeichnungen & 3D-Renderings für Maschinenbau",
         "headline": "Ihre Maschine überzeugt, bevor sie gebaut ist.",
         "lead": "Wir machen aus Ihren CAD-Daten Produktbilder, Explosionsdarstellungen, Animationen und AR-Modelle. So kann Ihr Vertrieb jede Variante zeigen und komplexe Technik auf Anhieb erklären.",
         "highlight": "komplexe Technik auf Anhieb erklären",
@@ -687,7 +687,7 @@
         "accentInk": "#0F1B17"
       },
       "hero": {
-        "kicker": "3D-Visualisierung für Medizintechnik & Dental",
+        "kicker": "3D-Produktvisualisierung & 3D-Animation für Medizintechnik",
         "headline": "Ihr Medizinprodukt überzeugt, bevor es den Prototyp gibt.",
         "lead": "DMW Agency macht Medizintechnik, Dental und Arztpraxen in 3D sichtbar. Produktbilder, Explosionsdarstellungen, AR-Modelle und Rundgänge aus CAD-Daten, Grundrissen oder Skizzen. Verständlich für Ärzte, Patienten und Einkäufer, bevor produziert oder umgebaut wird.",
         "highlight": "bevor produziert oder umgebaut wird",
@@ -914,7 +914,7 @@
         "accentInk": "#F2F0EC"
       },
       "hero": {
-        "kicker": "Architektur- & Immobilienvisualisierung",
+        "kicker": "Architekturvisualisierung, 3D-Grundrisse & virtuelle Rundgänge",
         "headline": "Ihr Projekt verkauft sich, bevor es steht.",
         "lead": "DMW Agency macht aus Plänen, Massenmodell oder Skizze Visualisierungen, Rundgänge, Geschossdarstellungen und Projektwebsites für Architekturbüros, Bauträger und Makler. Käufer, Bauherren und Jurys sehen das Gebäude, bevor der erste Spatenstich fällt, und entscheiden schneller.",
         "highlight": "entscheiden schneller",
@@ -929,7 +929,7 @@
         "imageLabel": "3D-Visualisierung · Wohnhaus bei Abendsonne",
         "metaDescription": "Architekturvisualisierung für Architekten, Bauträger und Makler: Renderings, 3D-Grundrisse, virtuelle Rundgänge und Fotomontagen aus Plänen oder Skizze.",
         "mobileFocus": "74%",
-        "metaTitle": "Architekturvisualisierung, 3D-Grundriss & Rundgang"
+        "metaTitle": "Architekturvisualisierung, 3D-Grundriss, virtueller Rundgang"
       },
       "ui": {
         "subject": "Fassade",
@@ -1153,7 +1153,7 @@
         "accentInk": "#F7F8FA"
       },
       "hero": {
-        "kicker": "3D-Badplanung für SHK-Betriebe & Badstudios",
+        "kicker": "3D-Badplanung & Fliesen-Konfigurator für SHK-Betriebe",
         "headline": "Das neue Bad überzeugt, bevor die erste Fliese fällt.",
         "lead": "DMW Agency macht aus einem Foto vom alten Bad fotorealistische Badplanungen, Vorher-nachher-Bilder und AR-Modelle für Badstudios und SHK-Betriebe. Ihr Kunde sieht sein neues Bad, unterschreibt schneller und ändert weniger nach.",
         "highlight": "unterschreibt schneller",
@@ -1401,7 +1401,7 @@
       },
       "font": "serif",
       "hero": {
-        "kicker": "3D-Visualisierung für Werbeagenturen",
+        "kicker": "CGI-Packshots & 3D-Mockups für Werbeagenturen",
         "headline": "Ihr Pitch überzeugt, bevor das Shooting gebucht ist.",
         "lead": "DMW Agency macht aus Dieline, CAD-Daten oder einem Foto Packshots, Farbvarianten, Explosionsbilder, AR-Erlebnisse und WebGL-Kampagnen für Agenturen. Im White Label unter Ihrem Namen, mit NDA und einem festen Ansprechpartner. Ihr Kunde sieht die Idee, bevor das Budget steht.",
         "highlight": "Ihr Kunde sieht die Idee, bevor das Budget steht",
@@ -1416,7 +1416,7 @@
         "imageLabel": "3D-Rendering · Serum mit Faltschachtel",
         "metaDescription": "3D im White Label für Werbeagenturen: CGI-Packshots, 3D-Mockups, Farbvarianten, Explosionsbilder, 3D-Animation, AR und WebGL-Kampagnen – mit NDA.",
         "mobileFocus": "70%",
-        "metaTitle": "CGI-Packshots & 3D-Animation für Agenturen | DMW Agency"
+        "metaTitle": "CGI-Packshots, 3D-Mockups & 3D-Animation für Agenturen"
       },
       "ui": {
         "subject": "Serum",
